@@ -1,742 +1,740 @@
 capstones/one/capstone_1.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-opus-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 137
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 230
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 79
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 83
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 232
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 222
     status: pass
 capstones/three/capstone_2.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: metadata limits it to ollama-cloud; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: opted-out
   ollama-cloud:
-    commit: 60d5fad4
-    last_tested: '2026-11-16'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    note: 'cell 49: cell exceeded 1800s (not retried: budget)'
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/43816167011
-    seconds: 3298
-    status: fail
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 1604
+    status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: metadata limits it to ollama-cloud; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: opted-out
 capstones/three/capstone_3.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 2
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 1
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 capstones/three/capstone_4.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 1
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 capstones/three/capstone_5.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 1
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 chapter-notebooks/ch02/ch02.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 4
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 chapter-notebooks/ch03/ch03.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 8
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 7
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 5
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 62
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 17
     status: pass
 chapter-notebooks/ch04/ch04.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 13
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 8
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 25
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 26
     status: pass
 chapter-notebooks/ch05/ch05.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 15
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 13
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 19
-    status: pass
-  openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 35
-    status: pass
-chapter-notebooks/ch06/ch06.ipynb:
-  anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 22
-    status: pass
-  ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 10
-    status: pass
-  openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 41
-    status: pass
-chapter-notebooks/ch07/ch07.ipynb:
-  anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 24
-    status: pass
-  ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 11
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 64
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 26
+    status: pass
+chapter-notebooks/ch06/ch06.ipynb:
+  anthropic:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: claude-sonnet-5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 18
+    status: pass
+  ollama-cloud:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: deepseek-v4.1-flash
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 10
+    status: pass
+  openai:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: gpt-5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 55
+    status: pass
+chapter-notebooks/ch07/ch07.ipynb:
+  anthropic:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: claude-sonnet-5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 19
+    status: pass
+  ollama-cloud:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: deepseek-v4.1-flash
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 13
+    status: pass
+  openai:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: gpt-5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 33
     status: pass
 chapter-notebooks/ch08/ch08.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 81
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 82
     status: pass
   ollama-cloud:
-    caveat: 'passed on retry; first attempt: cell 20: TaskHandlerError: complete()
-      requires a TaskResult, got TaskStep.'
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 25
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 37
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 174
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 194
     status: pass
 chapter-notebooks/ch09/ch09.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-haiku-4-5-20251001
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 221
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 194
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 80
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 100
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5-mini
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 406
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 268
     status: pass
 chapter-notebooks/ch10/ch10.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 74
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 70
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 47
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 44
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 73
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 92
     status: pass
 more-examples/ch02/async_tools.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 4
-    status: no-llm
+    note: 'cell 5: cell exceeded 600s'
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 603
+    status: fail
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 more-examples/ch02/multi_tool_registry.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 4
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 3
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 more-examples/ch02/pydantic_tool_validation.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 4
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 3
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 more-examples/ch03/multi_turn_chat.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 9
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 8
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 6
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 13
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 20
     status: pass
 more-examples/ch03/parallel_tool_calls.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 8
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 7
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 4
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 7
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 8
     status: pass
 more-examples/ch03/pdf_extraction.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 16
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 15
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 11
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 7
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 26
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 17
     status: pass
 more-examples/ch04/jev_next_step_judge.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 30
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 27
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 12
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 14
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 56
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 48
     status: pass
 more-examples/ch04/pokemon_comparison.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 13
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 11
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 7
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 53
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 25
     status: pass
 more-examples/ch04/pokemon_error_handling.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 14
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 13
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 7
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 14
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 18
     status: pass
 more-examples/ch05/github_mcp.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 17
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 14
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 9
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 27
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 17
     status: pass
 more-examples/ch05/goodnews_mcp.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 17
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 19
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 14
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 16
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 91
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 29
     status: pass
 more-examples/ch06/additional_resource_python.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 17
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 16
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 8
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 98
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 24
     status: pass
 more-examples/ch06/skill_validation_errors.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 4
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 3
     status: no-llm
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: no-llm
 more-examples/ch06/skills_marketplace.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
+    model: claude-sonnet-5
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 50
+    status: pass
+  ollama-cloud:
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: 'cell 10: HTTPError: HTTP Error 403: rate limit exceeded'
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 3
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 4
     status: fail
-  ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
-    model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 18
-    status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 75
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 61
     status: pass
 more-examples/ch06/user_explicit_hailstone.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 38
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 35
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 16
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 17
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 79
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 50
     status: pass
 more-examples/ch06/with_and_without_skills.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 43
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 41
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 16
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 17
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 120
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 70
     status: pass
 more-examples/ch07/recency_memory.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 29
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 25
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 12
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 74
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 43
     status: pass
 more-examples/ch07/reflective_memory.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 24
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 14
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 13
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 74
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 53
     status: pass
 more-examples/ch07/similarity_memory.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 31
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 28
     status: pass
   ollama-cloud:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: deepseek-v4.1-flash
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 16
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 15
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 52
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 50
     status: pass
 more-examples/ch08/approval_gate_in_skill.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 13
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 11
     status: pass
   ollama-cloud:
     commit: 800e316e
@@ -746,19 +744,19 @@ more-examples/ch08/approval_gate_in_skill.ipynb:
     seconds: 8
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 19
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 21
     status: pass
 more-examples/ch08/skill_with_human_input.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 20
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 18
     status: pass
   ollama-cloud:
     commit: 800e316e
@@ -768,19 +766,19 @@ more-examples/ch08/skill_with_human_input.ipynb:
     seconds: 17
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 45
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 44
     status: pass
 more-examples/ch08/supervised_trajectories.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 25
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 26
     status: pass
   ollama-cloud:
     commit: 800e316e
@@ -790,19 +788,19 @@ more-examples/ch08/supervised_trajectories.ipynb:
     seconds: 9
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 17
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 19
     status: pass
 more-examples/ch09/evaluator_pattern.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 55
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 47
     status: pass
   ollama-cloud:
     commit: 800e316e
@@ -812,19 +810,19 @@ more-examples/ch09/evaluator_pattern.ipynb:
     seconds: 21
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 87
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 95
     status: pass
 more-examples/ch09/subagent_failure.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 104
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 86
     status: pass
   ollama-cloud:
     commit: 800e316e
@@ -834,19 +832,19 @@ more-examples/ch09/subagent_failure.ipynb:
     seconds: 42
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 41
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 39
     status: pass
 more-examples/ch09/subagent_with_mcp_tool.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: claude-sonnet-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 17
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 32
     status: pass
   ollama-cloud:
     commit: 800e316e
@@ -856,19 +854,19 @@ more-examples/ch09/subagent_with_mcp_tool.ipynb:
     seconds: 12
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
-    seconds: 36
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
+    seconds: 42
     status: pass
 more-examples/ch10/cancelling_a_task_execution.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: not-wired
   ollama-cloud:
@@ -879,20 +877,20 @@ more-examples/ch10/cancelling_a_task_execution.ipynb:
     seconds: 7
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: not-wired
 more-examples/ch10/streaming_llmagent_executor.ipynb:
   anthropic:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: not-wired
   ollama-cloud:
@@ -903,10 +901,10 @@ more-examples/ch10/streaming_llmagent_executor.ipynb:
     seconds: 34
     status: pass
   openai:
-    commit: 800e316e
-    last_tested: '2026-11-23'
+    commit: c5147d6c
+    last_tested: '2026-11-30'
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105
     seconds: 0
     status: not-wired

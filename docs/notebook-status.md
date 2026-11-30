@@ -6,7 +6,7 @@ provider. Generated from `notebook_status.yaml` by
 `_scripts/run_notebook.py`. Edit the ledger and re-render, not
 this page.
 
-**Last tested:** 2026-11-23 (oldest result: 2026-11-16)
+**Last tested:** 2026-11-30 (oldest result: 2026-11-23)
 
 | Symbol | Meaning |
 |---|---|
@@ -40,13 +40,11 @@ Run All.
 | [`ch05.ipynb`](notebooks/ch05.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`ch06.ipynb`](notebooks/ch06.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`ch07.ipynb`](notebooks/ch07.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
-| [`ch08.ipynb`](notebooks/ch08.ipynb) | ✅ `deepseek-v4.1-flash`[^1] | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
+| [`ch08.ipynb`](notebooks/ch08.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`ch09.ipynb`](notebooks/ch09.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5-mini` | ✅ `claude-haiku-4-5-20251001` |
 | [`ch10.ipynb`](notebooks/ch10.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 
 </div>
-
-[^1]: `chapter-notebooks/ch08/ch08.ipynb` / Ollama Cloud: passed on retry; first attempt: cell 20: TaskHandlerError: complete() requires a TaskResult, got TaskStep.
 
 ## Additional examples
 
@@ -54,7 +52,7 @@ Run All.
 
 | Notebook | Ollama Cloud | OpenAI | Anthropic |
 |---|---|---|---|
-| [`async_tools.ipynb`](more-examples/ch02/async_tools.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
+| [`async_tools.ipynb`](more-examples/ch02/async_tools.ipynb) | ❌[^1] | ∅ no LLM | ∅ no LLM |
 | [`multi_tool_registry.ipynb`](more-examples/ch02/multi_tool_registry.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | [`pydantic_tool_validation.ipynb`](more-examples/ch02/pydantic_tool_validation.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | [`multi_turn_chat.ipynb`](more-examples/ch03/multi_turn_chat.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
@@ -67,7 +65,7 @@ Run All.
 | [`goodnews_mcp.ipynb`](more-examples/ch05/goodnews_mcp.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`additional_resource_python.ipynb`](more-examples/ch06/additional_resource_python.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`skill_validation_errors.ipynb`](more-examples/ch06/skill_validation_errors.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
-| [`skills_marketplace.ipynb`](more-examples/ch06/skills_marketplace.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ❌[^1] |
+| [`skills_marketplace.ipynb`](more-examples/ch06/skills_marketplace.ipynb) | ❌[^2] | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`user_explicit_hailstone.ipynb`](more-examples/ch06/user_explicit_hailstone.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`with_and_without_skills.ipynb`](more-examples/ch06/with_and_without_skills.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`recency_memory.ipynb`](more-examples/ch07/recency_memory.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
@@ -84,7 +82,8 @@ Run All.
 
 </div>
 
-[^1]: `more-examples/ch06/skills_marketplace.ipynb` / Anthropic: cell 10: HTTPError: HTTP Error 403: rate limit exceeded ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/45123398672))
+[^1]: `more-examples/ch02/async_tools.ipynb` / Ollama Cloud: cell 5: cell exceeded 600s ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105))
+[^2]: `more-examples/ch06/skills_marketplace.ipynb` / Ollama Cloud: cell 10: HTTPError: HTTP Error 403: rate limit exceeded ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105))
 
 ## Capstones
 
@@ -93,13 +92,12 @@ Run All.
 | Notebook | Ollama Cloud | OpenAI | Anthropic |
 |---|---|---|---|
 | [`capstone_1.ipynb`](capstones/one/capstone_1.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-opus-5` |
-| [`capstone_2.ipynb`](capstones/three/capstone_2.ipynb) | ❌[^1] | ⏭️ not run[^2] | ⏭️ not run[^3] |
+| [`capstone_2.ipynb`](capstones/three/capstone_2.ipynb) | ✅ `deepseek-v4.1-flash` | ⏭️ not run[^1] | ⏭️ not run[^2] |
 | `capstone_3.ipynb` | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | `capstone_4.ipynb` | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | `capstone_5.ipynb` | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 
 </div>
 
-[^1]: `capstones/three/capstone_2.ipynb` / Ollama Cloud: cell 49: cell exceeded 1800s (not retried: budget) ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/43816167011))
-[^2]: `capstones/three/capstone_2.ipynb` / OpenAI: metadata limits it to ollama-cloud; not run
-[^3]: `capstones/three/capstone_2.ipynb` / Anthropic: metadata limits it to ollama-cloud; not run
+[^1]: `capstones/three/capstone_2.ipynb` / OpenAI: metadata limits it to ollama-cloud; not run
+[^2]: `capstones/three/capstone_2.ipynb` / Anthropic: metadata limits it to ollama-cloud; not run

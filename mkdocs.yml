@@ -109,6 +109,7 @@ nav:
     - LLMs:
       - OllamaLLM: api_reference/llms/ollama.md
       - OpenAILLM: api_reference/llms/openai.md
+      - OpenAIChatCompletionsLLM: api_reference/llms/openai_chat_completions.md
       - AnthropicLLM: api_reference/llms/anthropic.md
     - Tools:
       - Simple Function: api_reference/tools/simple_function.md

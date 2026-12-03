@@ -17,6 +17,7 @@ from llm_agents_from_scratch.llms.openai.errors import DataConversionError
 # param types are TypedDicts), so nothing here needs `openai` at runtime.
 if TYPE_CHECKING:  # pragma: no cover
     from openai.types.chat import (
+        ChatCompletion,
         ChatCompletionAssistantMessageParam,
         ChatCompletionFunctionToolParam,
         ChatCompletionMessage,
@@ -64,6 +65,24 @@ def _parse_tool_call_arguments(
         )
         raise DataConversionError(msg)
     return parsed
+
+
+def first_choice_message(
+    chat_completion: "ChatCompletion",
+) -> "ChatCompletionMessage":
+    """Get the message of the first choice of an ~openai.ChatCompletion.
+
+    Raises:
+        DataConversionError: If the server returned no choices, so there is
+            no message to convert.
+    """
+    if not chat_completion.choices:
+        msg = (
+            "An error occurred converting an openai.ChatCompletion. "
+            "The response has no choices."
+        )
+        raise DataConversionError(msg)
+    return chat_completion.choices[0].message
 
 
 def chat_completion_message_to_chat_message(

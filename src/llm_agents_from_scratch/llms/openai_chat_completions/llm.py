@@ -2,6 +2,8 @@
 
 from typing import TYPE_CHECKING, Any, Sequence
 
+from pydantic import ValidationError
+
 from llm_agents_from_scratch.base.llm import LLM, StructuredOutputType
 from llm_agents_from_scratch.base.tool import Tool
 from llm_agents_from_scratch.data_structures import (
@@ -15,6 +17,7 @@ from llm_agents_from_scratch.utils import check_extra_was_installed
 from .utils import (
     chat_completion_message_to_chat_message,
     chat_message_to_chat_completion_message_param,
+    first_choice_message,
     tool_to_chat_completion_tool,
 )
 
@@ -66,34 +69,51 @@ class OpenAIChatCompletionsLLM(LLM):
             default_request_kwargs (dict[str, Any] | None, optional): Request
                 params (e.g. `temperature`, `seed`, `max_tokens`,
                 `extra_body`) applied to every request, unless a call
-                explicitly passes its own value for the same param. Defaults
-                to None, which leaves the server's own defaults in place.
+                explicitly passes its own value for the same param. The
+                merge is shallow: a per-call `extra_body`, for example,
+                replaces the default one whole rather than being merged
+                into it. The params each method sets itself (`model`,
+                `messages`, and `tools` or `response_format` where the
+                method has them) always win over a default or per-call
+                value of the same name. Defaults to None, which leaves the
+                server's own defaults in place.
             **kwargs (Any): Additional keyword arguments. Passed to the
                 construction of an ~openai.AsyncOpenAI, e.g. `base_url`.
         """
         check_extra_was_installed(extra="openai", packages="openai")
         from openai import AsyncOpenAI  # noqa: PLC0415
 
-        # Avoid passing duplicate `api_key` if provided both explicitly and
-        # in kwargs.
-        kwargs.pop("api_key", None)
         self.model = model
         self.default_request_kwargs = dict(default_request_kwargs or {})
         self.client = AsyncOpenAI(api_key=api_key, **kwargs)
 
-    def _with_request_defaults(self, kwargs: dict[str, Any]) -> dict[str, Any]:
-        """Applies `default_request_kwargs`, where not already set."""
-        return {**self.default_request_kwargs, **kwargs}
+    def _request_kwargs(
+        self,
+        kwargs: dict[str, Any],
+        **required: Any,
+    ) -> dict[str, Any]:
+        """Builds the keyword arguments of a request.
+
+        Later sources win: `default_request_kwargs`, then the per-call
+        `kwargs`, then the `required` params the calling method sets
+        itself. Merging them into one dict, rather than passing `required`
+        as keywords next to `**kwargs`, means a default or per-call param
+        of the same name is overridden instead of raising a `TypeError`
+        for a duplicate keyword.
+        """
+        return {**self.default_request_kwargs, **kwargs, **required}
 
     async def complete(self, prompt: str, **kwargs: Any) -> CompleteResult:
         """Implements complete LLM interaction mode."""
         response: "ChatCompletion" = await self.client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "user", "content": prompt}],
-            **self._with_request_defaults(kwargs),
+            **self._request_kwargs(
+                kwargs,
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}],
+            ),
         )
         return CompleteResult(
-            response=response.choices[0].message.content or "",
+            response=first_choice_message(response).content or "",
             prompt=prompt,
         )
 
@@ -120,16 +140,44 @@ class OpenAIChatCompletionsLLM(LLM):
 
         Raises:
             StructuredOutputError: If the model returned nothing parseable
-                as `mdl` (e.g. a refusal or an empty reply).
+                as `mdl`: a refusal or an empty reply, a reply that is not
+                valid for `mdl`'s schema (e.g. plain text from a server that
+                ignores the response format), a reply cut off by the token
+                limit or by a content filter, or a response with no
+                choices. Where the SDK or pydantic raised first, that
+                error is the `__cause__`.
         """
-        response: "ParsedChatCompletion[StructuredOutputType]" = (
-            await self.client.chat.completions.parse(
-                model=self.model,
-                messages=[{"role": "user", "content": prompt}],
-                response_format=mdl,
-                **self._with_request_defaults(kwargs),
-            )
+        from openai import (  # noqa: PLC0415
+            ContentFilterFinishReasonError,
+            LengthFinishReasonError,
         )
+
+        response: "ParsedChatCompletion[StructuredOutputType]"
+        try:
+            response = await self.client.chat.completions.parse(
+                **self._request_kwargs(
+                    kwargs,
+                    model=self.model,
+                    messages=[{"role": "user", "content": prompt}],
+                    response_format=mdl,
+                ),
+            )
+        except (
+            ValidationError,
+            LengthFinishReasonError,
+            ContentFilterFinishReasonError,
+        ) as e:
+            # the reply's content is kept out of the message; it is on `e`
+            msg = (
+                f"No {mdl.__name__} could be parsed from the response "
+                f"({type(e).__name__})."
+            )
+            raise StructuredOutputError(msg) from e
+        if not response.choices:
+            raise StructuredOutputError(
+                f"No {mdl.__name__} could be parsed from the response: "
+                "it has no choices.",
+            )
         parsed = response.choices[0].message.parsed
         if parsed is None:
             raise StructuredOutputError(
@@ -189,13 +237,15 @@ class OpenAIChatCompletionsLLM(LLM):
         )
 
         response: "ChatCompletion" = await self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            tools=openai_tools,
-            **self._with_request_defaults(kwargs),
+            **self._request_kwargs(
+                kwargs,
+                model=self.model,
+                messages=messages,
+                tools=openai_tools,
+            ),
         )
         return user_message, chat_completion_message_to_chat_message(
-            response.choices[0].message,
+            first_choice_message(response),
         )
 
     async def continue_chat_with_tool_results(
@@ -236,12 +286,14 @@ class OpenAIChatCompletionsLLM(LLM):
         )
 
         response: "ChatCompletion" = await self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            tools=openai_tools,
-            **self._with_request_defaults(kwargs),
+            **self._request_kwargs(
+                kwargs,
+                model=self.model,
+                messages=messages,
+                tools=openai_tools,
+            ),
         )
 
         return tool_messages, chat_completion_message_to_chat_message(
-            response.choices[0].message,
+            first_choice_message(response),
         )

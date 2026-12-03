@@ -708,3 +708,213 @@ def test_chat_completion_message_to_chat_message_skips_custom_tools() -> None:
 
     assert chat_message.content == "Some text."
     assert [tc.id_ for tc in chat_message.tool_calls or []] == ["call_xyz789"]
+
+
+# params that collide with the ones each method sets itself
+_COLLIDING_KWARGS: dict[str, Any] = {
+    "model": "another-model",
+    "messages": [{"role": "user", "content": "another prompt"}],
+    "tools": [{"type": "function", "function": {"name": "another_tool"}}],
+    "response_format": {"type": "json_object"},
+}
+
+
+@pytest.mark.skipif(not openai_installed, reason="openai is not installed")
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source", ["defaults", "call"])
+@patch("openai.AsyncOpenAI")
+async def test_params_set_by_the_methods_win(
+    mock_async_client_class: MagicMock,
+    source: str,
+) -> None:
+    """A default or per-call param never collides with a method's own.
+
+    `model`, `messages` and `tools` are set by the methods; passing them
+    again must neither raise a duplicate-keyword TypeError nor replace them.
+    """
+    from openai import omit  # noqa: PLC0415
+
+    mock_create = _mock_client_with_response(
+        mock_async_client_class,
+        _chat_completion_data("fake response"),
+    )
+    defaults = _COLLIDING_KWARGS if source == "defaults" else None
+    call_kwargs = _COLLIDING_KWARGS if source == "call" else {}
+    llm = OpenAIChatCompletionsLLM(
+        "fake-model",
+        default_request_kwargs=defaults,
+    )
+    get_weather_tool = SimpleFunctionTool(get_weather)
+
+    # act: `tools` is a parameter of chat and continue_chat_with_tool_results
+    chat_kwargs = {k: v for k, v in call_kwargs.items() if k != "tools"}
+    await llm.complete("fake prompt", **call_kwargs)
+    await llm.chat("Some new input.", **chat_kwargs)
+    await llm.chat("Some new input.", tools=[get_weather_tool], **chat_kwargs)
+    await llm.continue_chat_with_tool_results(
+        tool_call_results=[
+            ToolCallResult(tool_call_id="call_1", content="Some content"),
+        ],
+        chat_history=[],
+        **chat_kwargs,
+    )
+
+    # assert
+    complete_call, chat_call, chat_tools_call, continue_call = (
+        call.kwargs for call in mock_create.await_args_list
+    )
+    for request in (complete_call, chat_call, chat_tools_call, continue_call):
+        assert request["model"] == "fake-model"
+        # params the method does not set pass through
+        assert request["response_format"] == {"type": "json_object"}
+    assert complete_call["messages"] == [
+        {"role": "user", "content": "fake prompt"},
+    ]
+    # complete() does not set `tools`, so it passes through there
+    assert complete_call["tools"] == _COLLIDING_KWARGS["tools"]
+    assert chat_call["messages"] == [
+        {"role": "user", "content": "Some new input."},
+    ]
+    assert chat_call["tools"] is omit
+    assert chat_tools_call["tools"] == [
+        tool_to_chat_completion_tool(get_weather_tool),
+    ]
+    assert continue_call["messages"][0]["role"] == "tool"
+    assert continue_call["tools"] is omit
+
+
+@pytest.mark.skipif(not openai_installed, reason="openai is not installed")
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source", ["defaults", "call"])
+@patch("openai.AsyncOpenAI")
+async def test_structured_output_response_format_wins(
+    mock_async_client_class: MagicMock,
+    source: str,
+) -> None:
+    """A default or per-call `response_format` does not replace `mdl`."""
+
+    class Pet(BaseModel):
+        animal: str
+
+    mock_instance = MagicMock()
+    mock_response = MagicMock()
+    mock_response.choices = [
+        MagicMock(message=MagicMock(parsed=Pet(animal="cat"))),
+    ]
+    mock_parse = AsyncMock(return_value=mock_response)
+    mock_instance.chat.completions.parse = mock_parse
+    mock_async_client_class.return_value = mock_instance
+
+    llm = OpenAIChatCompletionsLLM(
+        "fake-model",
+        default_request_kwargs=(
+            _COLLIDING_KWARGS if source == "defaults" else None
+        ),
+    )
+
+    new_pet = await llm.structured_output(
+        "Generate a pet.",
+        mdl=Pet,
+        **(_COLLIDING_KWARGS if source == "call" else {}),
+    )
+
+    assert new_pet == Pet(animal="cat")
+    mock_parse.assert_awaited_once_with(
+        model="fake-model",
+        messages=[{"role": "user", "content": "Generate a pet."}],
+        response_format=Pet,
+        tools=_COLLIDING_KWARGS["tools"],
+    )
+
+
+@pytest.mark.skipif(not openai_installed, reason="openai is not installed")
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("content", "finish_reason", "cause"),
+    [
+        # a server that ignores the response format and replies in prose
+        ("Here is a pet: a cat!", "stop", "ValidationError"),
+        # valid JSON that does not fit the schema
+        ('{"name": "Whiskers"}', "stop", "ValidationError"),
+        ('{"animal": "ca', "length", "LengthFinishReasonError"),
+        (None, "content_filter", "ContentFilterFinishReasonError"),
+    ],
+)
+@patch("openai.AsyncOpenAI")
+async def test_structured_output_wraps_parse_errors(
+    mock_async_client_class: MagicMock,
+    content: str | None,
+    finish_reason: str,
+    cause: str,
+) -> None:
+    """Errors the SDK's parse helper raises surface as StructuredOutputError."""
+    from openai import omit  # noqa: PLC0415
+    from openai.lib._parsing._completions import (  # noqa: PLC0415
+        parse_chat_completion,
+    )
+    from openai.types.chat import ChatCompletion  # noqa: PLC0415
+
+    class Pet(BaseModel):
+        animal: str
+
+    data = _chat_completion_data(content)
+    data["choices"][0]["finish_reason"] = finish_reason
+
+    async def parse(**kwargs: Any) -> Any:
+        # the SDK's own parsing, which is what raises in a real call
+        return parse_chat_completion(
+            response_format=kwargs["response_format"],
+            input_tools=omit,
+            chat_completion=ChatCompletion.model_validate(data),
+        )
+
+    mock_instance = MagicMock()
+    mock_instance.chat.completions.parse = parse
+    mock_async_client_class.return_value = mock_instance
+
+    llm = OpenAIChatCompletionsLLM("fake-model")
+
+    with pytest.raises(StructuredOutputError, match="No Pet") as exc_info:
+        await llm.structured_output("Generate a pet.", mdl=Pet)
+
+    assert type(exc_info.value.__cause__).__name__ == cause
+    assert cause in str(exc_info.value)
+    # the reply's content stays out of the message
+    if content:
+        assert content not in str(exc_info.value)
+
+
+@pytest.mark.skipif(not openai_installed, reason="openai is not installed")
+@pytest.mark.asyncio
+@patch("openai.AsyncOpenAI")
+async def test_no_choices_raises_a_clear_error(
+    mock_async_client_class: MagicMock,
+) -> None:
+    """No choices raises an integration error, not IndexError."""
+    from openai.types.chat import ChatCompletion  # noqa: PLC0415
+
+    class Pet(BaseModel):
+        animal: str
+
+    data = _chat_completion_data("fake response")
+    data["choices"] = []
+    _mock_client_with_response(mock_async_client_class, data)
+    mock_async_client_class.return_value.chat.completions.parse = AsyncMock(
+        return_value=ChatCompletion.model_validate(data),
+    )
+
+    llm = OpenAIChatCompletionsLLM("fake-model")
+
+    with pytest.raises(DataConversionError, match="no choices"):
+        await llm.complete("fake prompt")
+    with pytest.raises(DataConversionError, match="no choices"):
+        await llm.chat("Some new input.")
+    with pytest.raises(DataConversionError, match="no choices"):
+        await llm.continue_chat_with_tool_results(
+            tool_call_results=[
+                ToolCallResult(tool_call_id="call_1", content="Some content"),
+            ],
+            chat_history=[],
+        )
+    with pytest.raises(StructuredOutputError, match="no choices"):
+        await llm.structured_output("Generate a pet.", mdl=Pet)

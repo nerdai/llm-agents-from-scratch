@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- feat(llms): `OpenAIChatCompletionsLLM` (in `llms/openai_chat_completions/`), a `BaseLLM` for any OpenAI-compatible Chat Completions endpoint (`/v1/chat/completions`), so the framework works with servers such as vLLM, llama.cpp server, LM Studio and Ollama's OpenAI-compatible endpoint: pass `base_url=`. It reuses the `openai` extra and the OpenAI integration's `DataConversionError` and `StructuredOutputError`. `default_request_kwargs` sets request params (e.g. `temperature`, `seed`, `max_tokens`) once for every request; a per-call kwarg wins. Tool call arguments that are not a valid JSON object raise `DataConversionError`. `structured_output()` uses the `json_schema` response format. Tested with a mocked client only, not against a live server (#1156)
+
 ### Changed
 
 - fix(llms): `OllamaLLM` in `json_prompt_mode` (the Ollama Cloud path) asks again when a structured-output reply cannot be validated, for example an unescaped quote inside a string, a reply cut off before its closing brace, or stray text after it. It makes up to 3 attempts with the same request and logs a warning for each failed one (the attempt number and error type, never the reply's content), then raises the same `ValidationError` as before. A single malformed reply no longer ends a task (#1146)

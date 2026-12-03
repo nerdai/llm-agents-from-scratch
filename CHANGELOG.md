@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- feat(data-structures): `ChatMessage` gains an optional `reasoning: str | None` field (default `None`) for the thinking text that reasoning models return alongside a reply, which had nowhere to live and was dropped. No LLM integration populates or sends it yet, and it is left out of the message's `repr()`/`str()`, so printing a message shows the same text as before. Not included in the book (#PRNUM)
+
 ### Changed
 
 - fix(llms): `OllamaLLM` in `json_prompt_mode` (the Ollama Cloud path) asks again when a structured-output reply cannot be validated, for example an unescaped quote inside a string, a reply cut off before its closing brace, or stray text after it. It makes up to 3 attempts with the same request and logs a warning for each failed one (the attempt number and error type, never the reply's content), then raises the same `ValidationError` as before. A single malformed reply no longer ends a task (#1146)

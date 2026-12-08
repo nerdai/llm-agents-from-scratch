@@ -6,7 +6,7 @@ provider. Generated from `notebook_status.yaml` by
 `_scripts/run_notebook.py`. Edit the ledger and re-render, not
 this page.
 
-**Last tested:** 2026-11-30 (oldest result: 2026-11-23)
+**Last tested:** 2026-12-08
 
 | Symbol | Meaning |
 |---|---|
@@ -52,7 +52,7 @@ Run All.
 
 | Notebook | Ollama Cloud | OpenAI | Anthropic |
 |---|---|---|---|
-| [`async_tools.ipynb`](more-examples/ch02/async_tools.ipynb) | ❌[^1] | ∅ no LLM | ∅ no LLM |
+| [`async_tools.ipynb`](more-examples/ch02/async_tools.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | [`multi_tool_registry.ipynb`](more-examples/ch02/multi_tool_registry.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | [`pydantic_tool_validation.ipynb`](more-examples/ch02/pydantic_tool_validation.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | [`multi_turn_chat.ipynb`](more-examples/ch03/multi_turn_chat.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
@@ -65,7 +65,7 @@ Run All.
 | [`goodnews_mcp.ipynb`](more-examples/ch05/goodnews_mcp.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`additional_resource_python.ipynb`](more-examples/ch06/additional_resource_python.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`skill_validation_errors.ipynb`](more-examples/ch06/skill_validation_errors.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM |
-| [`skills_marketplace.ipynb`](more-examples/ch06/skills_marketplace.ipynb) | ❌[^2] | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
+| [`skills_marketplace.ipynb`](more-examples/ch06/skills_marketplace.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`user_explicit_hailstone.ipynb`](more-examples/ch06/user_explicit_hailstone.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`with_and_without_skills.ipynb`](more-examples/ch06/with_and_without_skills.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
 | [`recency_memory.ipynb`](more-examples/ch07/recency_memory.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-5` | ✅ `claude-sonnet-5` |
@@ -81,9 +81,6 @@ Run All.
 | [`streaming_llmagent_executor.ipynb`](more-examples/ch10/streaming_llmagent_executor.ipynb) | ✅ `deepseek-v4.1-flash` | ⚪ not wired | ⚪ not wired |
 
 </div>
-
-[^1]: `more-examples/ch02/async_tools.ipynb` / Ollama Cloud: cell 5: cell exceeded 600s ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105))
-[^2]: `more-examples/ch06/skills_marketplace.ipynb` / Ollama Cloud: cell 10: HTTPError: HTTP Error 403: rate limit exceeded ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/46365682105))
 
 ## Capstones
 

@@ -91,6 +91,9 @@ nav:
     - Capstone 2:
       - capstones/three/index.md
       - Notebook: capstones/three/capstone_2.ipynb
+    - Capstone 3:
+      - capstones/three/capstone_3_overview.md
+      - Notebook: capstones/three/capstone_3.ipynb
   - Notebook Status: notebook-status.md
   - API Reference:
     - Base:

@@ -57,7 +57,7 @@ def function_signature_to_json_schema(func: Callable) -> dict[str, Any]:
         properties[param.name] = this_params_json_schema
 
         # check if param is required
-        if param.default == inspect._empty:
+        if param.default is inspect.Parameter.empty:
             required.append(param.name)
 
     return {

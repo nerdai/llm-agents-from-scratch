@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+### Changed
+
+- refactor(tools): `function_signature_to_json_schema()` in `tools/simple_function.py` checks for a missing default with the public `inspect.Parameter.empty` instead of the private `inspect._empty`, comparing by identity. Behaviour is unchanged (#1190)
+
 ## [0.0.28] - 2026-12-03
 
 ### Added

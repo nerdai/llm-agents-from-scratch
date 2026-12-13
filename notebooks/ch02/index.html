@@ -5567,7 +5567,8 @@ result = ToolCallResult(
             <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
             <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
                 <span class="s2">"x"</span><span class="p">:</span> <span class="p">{</span>
-                    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"number"</span><span class="p">,</span>
+                    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"integer"</span><span class="p">,</span>
+                    <span class="s2">"minimum"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
                     <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"The input number."</span><span class="p">,</span>
                 <span class="p">},</span>
             <span class="p">},</span>
@@ -5618,7 +5619,8 @@ class Hailstone(BaseTool):  # A
             "type": "object",
             "properties": {
                 "x": {
-                    "type": "number",
+                    "type": "integer",
+                    "minimum": 1,
                     "description": "The input number.",
                 },
             },

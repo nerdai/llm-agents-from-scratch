@@ -42,9 +42,9 @@ _MODELS: dict[str, dict[str, str]] = {
         "judge": "deepseek-v4.1-flash",
     },
     "openai": {
-        "default": "gpt-5",
-        "small": "gpt-5-mini",
-        "judge": "gpt-5",
+        "default": "gpt-6.2-sol",
+        "small": "gpt-6.1-terra",
+        "judge": "gpt-6.2-sol",
     },
     "anthropic": {
         "default": "claude-sonnet-5",

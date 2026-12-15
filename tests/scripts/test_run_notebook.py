@@ -33,9 +33,9 @@ def run_notebook() -> ModuleType:
         # ch03 reports ollama_settings() before the swapped make_llm()
         (
             "✓ Using Ollama Cloud (deepseek-v4.1-flash)\n"
-            "✓ Using OpenAI (gpt-5)\n",
+            "✓ Using OpenAI (gpt-6.2-sol)\n",
             "openai",
-            ("OpenAI", "gpt-5"),
+            ("OpenAI", "gpt-6.2-sol"),
         ),
         # no line names the provider: the last one, so it's caught
         (

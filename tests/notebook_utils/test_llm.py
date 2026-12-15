@@ -285,7 +285,7 @@ def test_make_llm_openai(
 
     mock_ensure.assert_not_called()
     mock_openai_llm.assert_called_once_with(
-        model="gpt-5",
+        model="gpt-6.2-sol",
         reasoning_effort="low",
     )
 

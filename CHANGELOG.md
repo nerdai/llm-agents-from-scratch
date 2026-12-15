@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- fix(tools): `function_signature_to_json_schema()` maps `int` to the JSON Schema `"integer"` type instead of `"number"` (`float` stays `"number"`). `SimpleFunctionTool` and `AsyncSimpleFunctionTool` validate against this schema, so a non-whole number such as `2.5` for an `int` parameter now returns a `ValidationError` result instead of running the function (#1221)
 - fix(notebook_utils): `make_llm(provider="openai")` defaults move from `gpt-5` / `gpt-5-mini`, which OpenAI shut down on Dec 11, 2026, to the replacements OpenAI lists: `gpt-6.2-sol` for the `default` and `judge` roles and `gpt-6.1-terra` for `small`. Every OpenAI call through `make_llm()` failed with a 404 before this (#1220)
 - refactor(tools): `function_signature_to_json_schema()` in `tools/simple_function.py` checks for a missing default with the public `inspect.Parameter.empty` instead of the private `inspect._empty`, comparing by identity. Behaviour is unchanged (#1190)
 

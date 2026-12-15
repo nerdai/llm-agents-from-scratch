@@ -25,7 +25,7 @@ def function_signature_to_json_schema(func: Callable) -> dict[str, Any]:
     type_hints = get_type_hints(func)  # resolves forward references
     python_to_json_schema_type = {
         str: "string",
-        int: "number",
+        int: "integer",
         float: "number",
         dict: "object",
         list: "array",

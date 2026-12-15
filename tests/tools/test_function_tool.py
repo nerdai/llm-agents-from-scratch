@@ -54,7 +54,7 @@ def my_mock_fn_that_raises(
             my_mock_fn_1,
             {
                 "param1": {
-                    "type": "number",
+                    "type": "integer",
                 },
                 "param2": {
                     "type": "string",
@@ -74,7 +74,7 @@ def my_mock_fn_that_raises(
             my_mock_fn_3,
             {
                 "param1": {
-                    "type": "number",
+                    "type": "integer",
                 },
                 "param2": {
                     "type": "string",
@@ -90,6 +90,35 @@ def test_function_as_json_schema(func, properties, required) -> None:
     assert schema["type"] == "object"
     assert schema["properties"] == properties
     assert schema["required"] == required
+
+
+def my_mock_fn_float(x: float) -> float:
+    return x
+
+
+def test_function_as_json_schema_float_is_number() -> None:
+    """A float param maps to "number"."""
+    schema = function_signature_to_json_schema(my_mock_fn_float)
+
+    assert schema["properties"] == {"x": {"type": "number"}}
+
+
+def test_function_tool_call_rejects_float_for_int_param() -> None:
+    """An int param's "integer" schema rejects a non-whole number."""
+    tool = SimpleFunctionTool(my_mock_fn_1, desc="mock desc")
+    tool_call = ToolCall(
+        tool_name="my_mock_fn_1",
+        arguments={"param1": 2.5, "param2": "y"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    expected_content = (
+        '{"error_type": "ValidationError", "message": "2.5 '
+        "is not of type 'integer'\"}"
+    )
+    assert expected_content == result.content
+    assert result.error is True
 
 
 def test_function_tool_init() -> None:
@@ -135,7 +164,7 @@ def test_function_tool_call_returns_validation_error() -> None:
 
     expected_content = (
         '{"error_type": "ValidationError", "message": "\'1\' '
-        "is not of type 'number'\"}"
+        "is not of type 'integer'\"}"
     )
     assert expected_content == result.content
     assert result.error is True
@@ -206,7 +235,7 @@ async def test_async_function_tool_call_returns_validation_error() -> None:
 
     expected_content = (
         '{"error_type": "ValidationError", "message": "\'1\' '
-        "is not of type 'number'\"}"
+        "is not of type 'integer'\"}"
     )
 
     assert expected_content == result.content

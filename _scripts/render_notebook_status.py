@@ -4,7 +4,7 @@ One table per notebook tier (chapter notebooks, additional examples,
 capstones), one row per tracked notebook, one column per provider. A cell
 shows the last recorded run for that (notebook, provider) pair:
 
-    ✅ `gpt-5`                 passed, with that model
+    ✅ `gpt-6.2-sol`           passed, with that model
     ❌                         failed (the note goes in the footnotes,
                                with a link to the run's log if recorded)
     ⚪ not wired               the notebook constructs its LLM directly,

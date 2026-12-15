@@ -74,7 +74,7 @@ the recorded ones.
 
 The switch applies wherever a notebook builds its LLM with `make_llm()`.
 A notebook that constructs `OllamaLLM` directly stays on Ollama. Output on
-gpt-5 or Claude will differ from the recorded outputs, and prompt-sensitive
+GPT or Claude will differ from the recorded outputs, and prompt-sensitive
 examples (the ch09 evaluator pattern, ch08 supervised trajectories) may
 behave noticeably differently."""
 

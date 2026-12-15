@@ -7,7 +7,7 @@ a scripted reply, and writes one ledger entry per (notebook, provider)
 into `notebook_status.yaml` at the repo root:
 
     chapter-notebooks/ch04/ch04.ipynb:
-      openai: {status: pass, last_tested: '2026-09-29', model: gpt-5,
+      openai: {status: pass, last_tested: '2026-09-29', model: gpt-6.2-sol,
                commit: 1c0c22b0, seconds: 84}
 
 Statuses:

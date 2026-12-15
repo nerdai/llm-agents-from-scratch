@@ -97,7 +97,7 @@ def my_mock_fn_float(x: float) -> float:
 
 
 def test_function_as_json_schema_float_is_number() -> None:
-    """A float param maps to "number", which also accepts integers."""
+    """A float param maps to "number"."""
     schema = function_signature_to_json_schema(my_mock_fn_float)
 
     assert schema["properties"] == {"x": {"type": "number"}}

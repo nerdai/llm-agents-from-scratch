@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- feat(data-structures): `ChatMessage` gains an optional `reasoning: str | None` field (default `None`) for the thinking text that reasoning models return alongside a reply, which had nowhere to live and was dropped. No LLM integration populates or sends it yet, and it is left out of the message's `repr()`/`str()`, so printing a message shows the same text as before. Not included in the book (#1155)
+
 ### Changed
 
 - fix(tools): `function_signature_to_json_schema()` maps `int` to the JSON Schema `"integer"` type instead of `"number"` (`float` stays `"number"`). `SimpleFunctionTool` and `AsyncSimpleFunctionTool` validate against this schema, so a non-whole number such as `2.5` for an `int` parameter now returns a `ValidationError` result instead of running the function (#1221)

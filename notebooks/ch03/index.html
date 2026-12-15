@@ -5397,7 +5397,7 @@ exported for unrelated work cannot reroute you.</li>
 </ol>
 <p>The switch applies wherever a notebook builds its LLM with <code>make_llm()</code>.
 A notebook that constructs <code>OllamaLLM</code> directly stays on Ollama. Output on
-gpt-5 or Claude will differ from the recorded outputs, and prompt-sensitive
+GPT or Claude will differ from the recorded outputs, and prompt-sensitive
 examples (the ch09 evaluator pattern, ch08 supervised trajectories) may
 behave noticeably differently.</p>
 <!-- provider-note:end -->
@@ -5999,7 +5999,7 @@ print(final_response)</div>
 <div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.llms.openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAILLM</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.llms.anthropic</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnthropicLLM</span>
 
-<span class="n">llm</span> <span class="o">=</span> <span class="n">OpenAILLM</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"gpt-5"</span><span class="p">)</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">OpenAILLM</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"gpt-6.2-sol"</span><span class="p">)</span>
 <span class="n">llm</span> <span class="o">=</span> <span class="n">AnthropicLLM</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"claude-sonnet-5"</span><span class="p">)</span>
 </pre></div>
 <p>Anything that accepts an <code>LLM</code> in later chapters, starting with <code>LLMAgent</code>, accepts any of them.</p>

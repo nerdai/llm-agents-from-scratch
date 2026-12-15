@@ -189,11 +189,30 @@ jobs:
       - name: Install the project
         run: uv sync --dev
 
-      - name: Download results
+      # one step per provider, each into its own directory: with a pattern,
+      # download-artifact extracts a lone match straight into `path` rather
+      # than `path/<name>/`, so a single-provider dispatch published nothing.
+      # A provider that didn't run has no artifact, hence continue-on-error.
+      - name: Download Ollama Cloud results
         uses: actions/download-artifact@v8
+        continue-on-error: true
         with:
-          pattern: notebook-status-*
-          path: runs
+          name: notebook-status-ollama-cloud
+          path: runs/notebook-status-ollama-cloud
+
+      - name: Download OpenAI results
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: notebook-status-openai
+          path: runs/notebook-status-openai
+
+      - name: Download Anthropic results
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: notebook-status-anthropic
+          path: runs/notebook-status-anthropic
 
       - name: Merge ledgers and render the page
         run: |

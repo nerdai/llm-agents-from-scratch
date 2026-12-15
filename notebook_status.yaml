@@ -14,11 +14,11 @@ capstones/one/capstone_1.ipynb:
     seconds: 95
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 297
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 108
     status: pass
 capstones/three/capstone_2.ipynb:
   anthropic:
@@ -37,11 +37,11 @@ capstones/three/capstone_2.ipynb:
     seconds: 978
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
     note: metadata limits it to ollama-cloud; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: opted-out
 capstones/three/capstone_3.ipynb:
@@ -60,10 +60,10 @@ capstones/three/capstone_3.ipynb:
     seconds: 1
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 capstones/three/capstone_4.ipynb:
@@ -82,10 +82,10 @@ capstones/three/capstone_4.ipynb:
     seconds: 1
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 capstones/three/capstone_5.ipynb:
@@ -104,10 +104,10 @@ capstones/three/capstone_5.ipynb:
     seconds: 0
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 chapter-notebooks/ch02/ch02.ipynb:
@@ -126,10 +126,10 @@ chapter-notebooks/ch02/ch02.ipynb:
     seconds: 4
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 chapter-notebooks/ch03/ch03.ipynb:
@@ -148,11 +148,11 @@ chapter-notebooks/ch03/ch03.ipynb:
     seconds: 5
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 18
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 9
     status: pass
 chapter-notebooks/ch04/ch04.ipynb:
   anthropic:
@@ -170,11 +170,11 @@ chapter-notebooks/ch04/ch04.ipynb:
     seconds: 7
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 27
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 15
     status: pass
 chapter-notebooks/ch05/ch05.ipynb:
   anthropic:
@@ -192,11 +192,11 @@ chapter-notebooks/ch05/ch05.ipynb:
     seconds: 11
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 18
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 14
     status: pass
 chapter-notebooks/ch06/ch06.ipynb:
   anthropic:
@@ -214,11 +214,11 @@ chapter-notebooks/ch06/ch06.ipynb:
     seconds: 9
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 64
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 24
     status: pass
 chapter-notebooks/ch07/ch07.ipynb:
   anthropic:
@@ -236,11 +236,11 @@ chapter-notebooks/ch07/ch07.ipynb:
     seconds: 15
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 41
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 25
     status: pass
 chapter-notebooks/ch08/ch08.ipynb:
   anthropic:
@@ -258,11 +258,13 @@ chapter-notebooks/ch08/ch08.ipynb:
     seconds: 35
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 235
+    caveat: 'passed on retry; first attempt: cell 20: TaskHandlerError: complete()
+      requires a TaskResult, got TaskStep.'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 80
     status: pass
 chapter-notebooks/ch09/ch09.ipynb:
   anthropic:
@@ -280,11 +282,11 @@ chapter-notebooks/ch09/ch09.ipynb:
     seconds: 102
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5-mini
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 250
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.1-terra
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 121
     status: pass
 chapter-notebooks/ch10/ch10.ipynb:
   anthropic:
@@ -302,11 +304,11 @@ chapter-notebooks/ch10/ch10.ipynb:
     seconds: 43
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 72
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 50
     status: pass
 more-examples/ch02/async_tools.ipynb:
   anthropic:
@@ -324,10 +326,10 @@ more-examples/ch02/async_tools.ipynb:
     seconds: 3
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 more-examples/ch02/multi_tool_registry.ipynb:
@@ -346,10 +348,10 @@ more-examples/ch02/multi_tool_registry.ipynb:
     seconds: 3
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 more-examples/ch02/pydantic_tool_validation.ipynb:
@@ -368,10 +370,10 @@ more-examples/ch02/pydantic_tool_validation.ipynb:
     seconds: 3
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 more-examples/ch03/multi_turn_chat.ipynb:
@@ -390,11 +392,11 @@ more-examples/ch03/multi_turn_chat.ipynb:
     seconds: 5
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 14
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 8
     status: pass
 more-examples/ch03/parallel_tool_calls.ipynb:
   anthropic:
@@ -412,11 +414,11 @@ more-examples/ch03/parallel_tool_calls.ipynb:
     seconds: 4
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 9
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 6
     status: pass
 more-examples/ch03/pdf_extraction.ipynb:
   anthropic:
@@ -434,11 +436,11 @@ more-examples/ch03/pdf_extraction.ipynb:
     seconds: 7
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 22
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 13
     status: pass
 more-examples/ch04/jev_next_step_judge.ipynb:
   anthropic:
@@ -456,11 +458,11 @@ more-examples/ch04/jev_next_step_judge.ipynb:
     seconds: 13
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 61
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 26
     status: pass
 more-examples/ch04/pokemon_comparison.ipynb:
   anthropic:
@@ -478,11 +480,11 @@ more-examples/ch04/pokemon_comparison.ipynb:
     seconds: 6
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 20
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 13
     status: pass
 more-examples/ch04/pokemon_error_handling.ipynb:
   anthropic:
@@ -500,11 +502,11 @@ more-examples/ch04/pokemon_error_handling.ipynb:
     seconds: 6
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 20
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 9
     status: pass
 more-examples/ch05/github_mcp.ipynb:
   anthropic:
@@ -522,11 +524,11 @@ more-examples/ch05/github_mcp.ipynb:
     seconds: 8
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 21
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 12
     status: pass
 more-examples/ch05/goodnews_mcp.ipynb:
   anthropic:
@@ -544,11 +546,11 @@ more-examples/ch05/goodnews_mcp.ipynb:
     seconds: 24
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 35
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 22
     status: pass
 more-examples/ch06/additional_resource_python.ipynb:
   anthropic:
@@ -566,11 +568,11 @@ more-examples/ch06/additional_resource_python.ipynb:
     seconds: 8
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 29
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 18
     status: pass
 more-examples/ch06/skill_validation_errors.ipynb:
   anthropic:
@@ -588,10 +590,10 @@ more-examples/ch06/skill_validation_errors.ipynb:
     seconds: 3
     status: no-llm
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: no-llm
 more-examples/ch06/skills_marketplace.ipynb:
@@ -610,12 +612,13 @@ more-examples/ch06/skills_marketplace.ipynb:
     seconds: 18
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 90
-    status: pass
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: ''
+    note: 'cell 10: HTTPError: HTTP Error 403: rate limit exceeded'
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 4
+    status: fail
 more-examples/ch06/user_explicit_hailstone.ipynb:
   anthropic:
     commit: 28144b42
@@ -632,11 +635,11 @@ more-examples/ch06/user_explicit_hailstone.ipynb:
     seconds: 17
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 86
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 42
     status: pass
 more-examples/ch06/with_and_without_skills.ipynb:
   anthropic:
@@ -654,11 +657,11 @@ more-examples/ch06/with_and_without_skills.ipynb:
     seconds: 16
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 66
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 50
     status: pass
 more-examples/ch07/recency_memory.ipynb:
   anthropic:
@@ -676,11 +679,11 @@ more-examples/ch07/recency_memory.ipynb:
     seconds: 15
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 50
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 23
     status: pass
 more-examples/ch07/reflective_memory.ipynb:
   anthropic:
@@ -698,11 +701,11 @@ more-examples/ch07/reflective_memory.ipynb:
     seconds: 15
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 64
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 37
     status: pass
 more-examples/ch07/similarity_memory.ipynb:
   anthropic:
@@ -720,11 +723,11 @@ more-examples/ch07/similarity_memory.ipynb:
     seconds: 14
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 35
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 32
     status: pass
 more-examples/ch08/approval_gate_in_skill.ipynb:
   anthropic:
@@ -742,11 +745,11 @@ more-examples/ch08/approval_gate_in_skill.ipynb:
     seconds: 7
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 11
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 9
     status: pass
 more-examples/ch08/skill_with_human_input.ipynb:
   anthropic:
@@ -764,11 +767,11 @@ more-examples/ch08/skill_with_human_input.ipynb:
     seconds: 8
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 42
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 18
     status: pass
 more-examples/ch08/supervised_trajectories.ipynb:
   anthropic:
@@ -786,11 +789,11 @@ more-examples/ch08/supervised_trajectories.ipynb:
     seconds: 9
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 16
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 11
     status: pass
 more-examples/ch09/evaluator_pattern.ipynb:
   anthropic:
@@ -808,11 +811,11 @@ more-examples/ch09/evaluator_pattern.ipynb:
     seconds: 22
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 68
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 44
     status: pass
 more-examples/ch09/subagent_failure.ipynb:
   anthropic:
@@ -830,11 +833,11 @@ more-examples/ch09/subagent_failure.ipynb:
     seconds: 42
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 35
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 22
     status: pass
 more-examples/ch09/subagent_with_mcp_tool.ipynb:
   anthropic:
@@ -852,11 +855,11 @@ more-examples/ch09/subagent_with_mcp_tool.ipynb:
     seconds: 22
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
-    model: gpt-5
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
-    seconds: 41
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
+    model: gpt-6.2-sol
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
+    seconds: 14
     status: pass
 more-examples/ch10/cancelling_a_task_execution.ipynb:
   anthropic:
@@ -875,11 +878,11 @@ more-examples/ch10/cancelling_a_task_execution.ipynb:
     seconds: 8
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: not-wired
 more-examples/ch10/streaming_llmagent_executor.ipynb:
@@ -899,10 +902,10 @@ more-examples/ch10/streaming_llmagent_executor.ipynb:
     seconds: 33
     status: pass
   openai:
-    commit: 28144b42
-    last_tested: '2026-12-08'
+    commit: 91eaa47b
+    last_tested: '2026-12-15'
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
-    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/47970287891
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/49476873056
     seconds: 0
     status: not-wired

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- fix(tools): `MCPToolProvider.get_tools()` follows `tools/list` pagination, requesting pages with `PaginatedRequestParams(cursor=...)` until the server returns no `next_cursor` (an empty string also ends the listing). Before this, only the first page was read, so a server that paginates its tool list exposed only part of its tools (#1227)
 - fix(data_structures): the `NextStepDecision.content` field description now matches `TaskHandler.get_next_step()`. For `next_step`, `content` is the instruction for the next step. For `final_result`, it is to be left empty, because the previous step's result is used as the final answer. The old description asked for the final answer, contradicting the default prompt. The schema the LLM sees changes; behaviour does not (#1226)
 - fix(tools): `function_signature_to_json_schema()` maps `int` to the JSON Schema `"integer"` type instead of `"number"` (`float` stays `"number"`). `SimpleFunctionTool` and `AsyncSimpleFunctionTool` validate against this schema, so a non-whole number such as `2.5` for an `int` parameter now returns a `ValidationError` result instead of running the function (#1221)
 - fix(notebook_utils): `make_llm(provider="openai")` defaults move from `gpt-5` / `gpt-5-mini`, which OpenAI shut down on Dec 11, 2026, to the replacements OpenAI lists: `gpt-6.2-sol` for the `default` and `judge` roles and `gpt-6.1-terra` for `small`. Every OpenAI call through `make_llm()` failed with a 404 before this (#1220)

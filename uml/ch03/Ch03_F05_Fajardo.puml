@@ -17,10 +17,10 @@ package "llm_agents_from_scratch.data_structures.llm" <<Folder>> {
 
   class ChatMessage {
     +role: ChatRole
-    +content: Any | None
-    +tool_calls: list[ToolCall]
+    +content: str
+    +tool_calls: list[ToolCall] | None
     ---
-    +<<constructor>> from_tool_call_result(result: ToolCallResult)
+    +<<constructor>> from_tool_call_result(tool_call_result: ToolCallResult)
   }
 
   enum ChatRole {
@@ -36,8 +36,8 @@ package "llm_agents_from_scratch.base.llm" <<Folder>> {
   abstract class BaseLLM {
     --
     +<<async>> complete(\n\tprompt: str\n): CompleteResult\n
-    +<<async>> chat(\n\tinput: str,\n\tchat_history: list[ChatMessage],\n\ttools: list[BaseTool | AsyncBaseTool]\n): tuple[ChatMessage, ChatMessage]\n
-    +<<async>> continue_chat_with_tool_results(\n\ttool_call_results: list[ToolCallResult],\n\tchat_history: list[ChatMessage],\n\ttools: list[BaseTool | AsyncBaseTool]\n): tuple[list[ChatMessage], ChatMessage]\n
+    +<<async>> chat(\n\tinput: str,\n\tchat_history: Sequence[ChatMessage],\n\ttools: Sequence[Tool]\n): tuple[ChatMessage, ChatMessage]\n
+    +<<async>> continue_chat_with_tool_results(\n\ttool_call_results: Sequence[ToolCallResult],\n\tchat_history: Sequence[ChatMessage],\n\ttools: Sequence[Tool]\n): tuple[list[ChatMessage], ChatMessage]\n
     +<<async>> structured_output<T>(\n\tprompt:str,\n\tmdl: type[T]\n): T
   }
 }
@@ -48,7 +48,7 @@ llm_agents_from_scratch.data_structures.llm -[hidden]down- llm_agents_from_scrat
 ' Relations
 BaseModel <|-- CompleteResult : " inherits"
 BaseModel <|-- ChatMessage : " inherits"
-ChatMessage *-left- ChatRole
+ChatMessage -left-> ChatRole
 
 
 @enduml

@@ -24,12 +24,13 @@ package "llm_agents_from_scratch.data_structures.agent" <<Folder>> {
 package "llm_agents_from_scratch.agent" <<Folder>> {
   class LLMAgent {
     +llm: LLM
-    +tool_registry: dict[str, Tool]
+    +tools_registry: dict[str, Tool]
     +tools: list[Tool]
     +templates: LLMAgentTemplates
+    +logger: Logger
     --
-    +<<constructor>> __init__(\n\tllm: LLM,\n\ttools: list[Tool] | None\n\ttemplates: LLMAgentTemplates\n):
-    +add_tool(tool: Tool)
+    +<<constructor>> __init__(\n\tllm: LLM,\n\ttools: list[Tool] | None,\n\ttemplates: LLMAgentTemplates\n):
+    +add_tool(tool: Tool): Self
     +<<async*>> run(\n\ttask: Task,\n\tmax_steps: int | None\n): TaskResult
   }
 }

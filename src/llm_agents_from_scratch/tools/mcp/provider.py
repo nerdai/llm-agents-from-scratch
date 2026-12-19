@@ -190,7 +190,7 @@ class MCPToolProvider:
             )
             mcp_tools.extend(response.tools)
             cursor = response.next_cursor
-            if cursor is None:
+            if not cursor:
                 break
 
         return [

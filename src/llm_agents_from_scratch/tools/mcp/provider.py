@@ -8,6 +8,7 @@ import httpx2
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
+from mcp.types import PaginatedRequestParams
 
 from llm_agents_from_scratch.errors import (
     MCPWarning,
@@ -169,6 +170,9 @@ class MCPToolProvider:
     async def get_tools(self) -> list["MCPTool"]:
         """Fetch tools from the MCP server and create MCPTool instances.
 
+        Follows ``tools/list`` pagination, requesting pages until the
+        server returns no ``next_cursor``.
+
         Returns:
             list[MCPTool]: A list of MCPTool instances representing the
                 tools available from the MCP server.
@@ -178,7 +182,16 @@ class MCPToolProvider:
         )
 
         session = await self.session()
-        response = await session.list_tools()
+        mcp_tools = []
+        cursor = None
+        while True:
+            response = await session.list_tools(
+                params=PaginatedRequestParams(cursor=cursor),
+            )
+            mcp_tools.extend(response.tools)
+            cursor = response.next_cursor
+            if cursor is None:
+                break
 
         return [
             MCPTool(
@@ -188,7 +201,7 @@ class MCPToolProvider:
                 params_json_schema=tool.input_schema,
                 additional_annotations=tool.annotations,
             )
-            for tool in response.tools
+            for tool in mcp_tools
         ]
 
     async def close(self) -> None:

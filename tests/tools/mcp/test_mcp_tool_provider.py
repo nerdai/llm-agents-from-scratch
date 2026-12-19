@@ -284,6 +284,52 @@ async def test_list_tools_without_description(
 @pytest.mark.asyncio
 @patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
 @patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_get_tools_follows_pagination(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+) -> None:
+    """get_tools() requests pages until next_cursor is None."""
+    list_tools = AsyncMock(
+        side_effect=[
+            ListToolsResult(
+                tools=[Tool(name="tool_a", input_schema={})],
+                next_cursor="page-2",
+            ),
+            ListToolsResult(
+                tools=[Tool(name="tool_b", input_schema={})],
+            ),
+        ],
+    )
+
+    @asynccontextmanager
+    async def paginated_session(*args, **kwargs):
+        client_session = AsyncMock(spec=ClientSession)
+        client_session.list_tools = list_tools
+        yield client_session
+
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = paginated_session
+
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    mcp_tools = await provider.get_tools()
+
+    assert [t.name for t in mcp_tools] == [
+        "mcp__mock_provider__tool_a",
+        "mcp__mock_provider__tool_b",
+    ]
+    cursors = [
+        call.kwargs["params"].cursor for call in list_tools.await_args_list
+    ]
+    assert cursors == [None, "page-2"]
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
 async def test_close(
     mock_client_session_cls: AsyncMock,
     mock_stdio_client: AsyncMock,

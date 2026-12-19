@@ -80,9 +80,9 @@ class NextStepDecision(BaseModel):
     kind: Literal["next_step", "final_result"]
     content: str = Field(
         description=(
-            "If kind='next_step': describe the next tool call to make. "
-            "If kind='final_result': the final answer (ONLY when task "
-            "objective is fully achieved)."
+            "If kind='next_step': the instruction for the next step. "
+            "If kind='final_result': leave empty; the previous step's "
+            "result is used as the final answer."
         ),
     )
 

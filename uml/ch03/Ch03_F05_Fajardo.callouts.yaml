@@ -7,8 +7,9 @@ callouts:
     side: bottom
     at: 0.14
     box: [810, 470]
-  - text: composition
-    anchor: {link: composition}
+  - text: association
+    # PlantUML tags a plain `-->` arrow as a "dependency" link in the SVG
+    anchor: {link: dependency}
     box: [470, 1515]
   - text: enum
     anchor: {entity: ChatRole}

@@ -5,6 +5,7 @@ from typing import Any
 
 from ..base.tool import BaseTool
 from ..data_structures import ToolCall, ToolCallResult
+from ..utils import xml_escape_attr
 from .constants import ACTIVATION_CONTENT_TEMPLATE, SKILL_RESOURCES_TEMPLATE
 from .skill import Skill
 
@@ -91,7 +92,9 @@ class UseSkillTool(BaseTool):
             else ""
         )
         return ACTIVATION_CONTENT_TEMPLATE.format(
-            name=skill.frontmatter.name,
+            name=xml_escape_attr(skill.frontmatter.name),
+            # the body and paths are left raw: the LLM reads the body as
+            # written and passes paths to tools
             body=skill.read_body(),
             skill_dir=skill.location.parent.as_posix(),
             skill_resources=skill_resources,

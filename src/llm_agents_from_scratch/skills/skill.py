@@ -9,6 +9,7 @@ from ..errors import (
     SkillValidationError,
 )
 from .constants import CATALOG_SKILL_TEMPLATE, OPTIONAL_SUBDIRS
+from .utils import split_frontmatter
 
 
 class Skill:
@@ -67,7 +68,7 @@ class Skill:
             ) from e
 
         try:
-            _, _, body = skill_md.split("---", 2)
+            _, body = split_frontmatter(skill_md)
         except ValueError as e:
             raise InvalidFrontmatterError(str(e)) from e
 

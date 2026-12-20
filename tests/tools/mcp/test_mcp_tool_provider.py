@@ -72,6 +72,20 @@ def test_mcp_tool_provider_init_raises_error_if_both_params() -> None:
         )
 
 
+def test_mcp_tool_provider_init_raises_error_if_both_params_empty_url() -> None:
+    """Tests an empty URL alongside stdio params still counts as both."""
+    stdio_params = StdioServerParameters(
+        command="uv run",
+        args=["fake.py"],
+    )
+    with pytest.raises(ConflictingMCPServerParamsError):
+        MCPToolProvider(
+            name="mock provider",
+            stdio_params=stdio_params,
+            streamable_http_url="",
+        )
+
+
 @pytest.fixture()
 def mock_client_session() -> Callable[..., AsyncContextManager[AsyncMock]]:
     """Mock ClientSession."""

@@ -62,7 +62,7 @@ class MCPToolProvider:
             )
             raise MissingMCPServerParamsError(msg)
 
-        if stdio_params and streamable_http_url:
+        if (stdio_params is not None) and (streamable_http_url is not None):
             msg = "Provide only one of `stdio_params` or `streamable_http_url`."
             raise ConflictingMCPServerParamsError(msg)
 

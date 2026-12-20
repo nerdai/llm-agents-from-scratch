@@ -13,7 +13,7 @@ on:
       provider:
         description: Provider to run
         type: choice
-        options: [all, ollama-cloud, openai, anthropic]
+        options: [all, ollama-cloud, openai, anthropic, gemini]
         default: all
       notebooks:
         description: Space-separated notebook paths (empty = all tracked)
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        provider: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.provider != 'all' && format('["{0}"]', inputs.provider) || '["ollama-cloud","openai","anthropic"]') }}
+        provider: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.provider != 'all' && format('["{0}"]', inputs.provider) || '["ollama-cloud","openai","anthropic","gemini"]') }}
     env:
       PROVIDER: ${{ matrix.provider }}
       BUDGET_MINUTES: ${{ matrix.provider == 'ollama-cloud' && 55 || 40 }}
@@ -89,6 +89,7 @@ jobs:
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
@@ -214,10 +215,17 @@ jobs:
           name: notebook-status-anthropic
           path: runs/notebook-status-anthropic
 
+      - name: Download Gemini results
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: notebook-status-gemini
+          path: runs/notebook-status-gemini
+
       - name: Merge ledgers and render the page
         run: |
           pairs=()
-          for p in ollama-cloud openai anthropic; do
+          for p in ollama-cloud openai anthropic gemini; do
             pairs+=("$p=runs/notebook-status-$p/notebook_status.yaml")
           done
           uv run python _scripts/merge_notebook_status.py "${pairs[@]}"

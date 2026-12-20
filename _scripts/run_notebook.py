@@ -18,8 +18,8 @@ Statuses:
                it is not run: a hard-coded local `OllamaLLM(...)` is
                not-wired everywhere, and a notebook that follows
                OLLAMA_API_KEY but not LLM_PROVIDER (`ollama_settings()`,
-               or a key check of its own) is not-wired for OpenAI and
-               Anthropic
+               or a key check of its own) is not-wired for OpenAI,
+               Anthropic and Gemini
     no-llm     nothing in the notebook builds an LLM; it is only executed
                for `ollama-cloud`, where a failure is still recorded as
                `fail`
@@ -59,8 +59,8 @@ pause a reader takes between starting background work and reading its
 result.
 
 A cell tagged `swap-llm` is the one cell that builds a notebook's LLM
-directly (ch03's `OllamaLLM(**settings)`). Run against OpenAI or Anthropic,
-the runner replaces it with `llm = make_llm()`, the swap the notebook
+directly (ch03's `OllamaLLM(**settings)`). Run against OpenAI, Anthropic
+or Gemini, the runner replaces it with `llm = make_llm()`, the swap the notebook
 tells readers to make, so the notebook is checked on every provider.
 Outputs from a swapped run are never saved over the notebook.
 
@@ -131,7 +131,7 @@ from llm_agents_from_scratch.notebook_utils.llm import _resolve_model
 
 REPO = Path(__file__).resolve().parents[1]
 LEDGER = REPO / "notebook_status.yaml"
-PROVIDERS = ("ollama-cloud", "openai", "anthropic")
+PROVIDERS = ("ollama-cloud", "openai", "anthropic", "gemini")
 #: The provider no-llm notebooks are executed under.
 PRIMARY = "ollama-cloud"
 NOTEBOOK_GLOBS = (
@@ -141,17 +141,18 @@ NOTEBOOK_GLOBS = (
 )
 #: What make_llm() prints, mapped back to the provider key it means.
 _USING = re.compile(
-    r"✓ Using (Ollama Cloud|Ollama|OpenAI|Anthropic) \(([^)]+)\)",
+    r"✓ Using (Ollama Cloud|Ollama|OpenAI|Anthropic|Gemini) \(([^)]+)\)",
 )
 _USING_KEY = {
     "Ollama": "ollama",
     "Ollama Cloud": "ollama-cloud",
     "OpenAI": "openai",
     "Anthropic": "anthropic",
+    "Gemini": "gemini",
 }
-_DIRECT = re.compile(r"(?:Ollama|OpenAI|Anthropic)LLM\(")
+_DIRECT = re.compile(r"(?:Ollama|OpenAI|Anthropic|Gemini)LLM\(")
 _DIRECT_MODEL = re.compile(
-    r"(?:Ollama|OpenAI|Anthropic)LLM\(\s*model=\"([^\"]+)\"",
+    r"(?:Ollama|OpenAI|Anthropic|Gemini)LLM\(\s*model=\"([^\"]+)\"",
 )
 _PROVIDER_VARS = (
     "LLM_PROVIDER",
@@ -159,6 +160,9 @@ _PROVIDER_VARS = (
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
+    "GEMINI_API_KEY",
+    # the Gemini SDK prefers this one over GEMINI_API_KEY when both are set
+    "GOOGLE_API_KEY",
 )
 _POLL = 0.05
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -881,7 +885,7 @@ def main(  # noqa: PLR0913 - one keyword per CLI flag
 
     Args:
         *paths (str): Notebooks to run. Ignored when --all is given.
-        provider (str): One of ollama-cloud, openai, anthropic.
+        provider (str): One of ollama-cloud, openai, anthropic, gemini.
             Defaults to "ollama-cloud".
         all (bool): Run every tracked notebook. Defaults to False.
         timeout (float): Per-cell timeout in seconds; a notebook's own

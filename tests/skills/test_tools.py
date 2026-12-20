@@ -122,6 +122,38 @@ def test_use_skill_tool_build_skill_content_with_resources(
     )
 
 
+def test_use_skill_tool_build_skill_content_is_unchanged_for_plain_text(
+    tmp_path: Path,
+) -> None:
+    """Tests _build_skill_content output is the same for ordinary strings."""
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text(
+        "---\nname: my-skill\ndescription: Does things.\n---\nDo the thing.\n",
+    )
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "run.py").write_text("print('hi')")
+    skill = Skill(
+        frontmatter=SkillFrontmatter(
+            name="my-skill",
+            description="Does things.",
+        ),
+        location=skill_md,
+        scope=SkillScope.PROJECT,
+    )
+    tool = UseSkillTool(skills_registry={"my-skill": skill})
+
+    assert tool._build_skill_content("my-skill") == (
+        '<skill_content name="my-skill">\n'
+        "Do the thing.\n"
+        "\n"
+        f"Skill directory: {tmp_path.as_posix()}\n"
+        "Relative paths in this skill are relative to the skill directory.\n"
+        "<skill_resources>\n"
+        "  <file>scripts/run.py</file>\n"
+        "</skill_resources></skill_content>"
+    )
+
+
 def test_use_skill_tool_call_returns_skill_content(tmp_path: Path) -> None:
     """Tests __call__ returns skill content on successful activation."""
     skill_md = tmp_path / "SKILL.md"

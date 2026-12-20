@@ -105,5 +105,5 @@ class Skill:
         return CATALOG_SKILL_TEMPLATE.format(
             name=xml_escape(self.frontmatter.name),
             description=xml_escape(self.frontmatter.description),
-            location=xml_escape(self.location.as_posix()),
+            location=self.location.as_posix(),
         )

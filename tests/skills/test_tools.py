@@ -1,6 +1,5 @@
 """Unit tests for UseSkillTool."""
 
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from llm_agents_from_scratch.data_structures import ToolCall
@@ -158,11 +157,11 @@ def test_use_skill_tool_build_skill_content_is_unchanged_for_plain_text(
 def test_use_skill_tool_build_skill_content_escapes_metadata(
     tmp_path: Path,
 ) -> None:
-    """Tests the name attribute, skill dir and file paths are escaped."""
+    """Tests the name attribute is escaped and paths are left unchanged."""
     name = 'my "quoted" <skill> & co'
-    skill_dir = tmp_path / "a&b <dir>"
+    skill_dir = tmp_path / "a&b"
     (skill_dir / "scripts").mkdir(parents=True)
-    (skill_dir / "scripts" / "run & <go>.py").write_text("print('hi')")
+    (skill_dir / "scripts" / "run&go.py").write_text("print('hi')")
     skill_md = skill_dir / "SKILL.md"
     skill_md.write_text(
         "---\nname: x\ndescription: Does things.\n---\nDo the thing.\n",
@@ -174,13 +173,13 @@ def test_use_skill_tool_build_skill_content_escapes_metadata(
     )
     tool = UseSkillTool(skills_registry={name: skill})
 
-    block = ET.fromstring(tool._build_skill_content(name))  # noqa: S314
+    content = tool._build_skill_content(name)
 
-    assert block.tag == "skill_content"
-    assert block.get("name") == name
-    assert f"Skill directory: {skill_dir.as_posix()}\n" in (block.text or "")
-    files = [el.text for el in block.iter("file")]
-    assert files == ["scripts/run & <go>.py"]
+    assert content.startswith(
+        '<skill_content name="my &quot;quoted&quot; &lt;skill&gt; &amp; co">',
+    )
+    assert f"Skill directory: {skill_dir.as_posix()}\n" in content
+    assert "  <file>scripts/run&go.py</file>" in content
 
 
 def test_use_skill_tool_build_skill_content_does_not_escape_body(

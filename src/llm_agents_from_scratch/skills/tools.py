@@ -5,7 +5,7 @@ from typing import Any
 
 from ..base.tool import BaseTool
 from ..data_structures import ToolCall, ToolCallResult
-from ..utils import xml_escape, xml_escape_attr
+from ..utils import xml_escape_attr
 from .constants import ACTIVATION_CONTENT_TEMPLATE, SKILL_RESOURCES_TEMPLATE
 from .skill import Skill
 
@@ -85,8 +85,7 @@ class UseSkillTool(BaseTool):
         skill_resources = (
             SKILL_RESOURCES_TEMPLATE.format(
                 files="\n".join(
-                    f"  <file>{xml_escape(r.as_posix())}</file>"
-                    for r in resources
+                    f"  <file>{r.as_posix()}</file>" for r in resources
                 ),
             )
             if resources
@@ -94,9 +93,10 @@ class UseSkillTool(BaseTool):
         )
         return ACTIVATION_CONTENT_TEMPLATE.format(
             name=xml_escape_attr(skill.frontmatter.name),
-            # not escaped: the body is Markdown for the LLM to read as is
+            # the body and paths are left raw: the LLM reads the body as
+            # written and passes paths to tools
             body=skill.read_body(),
-            skill_dir=xml_escape(skill.location.parent.as_posix()),
+            skill_dir=skill.location.parent.as_posix(),
             skill_resources=skill_resources,
         )
 

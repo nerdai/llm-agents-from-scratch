@@ -16,6 +16,8 @@ from llm_agents_from_scratch.errors import (
 )
 from llm_agents_from_scratch.tools.mcp import MCPToolProvider
 
+PING_TIMEOUT_SECONDS = 5
+
 
 def test_mcp_tool_provider_init() -> None:
     """Tests initialization of an MCPToolProvider."""
@@ -394,6 +396,148 @@ async def test_close(
     assert not stdio_provider._shutdown_event.is_set()
     assert stdio_provider._session is None
     assert stdio_provider._session_task is None
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_session_reconnects_when_ping_fails(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+    mock_client_session: Callable[..., AsyncContextManager[AsyncMock]],
+) -> None:
+    """A cached session that fails its ping is closed and replaced."""
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = mock_client_session
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    dead_session = await provider.session()
+    dead_task = provider._session_task
+    # simulate a crashed server: the session no longer answers
+    dead_session.send_ping.side_effect = RuntimeError("Connection closed")
+
+    with patch.object(provider, "close", wraps=provider.close) as spy_close:
+        new_session = await provider.session()
+
+    spy_close.assert_awaited_once()
+    assert new_session is not dead_session
+    assert provider._session_task is not dead_task
+    assert dead_task is not None and dead_task.done()
+    assert provider._session_task is not None
+    assert not provider._session_task.done()
+    assert provider._session_ready.is_set()
+
+    await provider.close()
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_session_reconnects_when_ping_times_out(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+    mock_client_session: Callable[..., AsyncContextManager[AsyncMock]],
+) -> None:
+    """A hung server (ping timeout) also triggers a reconnect."""
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = mock_client_session
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    hung_session = await provider.session()
+
+    with patch(
+        "llm_agents_from_scratch.tools.mcp.provider.asyncio.wait_for",
+        side_effect=asyncio.TimeoutError,
+    ) as mock_wait_for:
+        new_session = await provider.session()
+
+    assert mock_wait_for.call_args.kwargs["timeout"] == PING_TIMEOUT_SECONDS
+    mock_wait_for.call_args.args[0].close()  # the un-awaited ping coroutine
+    assert new_session is not hung_session
+
+    await provider.close()
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_concurrent_callers_share_one_reconnect(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+    mock_client_session: Callable[..., AsyncContextManager[AsyncMock]],
+) -> None:
+    """Concurrent callers on a dead session reconnect once, together."""
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = mock_client_session
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    dead_session = await provider.session()
+    ping_delays = iter([0.0, 0.05])
+
+    async def failing_ping() -> None:
+        # the second caller's ping fails later than the first caller's,
+        # after the first caller has already reconnected
+        await asyncio.sleep(next(ping_delays))
+        raise RuntimeError("Connection closed")
+
+    dead_session.send_ping.side_effect = failing_ping
+
+    with patch.object(provider, "close", wraps=provider.close) as spy_close:
+        session_a, session_b = await asyncio.gather(
+            provider.session(),
+            provider.session(),
+        )
+        await asyncio.sleep(0.1)  # let any late ping failure play out
+
+    spy_close.assert_awaited_once()
+    assert session_a is session_b
+    assert session_a is not dead_session
+    assert provider._session is session_a
+    assert provider._session_ready.is_set()
+    assert mock_client_session_cls.call_count == 2  # noqa: PLR2004
+    assert len(_live_session_tasks()) == 1
+
+    await provider.close()
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_session_reuses_healthy_session(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+    mock_client_session: Callable[..., AsyncContextManager[AsyncMock]],
+) -> None:
+    """A session that answers its ping is reused, not recreated."""
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = mock_client_session
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    first_session = await provider.session()
+    first_task = provider._session_task
+
+    with patch.object(provider, "close", wraps=provider.close) as spy_close:
+        second_session = await provider.session()
+
+    spy_close.assert_not_awaited()
+    first_session.send_ping.assert_awaited_once()
+    assert second_session is first_session
+    assert provider._session_task is first_task
+    assert mock_client_session_cls.call_count == 1
+
+    await provider.close()
 
 
 def _stdio_provider() -> MCPToolProvider:

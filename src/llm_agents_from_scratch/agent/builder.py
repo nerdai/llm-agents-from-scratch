@@ -189,6 +189,54 @@ class LLMAgentBuilder:
         self.a2a_agents.extend(specs)
         return self
 
+    async def _discover_mcp_tools(self) -> list[Tool]:
+        """Discover the tools of every registered MCP provider.
+
+        Calls `get_tools()` on all providers concurrently and returns
+        their tools as one flat list, in provider order.
+
+        If a provider's discovery fails, or the caller is cancelled, the
+        sessions opened so far are not left behind:
+
+        1. The discoveries still running are cancelled and awaited, so
+           none is left running against a provider about to be closed.
+        2. `close()` is called on every registered provider. Each close
+           gets 5 seconds; one that takes longer (e.g. a session stuck
+           connecting) is cancelled, and errors from closing are ignored.
+        3. The original error, or the cancellation, is re-raised.
+
+        Note:
+            This cleanup only starts once a discovery fails or the caller
+            is cancelled. If a provider hangs and no other provider fails,
+            this method waits on it indefinitely.
+
+        Returns:
+            list[Tool]: The tools discovered from all MCP providers.
+
+        Raises:
+            Exception: Re-raises the first error from a provider's tool
+                discovery, after the cleanup described above.
+        """
+        tasks = [
+            asyncio.create_task(provider.get_tools())
+            for provider in self.mcp_providers
+        ]
+        try:
+            discovered_tools = await asyncio.gather(*tasks)
+        except BaseException:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            await asyncio.gather(
+                *(
+                    asyncio.wait_for(provider.close(), timeout=5)
+                    for provider in self.mcp_providers
+                ),
+                return_exceptions=True,
+            )
+            raise
+        return list(chain.from_iterable(discovered_tools))
+
     async def build(self) -> LLMAgent:
         """Build an LLMAgent with configured tools and MCP providers.
 
@@ -217,29 +265,7 @@ class LLMAgentBuilder:
         if not self.llm:
             raise LLMAgentBuilderError("`llm` must be set")
 
-        # discover tools for mcp providers
-        tasks = [
-            asyncio.create_task(provider.get_tools())
-            for provider in self.mcp_providers
-        ]
-        try:
-            discovered_tools = await asyncio.gather(*tasks)
-        except BaseException:
-            # A discovery failed, or build() was cancelled. Stop the
-            # discoveries still running, then close every session. The
-            # timeout covers a session that is stuck connecting.
-            for task in tasks:
-                task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            await asyncio.gather(
-                *(
-                    asyncio.wait_for(provider.close(), timeout=5)
-                    for provider in self.mcp_providers
-                ),
-                return_exceptions=True,
-            )
-            raise
-        mcp_tools: list[Tool] = list(chain.from_iterable(discovered_tools))
+        mcp_tools = await self._discover_mcp_tools()
 
         return LLMAgent(
             llm=self.llm,

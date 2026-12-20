@@ -207,8 +207,10 @@ class LLMAgentBuilder:
 
         Note:
             This cleanup only starts once a discovery fails or the caller
-            is cancelled. If a provider hangs and no other provider fails,
-            this method waits on it indefinitely.
+            is cancelled; a provider that hangs with no failure elsewhere
+            is waited on. Callers who need a deadline can wrap `build()`
+            in `asyncio.wait_for()`, whose cancellation triggers this
+            cleanup.
 
         Returns:
             list[Tool]: The tools discovered from all MCP providers.

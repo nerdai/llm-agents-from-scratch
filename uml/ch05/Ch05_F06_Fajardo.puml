@@ -23,8 +23,9 @@ package "llm_agents_from_scratch.tools.mcp" <<Folder>> {
     -_session_ready: asyncio.Event
     -_session_task: asyncio.Task | None
     -_session: mcp.ClientSession | None
+    -_ping_lock: asyncio.Lock
     --
-    +__init__(\n\tname: str,\n\tstdio_params: mcp.StdioServerParameters | None,\n\tstreamable_http_url: str | None\n)
+    +__init__(\n\tname: str,\n\tstdio_params: mcp.StdioServerParameters | None,\n\tstreamable_http_url: str | None,\n\tstreamable_http_headers: dict[str, str] | None\n)
     +<<async>> get_tools(): list[MCPTool]
     +<<async>> session(): mcp.ClientSession
     +<<async>> close(): None
@@ -33,8 +34,9 @@ package "llm_agents_from_scratch.tools.mcp" <<Folder>> {
 
   class MCPTool {
     +provider: MCPToolProvider
+    +additional_annotations: mcp.types.ToolAnnotations | None
     --
-    +__init__(\n\tprovider: MCPToolProvider,\n\tname: str,\n\tdesc: str,\n\tparams_json_schema: dict[str, Any],\n\tadditional_annotations: mcp.ToolAnnotations | None\n)
+    +__init__(\n\tprovider: MCPToolProvider,\n\tname: str,\n\tdesc: str,\n\tparams_json_schema: dict[str, Any],\n\tadditional_annotations: mcp.types.ToolAnnotations | None\n)
   }
 }
 

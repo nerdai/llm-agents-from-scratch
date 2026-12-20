@@ -219,7 +219,7 @@ class LLMAgentBuilder:
 
         # discover tools for mcp providers
         tasks = [
-            asyncio.ensure_future(provider.get_tools())
+            asyncio.create_task(provider.get_tools())
             for provider in self.mcp_providers
         ]
         try:

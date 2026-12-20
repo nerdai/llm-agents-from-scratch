@@ -1,5 +1,6 @@
 """MCP Tool."""
 
+import json
 from typing import Any
 
 from mcp.types import ToolAnnotations
@@ -77,14 +78,27 @@ class MCPTool(AsyncBaseTool):
             **kwargs (Any): Additional keyword arguments forwarded to the tool.
 
         Returns:
-            ToolCallResult: The tool call result.
+            ToolCallResult: The tool call result. A failure to reach the
+                server or to execute the call is returned as an error
+                result, not raised.
         """
-        session = await self.provider.session()
-        # call tool
-        result = await session.call_tool(
-            name=self.name.removeprefix(f"mcp__{self.provider.name}__"),
-            arguments=tool_call.arguments,
-        )
+        try:
+            session = await self.provider.session()
+            # call tool
+            result = await session.call_tool(
+                name=self.name.removeprefix(f"mcp__{self.provider.name}__"),
+                arguments=tool_call.arguments,
+            )
+        except Exception as e:
+            error_details = {
+                "error_type": e.__class__.__name__,
+                "message": f"Internal error while executing tool: {str(e)}",
+            }
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(error_details),
+                error=True,
+            )
 
         return ToolCallResult(
             tool_call_id=tool_call.id_,

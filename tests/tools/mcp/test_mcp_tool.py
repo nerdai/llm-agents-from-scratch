@@ -98,9 +98,7 @@ async def test_tool_call(
     tool_result = await tool(
         ToolCall(tool_name=tool.name, arguments={"param1": 2}),
     )
-    assert tool_result.content == [
-        {"annotations": None, "meta": None, "text": "42", "type": "text"},
-    ]
+    assert tool_result.content == [{"text": "42", "type": "text"}]
     assert tool_result.error is False
 
     # second tool call is an error
@@ -108,12 +106,7 @@ async def test_tool_call(
         ToolCall(tool_name=tool.name, arguments={"param1": -2}),
     )
     assert tool_result.content == [
-        {
-            "annotations": None,
-            "meta": None,
-            "text": "this is an error",
-            "type": "text",
-        },
+        {"text": "this is an error", "type": "text"},
     ]
     assert tool_result.error is True
 

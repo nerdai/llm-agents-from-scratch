@@ -1,7 +1,6 @@
 """MCP Tool Provider."""
 
 import asyncio
-import warnings
 from typing import TYPE_CHECKING
 
 import httpx2
@@ -11,7 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.types import PaginatedRequestParams
 
 from llm_agents_from_scratch.errors import (
-    MCPWarning,
+    ConflictingMCPServerParamsError,
     MissingMCPServerParamsError,
 )
 
@@ -40,12 +39,11 @@ class MCPToolProvider:
                 tool names when creating MCPTool instances (e.g.,
                 "mcp__{name}__{tool_name}").
             stdio_params (StdioServerParameters | None, optional): Parameters
-                for connecting to an MCP server via stdio. If both this and
-                `streamable_http_url` are provided, stdio will be used and
-                HTTP will be ignored. Defaults to None.
+                for connecting to an MCP server via stdio. Cannot be combined
+                with `streamable_http_url`. Defaults to None.
             streamable_http_url (str | None, optional): URL for connecting to
-                an MCP server via HTTP. Only used if `stdio_params` is None.
-                Defaults to None.
+                an MCP server via HTTP. Cannot be combined with
+                `stdio_params`. Defaults to None.
             streamable_http_headers (dict[str, str] | None, optional): HTTP
                 headers to include with every request to the MCP server (e.g.,
                 ``{"Authorization": "Bearer <token>"}``). Only used when
@@ -54,10 +52,8 @@ class MCPToolProvider:
         Raises:
             MissingMCPServerParamsError: If neither `stdio_params` nor
                 `streamable_http_url` is provided.
-
-        Warns:
-            MCPWarning: Emitted if both `stdio_params` and
-                `streamable_http_url` are provided (stdio will be prioritized).
+            ConflictingMCPServerParamsError: If both `stdio_params` and
+                `streamable_http_url` are provided.
         """
         if (stdio_params is None) and (streamable_http_url is None):
             msg = (
@@ -66,12 +62,9 @@ class MCPToolProvider:
             )
             raise MissingMCPServerParamsError(msg)
 
-        if stdio_params and streamable_http_url:
-            msg = (
-                "Both `stdio_params` and `streamable_http_url` were provided; "
-                "`stdio_params` will be used and `streamable_http_url` ignored."
-            )
-            warnings.warn(msg, MCPWarning, stacklevel=2)
+        if (stdio_params is not None) and (streamable_http_url is not None):
+            msg = "Provide only one of `stdio_params` or `streamable_http_url`."
+            raise ConflictingMCPServerParamsError(msg)
 
         self.name = name
         self.stdio_params = stdio_params

@@ -5,7 +5,11 @@ from .core import (
     LLMAgentsFromScratchWarning,
     MissingExtraError,
 )
-from .mcp import MCPError, MCPWarning, MissingMCPServerParamsError
+from .mcp import (
+    ConflictingMCPServerParamsError,
+    MCPError,
+    MissingMCPServerParamsError,
+)
 from .memory_store import (
     EpisodeNotFoundError,
     MaxResultsExceededWarning,
@@ -48,7 +52,7 @@ __all__ = [
     # mcp
     "MCPError",
     "MissingMCPServerParamsError",
-    "MCPWarning",
+    "ConflictingMCPServerParamsError",
     # notebook utils
     "NotebookUtilsError",
     "UnsupportedProviderError",

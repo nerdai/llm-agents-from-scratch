@@ -75,7 +75,7 @@ All in `data_structures/`:
 Base: `LLMAgentsFromScratchError` (`errors/core.py`)
 
 - `LLMAgentError` → `LLMAgentBuilderError`, `MaxStepsReachedError`
-- `MCPError` → `MissingMCPServerParamsError`
+- `MCPError` → `MissingMCPServerParamsError`, `ConflictingMCPServerParamsError`
 - `TaskHandlerError`
 - `MissingExtraError`
 

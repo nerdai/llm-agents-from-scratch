@@ -1,7 +1,8 @@
 """Unit tests for LLMAgentBuilder."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from a2a.types import AgentCard, AgentInterface
@@ -16,6 +17,8 @@ from llm_agents_from_scratch.errors import LLMAgentBuilderError, LLMAgentError
 from llm_agents_from_scratch.memory.memory import Memory
 from llm_agents_from_scratch.subagents import SubAgentSpec, UseSubAgentTool
 from llm_agents_from_scratch.tools.mcp.tool import MCPTool
+
+CLOSE_TIMEOUT_SECONDS = 5
 
 
 def test_init() -> None:
@@ -98,10 +101,32 @@ async def test_build() -> None:
     assert agent.memories == []
 
 
+def _hung_provider() -> tuple[MagicMock, dict[str, bool]]:
+    """A provider whose get_tools() never returns, and what close() saw."""
+    provider = MagicMock()
+    state = {"discovery_cancelled": False, "cancelled_before_close": False}
+
+    async def hung_get_tools() -> list[MCPTool]:
+        try:
+            await asyncio.Event().wait()  # never set
+        except asyncio.CancelledError:
+            state["discovery_cancelled"] = True
+            raise
+        return []
+
+    async def close() -> None:
+        # recorded here and asserted by the test: an assert in close()
+        # itself would be swallowed by build()'s cleanup gather
+        state["cancelled_before_close"] = state["discovery_cancelled"]
+
+    provider.get_tools = AsyncMock(side_effect=hung_get_tools)
+    provider.close = AsyncMock(side_effect=close)
+    return provider, state
+
+
 @pytest.mark.asyncio
 async def test_build_closes_all_providers_when_discovery_fails() -> None:
     """One provider failing discovery closes every provider's session."""
-    mock_llm = MagicMock()
     good_provider = MagicMock()
     good_provider.get_tools = AsyncMock(return_value=[])
     good_provider.close = AsyncMock()
@@ -111,34 +136,84 @@ async def test_build_closes_all_providers_when_discovery_fails() -> None:
     )
     # closing a provider whose session failed can itself raise
     bad_provider.close = AsyncMock(side_effect=ConnectionError("no session"))
-    slow_provider = MagicMock()
-    slow_discovery_finished = False
-
-    async def slow_get_tools() -> list[MCPTool]:
-        nonlocal slow_discovery_finished
-        await asyncio.sleep(0.01)
-        slow_discovery_finished = True
-        return []
-
-    async def slow_close() -> None:
-        # discovery must have finished before the provider is closed
-        assert slow_discovery_finished
-
-    slow_provider.get_tools = AsyncMock(side_effect=slow_get_tools)
-    slow_provider.close = AsyncMock(side_effect=slow_close)
+    hung_provider, hung_state = _hung_provider()
 
     builder = LLMAgentBuilder(
-        llm=mock_llm,
-        mcp_providers=[good_provider, bad_provider, slow_provider],
+        llm=MagicMock(),
+        mcp_providers=[good_provider, bad_provider, hung_provider],
     )
 
+    # a hung provider must not keep build() from raising
     with pytest.raises(ConnectionError, match="server unreachable"):
-        await builder.build()
+        await asyncio.wait_for(builder.build(), timeout=1)
 
     good_provider.close.assert_awaited_once()
     bad_provider.close.assert_awaited_once()
-    slow_provider.close.assert_awaited_once()
-    assert slow_discovery_finished
+    hung_provider.close.assert_awaited_once()
+    # the discovery still running was stopped before its provider closed
+    assert hung_state["cancelled_before_close"]
+
+
+@pytest.mark.asyncio
+async def test_build_closes_all_providers_when_cancelled() -> None:
+    """Cancelling build() stops discovery and closes every provider."""
+    good_provider = MagicMock()
+    good_provider.get_tools = AsyncMock(return_value=[])
+    good_provider.close = AsyncMock()
+    hung_provider, hung_state = _hung_provider()
+    builder = LLMAgentBuilder(
+        llm=MagicMock(),
+        mcp_providers=[good_provider, hung_provider],
+    )
+
+    build_task = asyncio.ensure_future(builder.build())
+    await asyncio.sleep(0.01)  # let discovery start
+    assert not build_task.done()
+    build_task.cancel()
+
+    with pytest.raises(asyncio.CancelledError):
+        await build_task
+
+    good_provider.close.assert_awaited_once()
+    hung_provider.close.assert_awaited_once()
+    assert hung_state["cancelled_before_close"]
+
+
+@pytest.mark.asyncio
+async def test_build_cleanup_gives_up_on_a_provider_that_wont_close() -> None:
+    """A close() that hangs is abandoned after a timeout."""
+    bad_provider = MagicMock()
+    bad_provider.get_tools = AsyncMock(
+        side_effect=ConnectionError("server unreachable"),
+    )
+    bad_provider.close = AsyncMock()
+    stuck_provider = MagicMock()
+    stuck_provider.get_tools = AsyncMock(return_value=[])
+
+    async def stuck_close() -> None:
+        await asyncio.Event().wait()  # never set
+
+    stuck_provider.close = AsyncMock(side_effect=stuck_close)
+    builder = LLMAgentBuilder(
+        llm=MagicMock(),
+        mcp_providers=[bad_provider, stuck_provider],
+    )
+    real_wait_for = asyncio.wait_for
+    timeouts = []
+
+    async def short_wait_for(aw: Any, timeout: float) -> Any:
+        timeouts.append(timeout)
+        return await real_wait_for(aw, timeout=0.01)
+
+    with (
+        patch.object(asyncio, "wait_for", new=short_wait_for),
+        pytest.raises(ConnectionError, match="server unreachable"),
+    ):
+        await builder.build()
+
+    assert timeouts == [CLOSE_TIMEOUT_SECONDS, CLOSE_TIMEOUT_SECONDS]
+    bad_provider.close.assert_awaited_once()
+    stuck_provider.close.assert_awaited_once()
 
 
 @pytest.mark.asyncio

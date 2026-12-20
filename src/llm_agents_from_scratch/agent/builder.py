@@ -209,30 +209,37 @@ class LLMAgentBuilder:
         Raises:
             LLMAgentBuilderError: If `llm` is not set.
             Exception: Re-raises the first error from a provider's tool
-                discovery. Every registered MCP provider is closed first,
-                so no session is left open.
+                discovery. The discoveries still running are cancelled
+                and every registered MCP provider is closed first, so no
+                session is left open. The same cleanup runs if `build()`
+                is cancelled.
         """
         if not self.llm:
             raise LLMAgentBuilderError("`llm` must be set")
 
         # discover tools for mcp providers
-        coros = []
-        for provider in self.mcp_providers:
-            coro = provider.get_tools()
-            coros.append(coro)
-
-        # let every discovery finish, then close all sessions if any failed
-        results = await asyncio.gather(*coros, return_exceptions=True)
-        errors = [r for r in results if isinstance(r, BaseException)]
-        if errors:
+        tasks = [
+            asyncio.ensure_future(provider.get_tools())
+            for provider in self.mcp_providers
+        ]
+        try:
+            discovered_tools = await asyncio.gather(*tasks)
+        except BaseException:
+            # A discovery failed, or build() was cancelled. Stop the
+            # discoveries still running, then close every session. The
+            # timeout covers a session that is stuck connecting.
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
             await asyncio.gather(
-                *(p.close() for p in self.mcp_providers),
+                *(
+                    asyncio.wait_for(provider.close(), timeout=5)
+                    for provider in self.mcp_providers
+                ),
                 return_exceptions=True,
             )
-            raise errors[0]
-        mcp_tools: list[Tool] = list(
-            chain.from_iterable(results),  # type: ignore[arg-type]
-        )
+            raise
+        mcp_tools: list[Tool] = list(chain.from_iterable(discovered_tools))
 
         return LLMAgent(
             llm=self.llm,

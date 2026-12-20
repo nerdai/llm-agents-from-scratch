@@ -1,6 +1,6 @@
 ---
 name: stop-at-one
-description: Compute a sequence for a given starting number by repeatedly calling the next_number tool until the value 1 is reached.
+description: Compute a sequence for a given starting number by repeatedly calling the next_number tool until the value 1 is reached. Use when asked for the stop-at-one sequence of a number.
 ---
 
 # Stop At One

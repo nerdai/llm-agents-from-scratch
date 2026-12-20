@@ -242,3 +242,47 @@ def test_a2aagentspec_catalog_lists_skills() -> None:
     assert "<a2a_skills>" in catalog
     assert "<a2a_skill>web_search</a2a_skill>" in catalog
     assert "<a2a_skill>pdf_summarize</a2a_skill>" in catalog
+
+
+def test_a2aagentspec_catalog_is_unchanged_for_plain_text() -> None:
+    """Tests catalog output is the same for ordinary strings."""
+    spec = A2AAgentSpec.from_agent_card(
+        agent_card=_agent_card(
+            name="researcher",
+            description="Searches the web.",
+            skills=[
+                AgentSkill(id="1", name="web_search", description="..."),
+                AgentSkill(id="2", name="pdf_summarize", description="..."),
+            ],
+        ),
+    )
+
+    assert spec.catalog() == (
+        "<a2a_agent>\n"
+        "    <name>researcher</name>\n"
+        "    <description>Searches the web.</description>\n"
+        "    <a2a_skills>\n"
+        "      <a2a_skill>web_search</a2a_skill>\n"
+        "      <a2a_skill>pdf_summarize</a2a_skill>\n"
+        "    </a2a_skills>\n"
+        "  </a2a_agent>"
+    )
+
+
+def test_a2aagentspec_catalog_without_skills_is_unchanged_for_plain_text() -> (
+    None
+):
+    """Tests catalog output is the same for ordinary strings, no skills."""
+    spec = A2AAgentSpec.from_agent_card(
+        agent_card=_agent_card(
+            name="researcher",
+            description="Searches the web.",
+        ),
+    )
+
+    assert spec.catalog() == (
+        "<a2a_agent>\n"
+        "    <name>researcher</name>\n"
+        "    <description>Searches the web.</description>\n"
+        "  </a2a_agent>"
+    )

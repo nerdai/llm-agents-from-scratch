@@ -8,6 +8,7 @@ from ..errors import (
     InvalidFrontmatterError,
     SkillValidationError,
 )
+from ..utils import xml_escape
 from .constants import CATALOG_SKILL_TEMPLATE, OPTIONAL_SUBDIRS
 from .utils import split_frontmatter
 
@@ -102,7 +103,7 @@ class Skill:
     def catalog(self) -> str:
         """Returns XML structured string for cataloging skill."""
         return CATALOG_SKILL_TEMPLATE.format(
-            name=self.frontmatter.name,
-            description=self.frontmatter.description,
-            location=self.location.as_posix(),
+            name=xml_escape(self.frontmatter.name),
+            description=xml_escape(self.frontmatter.description),
+            location=xml_escape(self.location.as_posix()),
         )

@@ -1,5 +1,6 @@
 """Unit tests for UseSkillTool."""
 
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from llm_agents_from_scratch.data_structures import ToolCall
@@ -152,6 +153,56 @@ def test_use_skill_tool_build_skill_content_is_unchanged_for_plain_text(
         "  <file>scripts/run.py</file>\n"
         "</skill_resources></skill_content>"
     )
+
+
+def test_use_skill_tool_build_skill_content_escapes_metadata(
+    tmp_path: Path,
+) -> None:
+    """Tests the name attribute, skill dir and file paths are escaped."""
+    name = 'my "quoted" <skill> & co'
+    skill_dir = tmp_path / "a&b <dir>"
+    (skill_dir / "scripts").mkdir(parents=True)
+    (skill_dir / "scripts" / "run & <go>.py").write_text("print('hi')")
+    skill_md = skill_dir / "SKILL.md"
+    skill_md.write_text(
+        "---\nname: x\ndescription: Does things.\n---\nDo the thing.\n",
+    )
+    skill = Skill(
+        frontmatter=SkillFrontmatter(name=name, description="Does things."),
+        location=skill_md,
+        scope=SkillScope.PROJECT,
+    )
+    tool = UseSkillTool(skills_registry={name: skill})
+
+    block = ET.fromstring(tool._build_skill_content(name))  # noqa: S314
+
+    assert block.tag == "skill_content"
+    assert block.get("name") == name
+    assert f"Skill directory: {skill_dir.as_posix()}\n" in (block.text or "")
+    files = [el.text for el in block.iter("file")]
+    assert files == ["scripts/run & <go>.py"]
+
+
+def test_use_skill_tool_build_skill_content_does_not_escape_body(
+    tmp_path: Path,
+) -> None:
+    """Tests the SKILL.md body is passed through as written."""
+    body = "Use `a < b && c` and <placeholder> tags."
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text(
+        f"---\nname: my-skill\ndescription: Does things.\n---\n{body}\n",
+    )
+    skill = Skill(
+        frontmatter=SkillFrontmatter(
+            name="my-skill",
+            description="Does things.",
+        ),
+        location=skill_md,
+        scope=SkillScope.PROJECT,
+    )
+    tool = UseSkillTool(skills_registry={"my-skill": skill})
+
+    assert body in tool._build_skill_content("my-skill")
 
 
 def test_use_skill_tool_call_returns_skill_content(tmp_path: Path) -> None:

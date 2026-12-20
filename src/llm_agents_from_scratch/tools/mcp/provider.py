@@ -172,10 +172,10 @@ class MCPToolProvider:
             session_task = self._session_task
             session_ready_task = asyncio.create_task(self._session_ready.wait())
 
-            # Wait for the first of the these two tasks to complete.
-            # If session_ready_task completes first, then everything is good and
-            # the session created successfully. Otherwise, the session_ready
-            # event was never set, meaning an error was encountered.
+            # Wait for the first of these two tasks to complete.
+            # If session_ready_task completes first, then everything is
+            # good and the session was created successfully. Otherwise, the
+            # session_ready event was never set, meaning an error occurred.
             try:
                 done, _pending = await asyncio.wait(
                     [session_task, session_ready_task],

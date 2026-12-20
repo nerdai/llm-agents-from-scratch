@@ -82,6 +82,7 @@ class MCPToolProvider:
         self._session_ready = asyncio.Event()
         self._session_task: asyncio.Task | None = None
         self._session: ClientSession | None = None
+        self._ping_lock = asyncio.Lock()
 
     async def _create_session(self) -> None:
         """Create and maintain persistent session until shutdown signal.
@@ -144,18 +145,22 @@ class MCPToolProvider:
             wait on the same creation task. A cached session is pinged
             before it is returned; if the ping fails or times out (e.g.
             the server crashed or hung), the session is closed and a new
-            one is created.
+            one is created. Concurrent callers take turns at this check,
+            so they share a single reconnect.
         """
-        if self._session_ready.is_set():
-            # A crashed or hung server leaves the cached session in place,
-            # so check it still answers before handing it out.
-            try:
-                await asyncio.wait_for(
-                    self._session.send_ping(),  # type: ignore[union-attr]
-                    timeout=5,
-                )
-            except Exception:
-                await self.close()
+        # A crashed or hung server leaves the cached session in place, so
+        # check it still answers before handing it out. The lock lets one
+        # caller at a time check and recover: a second caller then finds
+        # the session already replaced, and can't close the new one.
+        async with self._ping_lock:
+            if self._session_ready.is_set():
+                try:
+                    await asyncio.wait_for(
+                        self._session.send_ping(),  # type: ignore[union-attr]
+                        timeout=5,
+                    )
+                except Exception:
+                    await self.close()
 
         if not self._session_ready.is_set():
             # Reuse an in-flight creation task so that concurrent first-time

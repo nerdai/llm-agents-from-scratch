@@ -467,6 +467,51 @@ async def test_session_reconnects_when_ping_times_out(
 @pytest.mark.asyncio
 @patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
 @patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_concurrent_callers_share_one_reconnect(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+    mock_client_session: Callable[..., AsyncContextManager[AsyncMock]],
+) -> None:
+    """Concurrent callers on a dead session reconnect once, together."""
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = mock_client_session
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    dead_session = await provider.session()
+    ping_delays = iter([0.0, 0.05])
+
+    async def failing_ping() -> None:
+        # the second caller's ping fails later than the first caller's,
+        # after the first caller has already reconnected
+        await asyncio.sleep(next(ping_delays))
+        raise RuntimeError("Connection closed")
+
+    dead_session.send_ping.side_effect = failing_ping
+
+    with patch.object(provider, "close", wraps=provider.close) as spy_close:
+        session_a, session_b = await asyncio.gather(
+            provider.session(),
+            provider.session(),
+        )
+        await asyncio.sleep(0.1)  # let any late ping failure play out
+
+    spy_close.assert_awaited_once()
+    assert session_a is session_b
+    assert session_a is not dead_session
+    assert provider._session is session_a
+    assert provider._session_ready.is_set()
+    assert mock_client_session_cls.call_count == 2  # noqa: PLR2004
+    assert len(_live_session_tasks()) == 1
+
+    await provider.close()
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
 async def test_session_reuses_healthy_session(
     mock_client_session_cls: AsyncMock,
     mock_stdio_client: AsyncMock,

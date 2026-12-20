@@ -54,6 +54,70 @@ def test_no_frontmatter_delimiters_raises(skill_dir: Path) -> None:
         validate_skill_dir(skill_dir)
 
 
+def test_text_before_opening_fence_raises(skill_dir: Path) -> None:
+    """Tests validate_skill_dir rejects a file not starting with ---."""
+    (skill_dir / "SKILL.md").write_text(
+        "# My Skill\n---\nname: my-skill\ndescription: A test skill.\n---\n"
+        "Body content.",
+    )
+
+    with pytest.raises(InvalidFrontmatterError, match="must start with"):
+        validate_skill_dir(skill_dir)
+
+
+def test_missing_closing_fence_raises(skill_dir: Path) -> None:
+    """Tests validate_skill_dir rejects frontmatter that is never closed."""
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: my-skill\ndescription: a---b\nBody content.",
+    )
+
+    with pytest.raises(InvalidFrontmatterError, match="no closing"):
+        validate_skill_dir(skill_dir)
+
+
+def test_fence_inside_yaml_value_and_body(skill_dir: Path) -> None:
+    """Tests a --- inside a YAML value or the body does not split the file."""
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: my-skill\ndescription: a---b\n---\nOne.\n\n---\n\nTwo.",
+    )
+
+    info, skill_warnings = validate_skill_dir(skill_dir)
+
+    assert info.description == "a---b"
+    assert skill_warnings == []
+
+
+def test_crlf_line_endings(skill_dir: Path) -> None:
+    """Tests validate_skill_dir accepts a file with CRLF line endings."""
+    (skill_dir / "SKILL.md").write_bytes(
+        VALID_SKILL_MD.replace("\n", "\r\n").encode("utf-8"),
+    )
+
+    info, skill_warnings = validate_skill_dir(skill_dir)
+
+    assert info.name == "my-skill"
+    assert info.description == "A test skill."
+    assert skill_warnings == []
+
+
+SHARED_SKILLS_DIR = (
+    Path(__file__).parents[2] / "chapter-notebooks/shared/.agents/skills"
+)
+
+
+@pytest.mark.parametrize(
+    "shared_skill_dir",
+    sorted(d for d in SHARED_SKILLS_DIR.iterdir() if d.is_dir()),
+    ids=lambda d: d.name,
+)
+def test_shared_notebook_skills_still_load(shared_skill_dir: Path) -> None:
+    """Tests the skills the chapter notebooks use pass validation."""
+    info, skill_warnings = validate_skill_dir(shared_skill_dir)
+
+    assert info.name == shared_skill_dir.name
+    assert skill_warnings == []
+
+
 def test_malformed_yaml_raises(skill_dir: Path) -> None:
     """Tests validate_skill_dir raises InvalidFrontmatterError for bad YAML."""
     (skill_dir / "SKILL.md").write_text(

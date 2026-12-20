@@ -86,6 +86,62 @@ def test_skill_read_body_raises_on_missing_delimiters(tmp_path: Path) -> None:
         skill.read_body()
 
 
+def test_skill_read_body_raises_on_text_before_opening_fence(
+    tmp_path: Path,
+) -> None:
+    """Tests Skill.read_body() rejects a file not starting with ---."""
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text(
+        "# My Skill\n---\nname: my-skill\ndescription: Does things.\n---\n"
+        "Do the thing.\n",
+    )
+    info = SkillFrontmatter(name="my-skill", description="Does things.")
+    skill = Skill(frontmatter=info, location=skill_md, scope=SkillScope.PROJECT)
+
+    with pytest.raises(InvalidFrontmatterError, match="must start with"):
+        skill.read_body()
+
+
+def test_skill_read_body_raises_on_missing_closing_fence(
+    tmp_path: Path,
+) -> None:
+    """Tests Skill.read_body() rejects frontmatter that is never closed."""
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text("---\nname: my-skill\ndescription: a---b\nBody.\n")
+    info = SkillFrontmatter(name="my-skill", description="a---b")
+    skill = Skill(frontmatter=info, location=skill_md, scope=SkillScope.PROJECT)
+
+    with pytest.raises(InvalidFrontmatterError, match="no closing"):
+        skill.read_body()
+
+
+def test_skill_read_body_ignores_fence_in_yaml_value_and_body(
+    tmp_path: Path,
+) -> None:
+    """Tests a --- inside a YAML value or the body does not split the file."""
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text(
+        "---\nname: my-skill\ndescription: a---b\n---\nOne.\n\n---\n\nTwo.\n",
+    )
+    info = SkillFrontmatter(name="my-skill", description="a---b")
+    skill = Skill(frontmatter=info, location=skill_md, scope=SkillScope.PROJECT)
+
+    assert skill.read_body() == "One.\n\n---\n\nTwo."
+
+
+def test_skill_read_body_handles_crlf_line_endings(tmp_path: Path) -> None:
+    """Tests Skill.read_body() reads a file with CRLF line endings."""
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_bytes(
+        b"---\r\nname: my-skill\r\ndescription: Does things.\r\n---\r\n"
+        b"Do the thing.\r\n",
+    )
+    info = SkillFrontmatter(name="my-skill", description="Does things.")
+    skill = Skill(frontmatter=info, location=skill_md, scope=SkillScope.PROJECT)
+
+    assert skill.read_body() == "Do the thing."
+
+
 def test_skill_resources_returns_empty_when_no_subdirs(tmp_path: Path) -> None:
     """Tests Skill.resources returns [] when no optional subdirs exist."""
     skill_md = tmp_path / "SKILL.md"

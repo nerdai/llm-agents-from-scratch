@@ -20,7 +20,7 @@ from ..errors import (
 )
 from .constants import MAX_NAME_LENGTH
 from .skill import Skill
-from .utils import get_skills_path
+from .utils import get_skills_path, split_frontmatter
 
 
 def validate_skill_dir(
@@ -65,7 +65,7 @@ def validate_skill_dir(
         ) from e
 
     try:
-        _, frontmatter_str, body = skill_md.split("---", 2)
+        frontmatter_str, body = split_frontmatter(skill_md)
         frontmatter_data = yaml.safe_load(frontmatter_str)
         frontmatter = SkillFrontmatter.model_validate(frontmatter_data)
     except (ValueError, ValidationError, yaml.YAMLError) as e:

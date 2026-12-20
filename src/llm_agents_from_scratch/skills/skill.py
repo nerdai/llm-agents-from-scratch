@@ -3,12 +3,9 @@
 from pathlib import Path
 
 from ..data_structures.skill import SkillFrontmatter, SkillScope
-from ..errors import (
-    EmptySkillBodyError,
-    InvalidFrontmatterError,
-    SkillValidationError,
-)
+from ..errors import EmptySkillBodyError, SkillValidationError
 from .constants import CATALOG_SKILL_TEMPLATE, OPTIONAL_SUBDIRS
+from .utils import split_frontmatter
 
 
 class Skill:
@@ -66,10 +63,7 @@ class Skill:
                 f"Failed to read SKILL.md at {self.location}: {e}",
             ) from e
 
-        try:
-            _, _, body = skill_md.split("---", 2)
-        except ValueError as e:
-            raise InvalidFrontmatterError(str(e)) from e
+        _, body = split_frontmatter(skill_md)
 
         if not body.strip():
             raise EmptySkillBodyError

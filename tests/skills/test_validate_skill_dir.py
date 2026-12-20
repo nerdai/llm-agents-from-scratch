@@ -71,8 +71,11 @@ def test_missing_closing_fence_raises(skill_dir: Path) -> None:
         "---\nname: my-skill\ndescription: a---b\nBody content.",
     )
 
-    with pytest.raises(InvalidFrontmatterError, match="no closing"):
+    with pytest.raises(InvalidFrontmatterError, match="no closing") as exc_info:
         validate_skill_dir(skill_dir)
+
+    # the helper's plain ValueError is wrapped as the domain error
+    assert type(exc_info.value.__cause__) is ValueError
 
 
 def test_fence_inside_yaml_value_and_body(skill_dir: Path) -> None:

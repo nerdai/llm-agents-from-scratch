@@ -2,7 +2,6 @@
 
 import pytest
 
-from llm_agents_from_scratch.errors import InvalidFrontmatterError
 from llm_agents_from_scratch.skills.utils import split_frontmatter
 
 
@@ -32,7 +31,7 @@ def test_split_frontmatter_raises_if_first_line_is_not_a_fence(
     text: str,
 ) -> None:
     """Tests split_frontmatter rejects text not opening with a fence line."""
-    with pytest.raises(InvalidFrontmatterError, match="must start with"):
+    with pytest.raises(ValueError, match="must start with"):
         split_frontmatter(text)
 
 
@@ -47,7 +46,7 @@ def test_split_frontmatter_raises_if_first_line_is_not_a_fence(
 )
 def test_split_frontmatter_raises_if_no_closing_fence(text: str) -> None:
     """Tests split_frontmatter rejects text without a closing fence line."""
-    with pytest.raises(InvalidFrontmatterError, match="no closing"):
+    with pytest.raises(ValueError, match="no closing"):
         split_frontmatter(text)
 
 

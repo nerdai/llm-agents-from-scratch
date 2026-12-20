@@ -3,7 +3,6 @@
 from pathlib import Path
 
 from ..data_structures.skill import SkillScope
-from ..errors import InvalidFrontmatterError
 from .constants import SKILL_SUBDIR
 
 FENCE = "---"
@@ -44,12 +43,20 @@ def split_frontmatter(text: str) -> tuple[str, str]:
             the fence lines. Neither is stripped.
 
     Raises:
-        InvalidFrontmatterError: If the first line is not a fence, or no
-            closing fence follows it.
+        ValueError: If the first line is not a fence, or no closing fence
+            follows it.
+
+    Note:
+        This helper deliberately raises a plain ValueError rather than
+        InvalidFrontmatterError, and leaves the translation to its
+        callers. This keeps the low-level-error -> domain-error pattern
+        visible at each call site (as with OSError ->
+        SkillValidationError in Skill.read_body()), which is the pattern
+        the book teaches.
     """
     lines = text.removeprefix("\ufeff").splitlines(keepends=True)
     if not lines or lines[0].rstrip() != FENCE:
-        raise InvalidFrontmatterError(
+        raise ValueError(
             f"SKILL.md must start with a '{FENCE}' line that opens the "
             "frontmatter.",
         )
@@ -58,6 +65,6 @@ def split_frontmatter(text: str) -> tuple[str, str]:
         if line.rstrip() == FENCE:
             return "".join(lines[1:i]), "".join(lines[i + 1 :])
 
-    raise InvalidFrontmatterError(
+    raise ValueError(
         f"SKILL.md frontmatter has no closing '{FENCE}' line.",
     )

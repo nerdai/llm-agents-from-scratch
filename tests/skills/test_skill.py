@@ -111,8 +111,10 @@ def test_skill_read_body_raises_on_missing_closing_fence(
     info = SkillFrontmatter(name="my-skill", description="a---b")
     skill = Skill(frontmatter=info, location=skill_md, scope=SkillScope.PROJECT)
 
-    with pytest.raises(InvalidFrontmatterError, match="no closing"):
+    with pytest.raises(InvalidFrontmatterError, match="no closing") as exc_info:
         skill.read_body()
+
+    assert type(exc_info.value.__cause__) is ValueError
 
 
 def test_skill_read_body_ignores_fence_in_yaml_value_and_body(

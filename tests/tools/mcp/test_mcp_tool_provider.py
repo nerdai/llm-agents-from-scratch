@@ -11,7 +11,7 @@ from mcp import ClientSession, ListToolsResult, StdioServerParameters, Tool
 
 from llm_agents_from_scratch import LLMAgentBuilder
 from llm_agents_from_scratch.errors import (
-    MCPWarning,
+    ConflictingMCPServerParamsError,
     MissingMCPServerParamsError,
 )
 from llm_agents_from_scratch.tools.mcp import MCPToolProvider
@@ -55,11 +55,11 @@ def test_mcp_tool_provider_init_raises_error() -> None:
         MCPToolProvider(name="invalid provider")
 
 
-def test_mcp_tool_provider_init_emits_warning() -> None:
-    """Tests init emits warning if both connection details provided."""
-    with pytest.warns(
-        MCPWarning,
-        match="Both `stdio_params` and `streamable_http_url`",
+def test_mcp_tool_provider_init_raises_error_if_both_params() -> None:
+    """Tests init raises error if both connection details provided."""
+    with pytest.raises(
+        ConflictingMCPServerParamsError,
+        match="Provide only one of `stdio_params` or `streamable_http_url`",
     ):
         stdio_params = StdioServerParameters(
             command="uv run",

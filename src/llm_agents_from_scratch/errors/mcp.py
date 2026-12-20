@@ -1,6 +1,6 @@
 """Errors for MCP Tools."""
 
-from .core import LLMAgentsFromScratchError, LLMAgentsFromScratchWarning
+from .core import LLMAgentsFromScratchError
 
 
 class MCPError(LLMAgentsFromScratchError):
@@ -9,13 +9,13 @@ class MCPError(LLMAgentsFromScratchError):
     pass
 
 
-class MCPWarning(LLMAgentsFromScratchWarning):
-    """Base warning for all MCP-related warnings."""
+class MissingMCPServerParamsError(MCPError):
+    """Raised when constructing an MCPToolProvider without MCP server params."""
 
     pass
 
 
-class MissingMCPServerParamsError(MCPError):
-    """Raised when constructing an MCPToolProvider without MCP server params."""
+class ConflictingMCPServerParamsError(MCPError):
+    """Raised when constructing an MCPToolProvider with both server params."""
 
     pass

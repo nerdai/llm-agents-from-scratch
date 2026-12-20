@@ -540,6 +540,59 @@ async def test_session_reuses_healthy_session(
     await provider.close()
 
 
+def _pending_ready_waiters() -> list[asyncio.Task]:
+    return [
+        t
+        for t in asyncio.all_tasks()
+        if not t.done()
+        and getattr(t.get_coro(), "__qualname__", "") == "Event.wait"
+    ]
+
+
+@pytest.mark.asyncio
+@patch("llm_agents_from_scratch.tools.mcp.provider.stdio_client")
+@patch("llm_agents_from_scratch.tools.mcp.provider.ClientSession")
+async def test_cancelled_session_leaves_no_ready_waiter(
+    mock_client_session_cls: AsyncMock,
+    mock_stdio_client: AsyncMock,
+    mock_stdio_client_transport: AsyncContextManager[Any],
+) -> None:
+    """Cancelling session() mid-initialization cleans up its waiter task."""
+
+    @asynccontextmanager
+    async def hanging_session(*args, **kwargs):
+        client_session = AsyncMock(spec=ClientSession)
+
+        async def never_initialized() -> None:
+            await asyncio.Event().wait()  # never set
+
+        client_session.initialize.side_effect = never_initialized
+        yield client_session
+
+    mock_stdio_client.side_effect = mock_stdio_client_transport
+    mock_client_session_cls.side_effect = hanging_session
+    provider = MCPToolProvider(
+        name="mock_provider",
+        stdio_params=StdioServerParameters(command="uv run", args=["x.py"]),
+    )
+    waiters_before = len(_pending_ready_waiters())
+
+    caller = asyncio.ensure_future(provider.session())
+    await asyncio.sleep(0.01)  # let session() start waiting
+    assert len(_pending_ready_waiters()) > waiters_before
+    caller.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await caller
+    await asyncio.sleep(0)  # let the waiter's cancellation land
+
+    assert len(_pending_ready_waiters()) == waiters_before
+
+    # stop the session task still stuck in initialize()
+    assert provider._session_task is not None
+    provider._session_task.cancel()
+    await asyncio.gather(provider._session_task, return_exceptions=True)
+
+
 def _stdio_provider() -> MCPToolProvider:
     return MCPToolProvider(
         name="mock_provider",

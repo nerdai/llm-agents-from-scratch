@@ -4349,10 +4349,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#llm_agents_from_scratch.errors.MCPError" class="md-nav__link">
+  <a href="#llm_agents_from_scratch.errors.ConflictingMCPServerParamsError" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MCPError
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ConflictingMCPServerParamsError
       
     </span>
   </a>
@@ -4360,10 +4360,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#llm_agents_from_scratch.errors.MCPWarning" class="md-nav__link">
+  <a href="#llm_agents_from_scratch.errors.MCPError" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MCPWarning
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MCPError
       
     </span>
   </a>
@@ -4753,10 +4753,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#llm_agents_from_scratch.errors.mcp.MCPWarning" class="md-nav__link">
+  <a href="#llm_agents_from_scratch.errors.mcp.MissingMCPServerParamsError" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MCPWarning
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MissingMCPServerParamsError
       
     </span>
   </a>
@@ -4764,10 +4764,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#llm_agents_from_scratch.errors.mcp.MissingMCPServerParamsError" class="md-nav__link">
+  <a href="#llm_agents_from_scratch.errors.mcp.ConflictingMCPServerParamsError" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MissingMCPServerParamsError
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ConflictingMCPServerParamsError
       
     </span>
   </a>
@@ -5445,6 +5445,48 @@
 
 
 
+<h2 id="llm_agents_from_scratch.errors.ConflictingMCPServerParamsError" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">ConflictingMCPServerParamsError</span>
+
+
+<a href="#llm_agents_from_scratch.errors.ConflictingMCPServerParamsError" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            MCPError (llm_agents_from_scratch.errors.mcp.MCPError)" href="#llm_agents_from_scratch.errors.mcp.MCPError">MCPError</a></code></p>
+
+
+
+        <p>Raised when constructing an MCPToolProvider with both server params.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/llm_agents_from_scratch/errors/mcp.py</code></summary>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-18">18</a></span>
+<span class="normal"><a href="#__codelineno-0-19">19</a></span>
+<span class="normal"><a href="#__codelineno-0-20">20</a></span>
+<span class="normal"><a href="#__codelineno-0-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="k">class</span><span class="w"> </span><span class="nc">ConflictingMCPServerParamsError</span><span class="p">(</span><span class="n">MCPError</span><span class="p">):</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Raised when constructing an MCPToolProvider with both server params.&quot;&quot;&quot;</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20"></a>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21"></a>    <span class="k">pass</span>
+</span></code></pre></div></td></tr></table></div>
+              </details>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h2 id="llm_agents_from_scratch.errors.MCPError" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">MCPError</span>
 
@@ -5487,48 +5529,6 @@
 
 
 
-<h2 id="llm_agents_from_scratch.errors.MCPWarning" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">MCPWarning</span>
-
-
-<a href="#llm_agents_from_scratch.errors.MCPWarning" class="headerlink" title="Permanent link">&para;</a></h2>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="            LLMAgentsFromScratchWarning (llm_agents_from_scratch.errors.core.LLMAgentsFromScratchWarning)" href="#llm_agents_from_scratch.errors.core.LLMAgentsFromScratchWarning">LLMAgentsFromScratchWarning</a></code></p>
-
-
-
-        <p>Base warning for all MCP-related warnings.</p>
-
-
-
-
-
-
-
-
-              <details class="mkdocstrings-source">
-                <summary>Source code in <code>src/llm_agents_from_scratch/errors/mcp.py</code></summary>
-                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-12">12</a></span>
-<span class="normal"><a href="#__codelineno-0-13">13</a></span>
-<span class="normal"><a href="#__codelineno-0-14">14</a></span>
-<span class="normal"><a href="#__codelineno-0-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">MCPWarning</span><span class="p">(</span><span class="n">LLMAgentsFromScratchWarning</span><span class="p">):</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Base warning for all MCP-related warnings.&quot;&quot;&quot;</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a>    <span class="k">pass</span>
-</span></code></pre></div></td></tr></table></div>
-              </details>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-class">
-
-
-
 <h2 id="llm_agents_from_scratch.errors.MissingMCPServerParamsError" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">MissingMCPServerParamsError</span>
 
@@ -5553,13 +5553,13 @@
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/llm_agents_from_scratch/errors/mcp.py</code></summary>
-                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-18">18</a></span>
-<span class="normal"><a href="#__codelineno-0-19">19</a></span>
-<span class="normal"><a href="#__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#__codelineno-0-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="k">class</span><span class="w"> </span><span class="nc">MissingMCPServerParamsError</span><span class="p">(</span><span class="n">MCPError</span><span class="p">):</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Raised when constructing an MCPToolProvider without MCP server params.&quot;&quot;&quot;</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20"></a>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21"></a>    <span class="k">pass</span>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#__codelineno-0-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">MissingMCPServerParamsError</span><span class="p">(</span><span class="n">MCPError</span><span class="p">):</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Raised when constructing an MCPToolProvider without MCP server params.&quot;&quot;&quot;</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a>    <span class="k">pass</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -6908,48 +6908,6 @@
 
 
 
-<h3 id="llm_agents_from_scratch.errors.mcp.MCPWarning" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">MCPWarning</span>
-
-
-<a href="#llm_agents_from_scratch.errors.mcp.MCPWarning" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="            LLMAgentsFromScratchWarning (llm_agents_from_scratch.errors.core.LLMAgentsFromScratchWarning)" href="#llm_agents_from_scratch.errors.core.LLMAgentsFromScratchWarning">LLMAgentsFromScratchWarning</a></code></p>
-
-
-
-        <p>Base warning for all MCP-related warnings.</p>
-
-
-
-
-
-
-
-
-              <details class="mkdocstrings-source">
-                <summary>Source code in <code>src/llm_agents_from_scratch/errors/mcp.py</code></summary>
-                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-12">12</a></span>
-<span class="normal"><a href="#__codelineno-0-13">13</a></span>
-<span class="normal"><a href="#__codelineno-0-14">14</a></span>
-<span class="normal"><a href="#__codelineno-0-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">MCPWarning</span><span class="p">(</span><span class="n">LLMAgentsFromScratchWarning</span><span class="p">):</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Base warning for all MCP-related warnings.&quot;&quot;&quot;</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a>    <span class="k">pass</span>
-</span></code></pre></div></td></tr></table></div>
-              </details>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-class">
-
-
-
 <h3 id="llm_agents_from_scratch.errors.mcp.MissingMCPServerParamsError" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">MissingMCPServerParamsError</span>
 
@@ -6974,11 +6932,53 @@
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/llm_agents_from_scratch/errors/mcp.py</code></summary>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#__codelineno-0-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">MissingMCPServerParamsError</span><span class="p">(</span><span class="n">MCPError</span><span class="p">):</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Raised when constructing an MCPToolProvider without MCP server params.&quot;&quot;&quot;</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a>    <span class="k">pass</span>
+</span></code></pre></div></td></tr></table></div>
+              </details>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="llm_agents_from_scratch.errors.mcp.ConflictingMCPServerParamsError" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">ConflictingMCPServerParamsError</span>
+
+
+<a href="#llm_agents_from_scratch.errors.mcp.ConflictingMCPServerParamsError" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            MCPError (llm_agents_from_scratch.errors.mcp.MCPError)" href="#llm_agents_from_scratch.errors.mcp.MCPError">MCPError</a></code></p>
+
+
+
+        <p>Raised when constructing an MCPToolProvider with both server params.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/llm_agents_from_scratch/errors/mcp.py</code></summary>
                 <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-18">18</a></span>
 <span class="normal"><a href="#__codelineno-0-19">19</a></span>
 <span class="normal"><a href="#__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#__codelineno-0-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="k">class</span><span class="w"> </span><span class="nc">MissingMCPServerParamsError</span><span class="p">(</span><span class="n">MCPError</span><span class="p">):</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Raised when constructing an MCPToolProvider without MCP server params.&quot;&quot;&quot;</span>
+<span class="normal"><a href="#__codelineno-0-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="k">class</span><span class="w"> </span><span class="nc">ConflictingMCPServerParamsError</span><span class="p">(</span><span class="n">MCPError</span><span class="p">):</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Raised when constructing an MCPToolProvider with both server params.&quot;&quot;&quot;</span>
 </span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20"></a>
 </span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21"></a>    <span class="k">pass</span>
 </span></code></pre></div></td></tr></table></div>

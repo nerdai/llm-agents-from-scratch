@@ -28,10 +28,10 @@ if TYPE_CHECKING:
 class GeminiLLM(LLM):
     """Google Gemini LLM integration, built on the Interactions API.
 
-    The API is used statelessly: every request sets ``store=False`` and
-    carries the whole conversation as ``input`` steps, so the chat history
-    the caller holds is the only copy and nothing is kept on Google's
-    servers. A call can opt back in by passing its own ``store`` kwarg.
+    Requests are stateless by default (``store=False``). Each request
+    includes the full conversation history as ``input`` steps, so the
+    caller manages conversation state locally. A call can opt back in to
+    server-side storage by passing its own ``store`` kwarg.
 
     Assistant turns come back as ``GeminiChatMessage``, which keeps the
     response's original steps; when a follow-up (tool results) replays
@@ -42,8 +42,9 @@ class GeminiLLM(LLM):
     Structured output uses the API's JSON-schema response format
     (``response_format`` carrying ``mdl.model_json_schema()``); the reply
     is then validated into ``mdl``. The API does not enforce every JSON
-    Schema keyword, so that validation is the real check: a reply that is
-    empty, cut off, or not valid for ``mdl`` surfaces as
+    Schema keyword, so that validation is the real check. An interaction
+    that did not complete (cut off at the token limit, say), or a reply
+    that is empty or not valid for ``mdl``, surfaces as
     ``StructuredOutputError``.
 
     Current Gemini models think by default. ``thinking_level`` is a stored
@@ -145,8 +146,8 @@ class GeminiLLM(LLM):
                 type.
 
         Raises:
-            StructuredOutputError: If the model returned nothing parseable
-                into `mdl`.
+            StructuredOutputError: If the interaction did not complete, or
+                the model returned nothing parseable into `mdl`.
         """
         interaction = await self._create_interaction(
             input=prompt,
@@ -157,6 +158,14 @@ class GeminiLLM(LLM):
             },
             **kwargs,
         )
+        # a cut-off reply can still be valid JSON for `mdl` (a truncated
+        # list, say), so the status is checked before the text is trusted
+        if interaction.status != "completed":
+            raise StructuredOutputError(
+                f"No {mdl.__name__} could be parsed from the response: "
+                "the interaction did not complete "
+                f"(status={interaction.status!r}).",
+            )
         text = interaction_to_chat_message(interaction).content
         try:
             return mdl.model_validate_json(text)

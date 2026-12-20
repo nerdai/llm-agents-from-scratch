@@ -27,6 +27,8 @@ OLLAMA_CLOUD_HOST = "https://ollama.com"
 
 #: Ollama-specific constructor kwargs, dropped for other providers.
 _OLLAMA_ONLY_KWARGS = ("think", "json_prompt_mode")
+#: Constructor kwargs of the closed providers, dropped for Ollama.
+_CLOSED_PROVIDER_ONLY_KWARGS = ("reasoning_effort", "thinking_level")
 
 #: Per-provider, per-role default models. `ollama-cloud` is not a provider a
 #: caller selects; it is what `ollama` resolves to when OLLAMA_API_KEY is set.
@@ -262,6 +264,8 @@ def make_llm(
     resolved = resolve_provider(provider)
 
     if resolved == "ollama":
+        for key in _CLOSED_PROVIDER_ONLY_KWARGS:
+            kwargs.pop(key, None)
         return _make_ollama_llm(role=role, model=model, host=host, **kwargs)
 
     # closed providers: selection already happened, so a key is now required

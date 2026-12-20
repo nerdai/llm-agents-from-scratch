@@ -276,6 +276,34 @@ async def test_structured_output_raises_when_nothing_parsed(
 
 @skip_if_no_gemini
 @pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["incomplete", "failed", "cancelled"])
+async def test_structured_output_raises_when_interaction_did_not_complete(
+    mock_client: Any,
+    status: str,
+) -> None:
+    """A reply that parses is still rejected if the interaction was cut off.
+
+    Truncated output can happen to be valid JSON for the model, so valid
+    JSON alone does not show the reply is whole.
+    """
+    _, instance = mock_client
+
+    class Pet(BaseModel):
+        animal: str
+
+    instance.aio.interactions.create.return_value = _interaction(
+        _output('{"animal": "cat"}'),
+        status=status,
+    )
+
+    llm = GeminiLLM(MODEL)
+
+    with pytest.raises(StructuredOutputError, match=f"status='{status}'"):
+        await llm.structured_output("Generate a pet.", mdl=Pet)
+
+
+@skip_if_no_gemini
+@pytest.mark.asyncio
 async def test_chat_with_no_tool_results(mock_client: Any) -> None:
     """Test chat method with a system prompt and no tools."""
     _, instance = mock_client

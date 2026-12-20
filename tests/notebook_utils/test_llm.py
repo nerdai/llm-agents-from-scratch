@@ -189,6 +189,22 @@ def test_make_llm_caller_kwargs_win_over_defaults(
     assert mock_ollama_llm.call_args.kwargs["think"] is True
 
 
+@pytest.mark.parametrize("kwarg", ["thinking_level", "reasoning_effort"])
+def test_make_llm_ollama_drops_closed_provider_kwargs(
+    kwarg: str,
+    mock_ollama_llm: MagicMock,
+    mock_ensure: MagicMock,
+) -> None:
+    """thinking_level and reasoning_effort belong to other providers.
+
+    OllamaLLM takes no **kwargs, so either would be a TypeError; dropping
+    them lets one make_llm() call work whichever provider is selected.
+    """
+    make_llm(provider="ollama", **{kwarg: "low"})
+
+    assert kwarg not in mock_ollama_llm.call_args.kwargs
+
+
 def test_make_llm_host_override(
     mock_ollama_llm: MagicMock,
     mock_ensure: MagicMock,

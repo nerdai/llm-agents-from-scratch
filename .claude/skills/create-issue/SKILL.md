@@ -115,7 +115,7 @@ Chapter N — <chapter title>
 | `refactor` | Reworking existing code or notebooks without new capability |
 | `chore` | Maintenance, tooling, or dependency work |
 | `Capstone` | Issue touching a capstone notebook |
-| `llm-integrations` | LLM provider integrations (Ollama, OpenAI, Anthropic) and notebook provider switching |
+| `llm-integrations` | LLM provider integrations (Ollama, OpenAI, Anthropic, Gemini) and notebook provider switching |
 
 Notes:
 

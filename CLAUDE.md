@@ -44,7 +44,7 @@ The library uses abstract base classes with type aliases for flexibility:
 
 - **`BaseLLM`** (`base/llm.py`) → Type alias `LLM`
   - Abstract methods: `complete()`, `structured_output()`, `chat()`, `continue_chat_with_tool_results()`
-  - Implementation: `OllamaLLM` (primary), `OpenAILLM` (optional extra)
+  - Implementation: `OllamaLLM` (primary); `OpenAILLM`, `OpenAIChatCompletionsLLM`, `AnthropicLLM` and `GeminiLLM` (optional extras)
 
 - **`BaseTool` / `AsyncBaseTool`** (`base/tool.py`) → Type alias `Tool = BaseTool | AsyncBaseTool`
   - Required properties: `name`, `description`, `parameters_json_schema`

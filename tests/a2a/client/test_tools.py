@@ -67,6 +67,15 @@ def test_use_a2a_agent_tool_description() -> None:
     assert "dispatch" in tool.description.lower()
 
 
+def test_use_a2a_agent_tool_enum_keeps_unescaped_name() -> None:
+    """Tests the schema enum has the raw name the catalog shows escaped."""
+    spec = _spec("R&D")
+    tool = UseA2AAgentTool(a2a_agents_registry={"R&D": spec})
+
+    assert "<name>R&amp;D</name>" in spec.catalog()
+    assert tool.parameters_json_schema["properties"]["name"]["enum"] == ["R&D"]
+
+
 def test_use_a2a_agent_tool_schema_enum() -> None:
     """Tests parameters_json_schema enum contains registered peer names."""
     registry = {"researcher": _spec("researcher"), "coder": _spec("coder")}

@@ -3,7 +3,10 @@
 from pathlib import Path
 
 from ..data_structures.skill import SkillScope
+from ..errors import InvalidFrontmatterError
 from .constants import SKILL_SUBDIR
+
+FENCE = "---"
 
 
 def get_skills_path(scope: SkillScope) -> Path:
@@ -20,3 +23,41 @@ def get_skills_path(scope: SkillScope) -> Path:
     """
     base = Path.cwd() if scope == SkillScope.PROJECT else Path.home()
     return base / SKILL_SUBDIR
+
+
+def split_frontmatter(text: str) -> tuple[str, str]:
+    """Split the text of a SKILL.md file into its frontmatter and body.
+
+    The frontmatter sits between two fence lines, each exactly ``---``.
+    The opening fence must be the first line of the file; the closing
+    fence is the next such line. A ``---`` anywhere else, e.g. inside a
+    YAML value or in the body, is left alone.
+
+    A leading byte order mark and trailing whitespace on a fence line
+    (including the carriage return of CRLF line endings) are tolerated.
+
+    Args:
+        text: The full text of a SKILL.md file.
+
+    Returns:
+        tuple[str, str]: The frontmatter YAML and the body, both without
+            the fence lines. Neither is stripped.
+
+    Raises:
+        InvalidFrontmatterError: If the first line is not a fence, or no
+            closing fence follows it.
+    """
+    lines = text.removeprefix("\ufeff").splitlines(keepends=True)
+    if not lines or lines[0].rstrip() != FENCE:
+        raise InvalidFrontmatterError(
+            f"SKILL.md must start with a '{FENCE}' line that opens the "
+            "frontmatter.",
+        )
+
+    for i, line in enumerate(lines[1:], start=1):
+        if line.rstrip() == FENCE:
+            return "".join(lines[1:i]), "".join(lines[i + 1 :])
+
+    raise InvalidFrontmatterError(
+        f"SKILL.md frontmatter has no closing '{FENCE}' line.",
+    )

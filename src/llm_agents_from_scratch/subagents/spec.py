@@ -3,6 +3,7 @@
 from llm_agents_from_scratch.agent import LLMAgentBuilder
 from llm_agents_from_scratch.data_structures.skill import SkillScope
 
+from ..utils import xml_escape
 from .constants import CATALOG_SPEC_TEMPLATE
 
 
@@ -100,6 +101,6 @@ class SubAgentSpec:
     def catalog(self) -> str:
         """Return XML entry for this spec in the subagents catalog."""
         return CATALOG_SPEC_TEMPLATE.format(
-            name=self.name,
-            description=self.description,
+            name=xml_escape(self.name),
+            description=xml_escape(self.description),
         )

@@ -1,5 +1,7 @@
 """Unit tests for SubAgentSpec."""
 
+import xml.etree.ElementTree as ET
+
 import pytest
 
 from llm_agents_from_scratch.agent import LLMAgentBuilder
@@ -110,6 +112,25 @@ def test_subagentspec_catalog_is_unchanged_for_plain_text(
         "    <description>Searches the web.</description>\n"
         "  </subagent>"
     )
+
+
+def test_subagentspec_catalog_escapes_xml_special_characters(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests catalog() stays well-formed XML when metadata has <, & or "."""
+    name = 'r&d <team> "one"'
+    description = "Use when a < b & c. </description><name>evil</name>"
+    spec = SubAgentSpec(
+        name=name,
+        description=description,
+        builder=LLMAgentBuilder(llm=mock_llm),
+    )
+
+    entry = ET.fromstring(spec.catalog())  # noqa: S314
+
+    assert [child.tag for child in entry] == ["name", "description"]
+    assert entry.findtext("name") == name
+    assert entry.findtext("description") == description
 
 
 def test_subagentspec_repr(mock_llm: BaseLLM) -> None:

@@ -94,6 +94,24 @@ def test_subagentspec_catalog(mock_llm: BaseLLM) -> None:
     assert "<description>Searches the web.</description>" in entry
 
 
+def test_subagentspec_catalog_is_unchanged_for_plain_text(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests catalog() output is the same for ordinary strings."""
+    spec = SubAgentSpec(
+        name="researcher",
+        description="Searches the web.",
+        builder=LLMAgentBuilder(llm=mock_llm),
+    )
+
+    assert spec.catalog() == (
+        "<subagent>\n"
+        "    <name>researcher</name>\n"
+        "    <description>Searches the web.</description>\n"
+        "  </subagent>"
+    )
+
+
 def test_subagentspec_repr(mock_llm: BaseLLM) -> None:
     """Tests __repr__ surfaces every field."""
     spec = SubAgentSpec(

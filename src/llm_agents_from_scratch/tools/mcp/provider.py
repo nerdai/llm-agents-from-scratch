@@ -176,13 +176,16 @@ class MCPToolProvider:
             # If session_ready_task completes first, then everything is good and
             # the session created successfully. Otherwise, the session_ready
             # event was never set, meaning an error was encountered.
-            done, _pending = await asyncio.wait(
-                [session_task, session_ready_task],
-                return_when=asyncio.FIRST_COMPLETED,
-            )
+            try:
+                done, _pending = await asyncio.wait(
+                    [session_task, session_ready_task],
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+            finally:
+                # clean-up session ready task, also if we are cancelled
+                session_ready_task.cancel()
 
             if session_task in done:
-                session_ready_task.cancel()  # clean-up session ready task
                 session_task.result()  # re-raises the encountered error
         return self._session  # type: ignore[return-value]
 

@@ -1,5 +1,6 @@
 """Unit tests for LLMAgentBuilder."""
 
+import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -95,6 +96,77 @@ async def test_build() -> None:
     assert agent.llm == builder.llm
     assert agent.templates == builder.templates
     assert agent.memories == []
+
+
+@pytest.mark.asyncio
+async def test_build_closes_all_providers_when_discovery_fails() -> None:
+    """One provider failing discovery closes every provider's session."""
+    mock_llm = MagicMock()
+    good_provider = MagicMock()
+    good_provider.get_tools = AsyncMock(return_value=[])
+    good_provider.close = AsyncMock()
+    bad_provider = MagicMock()
+    bad_provider.get_tools = AsyncMock(
+        side_effect=ConnectionError("server unreachable"),
+    )
+    # closing a provider whose session failed can itself raise
+    bad_provider.close = AsyncMock(side_effect=ConnectionError("no session"))
+    slow_provider = MagicMock()
+    slow_discovery_finished = False
+
+    async def slow_get_tools() -> list[MCPTool]:
+        nonlocal slow_discovery_finished
+        await asyncio.sleep(0.01)
+        slow_discovery_finished = True
+        return []
+
+    async def slow_close() -> None:
+        # discovery must have finished before the provider is closed
+        assert slow_discovery_finished
+
+    slow_provider.get_tools = AsyncMock(side_effect=slow_get_tools)
+    slow_provider.close = AsyncMock(side_effect=slow_close)
+
+    builder = LLMAgentBuilder(
+        llm=mock_llm,
+        mcp_providers=[good_provider, bad_provider, slow_provider],
+    )
+
+    with pytest.raises(ConnectionError, match="server unreachable"):
+        await builder.build()
+
+    good_provider.close.assert_awaited_once()
+    bad_provider.close.assert_awaited_once()
+    slow_provider.close.assert_awaited_once()
+    assert slow_discovery_finished
+
+
+@pytest.mark.asyncio
+async def test_build_does_not_close_providers_on_success() -> None:
+    """The happy path leaves provider sessions open for the agent."""
+    mock_llm = MagicMock()
+    providers = [MagicMock(), MagicMock()]
+    mcp_tools = []
+    for i, provider in enumerate(providers):
+        tool = MCPTool(
+            provider=provider,
+            name=f"mcp__p{i}__tool",
+            desc="mock desc",
+            params_json_schema={},
+        )
+        mcp_tools.append(tool)
+        provider.get_tools = AsyncMock(return_value=[tool])
+        provider.close = AsyncMock()
+
+    agent = await LLMAgentBuilder(
+        llm=mock_llm,
+        mcp_providers=providers,
+    ).build()
+
+    assert agent.tools == mcp_tools
+    for provider in providers:
+        provider.get_tools.assert_awaited_once()
+        provider.close.assert_not_awaited()
 
 
 @pytest.mark.asyncio

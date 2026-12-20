@@ -15,7 +15,6 @@ from llm_agents_from_scratch.base import LLM
 from llm_agents_from_scratch.base.tool import Tool
 from llm_agents_from_scratch.errors import LLMAgentBuilderError
 from llm_agents_from_scratch.memory.memory import Memory
-from llm_agents_from_scratch.tools import MCPTool
 from llm_agents_from_scratch.tools.mcp import MCPToolProvider
 
 from .llm_agent import LLMAgent
@@ -209,6 +208,9 @@ class LLMAgentBuilder:
 
         Raises:
             LLMAgentBuilderError: If `llm` is not set.
+            Exception: Re-raises the first error from a provider's tool
+                discovery. Every registered MCP provider is closed first,
+                so no session is left open.
         """
         if not self.llm:
             raise LLMAgentBuilderError("`llm` must be set")
@@ -219,8 +221,18 @@ class LLMAgentBuilder:
             coro = provider.get_tools()
             coros.append(coro)
 
-        discovered_tools: list[list[MCPTool]] = await asyncio.gather(*coros)
-        mcp_tools: list[Tool] = list(chain.from_iterable(discovered_tools))
+        # let every discovery finish, then close all sessions if any failed
+        results = await asyncio.gather(*coros, return_exceptions=True)
+        errors = [r for r in results if isinstance(r, BaseException)]
+        if errors:
+            await asyncio.gather(
+                *(p.close() for p in self.mcp_providers),
+                return_exceptions=True,
+            )
+            raise errors[0]
+        mcp_tools: list[Tool] = list(
+            chain.from_iterable(results),  # type: ignore[arg-type]
+        )
 
         return LLMAgent(
             llm=self.llm,

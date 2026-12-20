@@ -34,8 +34,9 @@ package "llm_agents_from_scratch.tools.mcp" <<Folder>> {
 
   class MCPTool {
     +provider: MCPToolProvider
+    +additional_annotations: mcp.types.ToolAnnotations | None
     --
-    +__init__(\n\tprovider: MCPToolProvider,\n\tname: str,\n\tdesc: str,\n\tparams_json_schema: dict[str, Any],\n\tadditional_annotations: mcp.ToolAnnotations | None\n)
+    +__init__(\n\tprovider: MCPToolProvider,\n\tname: str,\n\tdesc: str,\n\tparams_json_schema: dict[str, Any],\n\tadditional_annotations: mcp.types.ToolAnnotations | None\n)
   }
 }
 

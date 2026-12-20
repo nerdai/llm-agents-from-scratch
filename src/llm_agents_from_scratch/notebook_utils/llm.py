@@ -51,13 +51,18 @@ _MODELS: dict[str, dict[str, str]] = {
         "small": "claude-haiku-4-5-20251001",
         "judge": "claude-opus-5",
     },
+    "gemini": {
+        "default": "gemini-helium",
+        "small": "gemini-helium",
+        "judge": "gemini-4-carbon",
+    },
 }
 
 #: Providers a caller may ask for by name. The Literal is the single source
 #: of truth: SUPPORTED_PROVIDERS is derived from it, and `make_llm`'s
 #: dispatch ends in `assert_never`, so adding a member here without a
 #: matching branch fails type-checking rather than falling through.
-Provider = Literal["ollama", "openai", "anthropic"]
+Provider = Literal["ollama", "openai", "anthropic", "gemini"]
 SUPPORTED_PROVIDERS: tuple[str, ...] = get_args(Provider)
 
 
@@ -174,6 +179,10 @@ def _ensure_api_key(provider: str) -> None:
         provider (str): The resolved provider name.
     """
     env_var = f"{provider.upper()}_API_KEY"
+    # the Gemini SDK also reads GOOGLE_API_KEY, and prefers it when both
+    # are set, so a reader who exported that one already has a key
+    if provider == "gemini" and os.environ.get("GOOGLE_API_KEY"):
+        return
     if not os.environ.get(env_var):
         os.environ[env_var] = getpass.getpass(f"{env_var}: ")
 
@@ -232,14 +241,17 @@ def make_llm(
     Args:
         role (str): Which model slot to fill: "default", "small", or "judge".
             Defaults to "default".
-        provider (Provider | None): "ollama", "openai", or "anthropic".
-            Defaults to None, resolving via LLM_PROVIDER then "ollama".
+        provider (Provider | None): "ollama", "openai", "anthropic", or
+            "gemini". Defaults to None, resolving via LLM_PROVIDER then
+            "ollama".
         model (str | None): Overrides the per-role default model. Defaults
             to None.
         host (str | None): Ollama host override. Ignored by other providers.
             Defaults to None.
-        **kwargs (Any): Passed to the LLM constructor. Ollama-only kwargs
-            are dropped for other providers.
+        **kwargs (Any): Passed to the LLM constructor. Kwargs that belong
+            to another provider (Ollama's `think` and `json_prompt_mode`,
+            OpenAI's `reasoning_effort`, Gemini's `thinking_level`) are
+            dropped.
 
     Returns:
         LLM: A ready-to-use LLM instance.
@@ -255,7 +267,7 @@ def make_llm(
     # closed providers: selection already happened, so a key is now required
     for key in _OLLAMA_ONLY_KWARGS:
         kwargs.pop(key, None)
-    # a caller-supplied api_key kwarg (both SDK clients accept one) already
+    # a caller-supplied api_key kwarg (every SDK client accepts one) already
     # satisfies the requirement, so skip the env var/prompt path
     if not kwargs.get("api_key"):
         _ensure_api_key(resolved)
@@ -264,6 +276,8 @@ def make_llm(
     if resolved == "openai":
         from llm_agents_from_scratch.llms.openai import OpenAILLM
 
+        # Gemini-only; AsyncOpenAI would reject it as an unexpected kwarg
+        kwargs.pop("thinking_level", None)
         kwargs.setdefault("reasoning_effort", "low")
         print(f"✓ Using OpenAI ({resolved_model})")
         return OpenAILLM(model=resolved_model, **kwargs)
@@ -271,10 +285,24 @@ def make_llm(
     if resolved == "anthropic":
         from llm_agents_from_scratch.llms.anthropic import AnthropicLLM
 
-        # OpenAI-only; AsyncAnthropic would reject it as an unexpected kwarg
+        # OpenAI- and Gemini-only; AsyncAnthropic would reject either as an
+        # unexpected kwarg
         kwargs.pop("reasoning_effort", None)
+        kwargs.pop("thinking_level", None)
         print(f"✓ Using Anthropic ({resolved_model})")
         return AnthropicLLM(model=resolved_model, **kwargs)
+
+    if resolved == "gemini":
+        from llm_agents_from_scratch.llms.gemini import GeminiLLM
+
+        # OpenAI-only; the Gemini client would reject it as an unexpected
+        # kwarg
+        kwargs.pop("reasoning_effort", None)
+        # current Gemini models think at a high level unless told otherwise,
+        # which makes a single agent step take tens of seconds
+        kwargs.setdefault("thinking_level", "low")
+        print(f"✓ Using Gemini ({resolved_model})")
+        return GeminiLLM(model=resolved_model, **kwargs)
 
     # every Provider member has a branch above; a new member without one is
     # a type error here, and an AssertionError if it somehow reaches runtime

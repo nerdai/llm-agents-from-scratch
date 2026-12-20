@@ -111,6 +111,7 @@ nav:
       - OpenAILLM: api_reference/llms/openai.md
       - OpenAIChatCompletionsLLM: api_reference/llms/openai_chat_completions.md
       - AnthropicLLM: api_reference/llms/anthropic.md
+      - GeminiLLM: api_reference/llms/gemini.md
     - Tools:
       - Simple Function: api_reference/tools/simple_function.md
       - Pydantic Function: api_reference/tools/pydantic_function.md

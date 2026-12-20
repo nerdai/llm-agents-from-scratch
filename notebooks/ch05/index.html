@@ -5663,6 +5663,8 @@ provider = MCPToolProvider(
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">session</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Second call (cached): </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-5">import time
 
@@ -5677,7 +5679,9 @@ print(f"First call (establish): {time.perf_counter() - start:.6f}s")
 
 start = time.perf_counter()
 await provider.session()
-print(f"Second call (cached): {time.perf_counter() - start:.6f}s")</div>
+print(f"Second call (cached): {time.perf_counter() - start:.6f}s")
+
+await provider.close()</div>
 </div>
 </div>
 </div>
@@ -5734,6 +5738,8 @@ Second call (cached): 0.000049s
 
 <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">get_tools</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of tools discovered: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tools</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-6">provider = MCPToolProvider(
     name="hailstone",
@@ -5741,7 +5747,9 @@ Second call (cached): 0.000049s
 )
 
 tools = await provider.get_tools()
-print(f"Number of tools discovered: {len(tools)}")</div>
+print(f"Number of tools discovered: {len(tools)}")
+
+await provider.close()</div>
 </div>
 </div>
 </div>
@@ -5883,6 +5891,8 @@ Session is ready: False
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tool parameters: </span><span class="si">{</span><span class="n">tools</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">parameters_json_schema</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Provider reference: </span><span class="si">{</span><span class="n">tools</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Additional annotations: </span><span class="si">{</span><span class="n">tools</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">additional_annotations</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-8">provider = MCPToolProvider(
     name="hailstone",
@@ -5895,7 +5905,9 @@ print(f"Tool name: {tools[0].name}")
 print(f"Tool description: {tools[0].description}")
 print(f"Tool parameters: {tools[0].parameters_json_schema}")
 print(f"Provider reference: {tools[0].provider}")
-print(f"Additional annotations: {tools[0].additional_annotations}")</div>
+print(f"Additional annotations: {tools[0].additional_annotations}")
+
+await provider.close()</div>
 </div>
 </div>
 </div>
@@ -5961,6 +5973,7 @@ Additional annotations: None
     <span class="n">arguments</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
 <span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">tools</span><span class="p">[</span><span class="mi">0</span><span class="p">](</span><span class="n">tool_call</span><span class="p">)</span>
+<span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 <span class="n">result</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-9">from llm_agents_from_scratch.data_structures import ToolCall
@@ -5976,6 +5989,7 @@ tool_call = ToolCall(
     arguments={"x": 5},
 )
 result = await tools[0](tool_call)
+await provider.close()
 result</div>
 </div>
 </div>
@@ -6036,6 +6050,8 @@ result</div>
     <span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span>
     <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span>
 <span class="p">)</span>
+
+<span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-10">from llm_agents_from_scratch import LLMAgent
 
@@ -6048,7 +6064,9 @@ llm = make_llm()
 llm_agent = LLMAgent(
     llm=llm,
     tools=tools,
-)</div>
+)
+
+await provider.close()</div>
 </div>
 </div>
 </div>
@@ -6345,6 +6363,8 @@ enable_console_logging(logging.INFO)</div>
 <span class="p">)</span>
 <span class="n">task</span> <span class="o">=</span> <span class="n">Task</span><span class="p">(</span><span class="n">instruction</span><span class="o">=</span><span class="n">instruction</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">llm_agent</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-15">from llm_agents_from_scratch.data_structures.agent import Task
 
@@ -6353,7 +6373,9 @@ instruction = (
     "You must call the tool to get the answer."
 )
 task = Task(instruction=instruction)
-result = await llm_agent.run(task)</div>
+result = await llm_agent.run(task)
+
+await provider.close()</div>
 </div>
 </div>
 </div>

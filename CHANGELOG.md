@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- feat(data-structures): `ChatMessage` gains an optional `reasoning: str | None` field (default `None`) for the thinking text that reasoning models return alongside a reply, which had nowhere to live and was dropped. No LLM integration populates or sends it yet, and it is left out of the message's `repr()`/`str()`, so printing a message shows the same text as before. Not included in the book (#1155)
+
 ### Changed
 
 - fix(skills): **behaviour change:** `SKILL.md` frontmatter is split on fence lines instead of on any `---` substring. `validate_skill_dir()` and `Skill.read_body()` share a new helper, `split_frontmatter()` in `skills/utils.py`: the first line must be exactly `---` (a leading byte order mark and trailing whitespace are allowed), and the next such line closes the frontmatter. A `---` inside a YAML value (e.g. `description: a---b`) or in the body no longer splits the file, and CRLF files work. A file with anything before the opening fence, which used to load with that text dropped, is now rejected with `InvalidFrontmatterError`, so `discover_skills()` skips it with a `SkillSkippedWarning` (#1237)

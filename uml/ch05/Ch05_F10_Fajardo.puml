@@ -20,6 +20,7 @@ package "llm_agents_from_scratch.agent" <<Folder>> {
     +with_mcp_provider(provider: MCPToolProvider): Self
     +with_mcp_providers(providers: list[MCPToolProvider]): Self
     +<<async>> build(): LLMAgent
+    -<<async>> _discover_mcp_tools(): list[Tool]
   }
 }
 

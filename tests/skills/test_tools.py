@@ -122,6 +122,88 @@ def test_use_skill_tool_build_skill_content_with_resources(
     )
 
 
+def test_use_skill_tool_build_skill_content_is_unchanged_for_plain_text(
+    tmp_path: Path,
+) -> None:
+    """Tests _build_skill_content output is the same for ordinary strings."""
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text(
+        "---\nname: my-skill\ndescription: Does things.\n---\nDo the thing.\n",
+    )
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "run.py").write_text("print('hi')")
+    skill = Skill(
+        frontmatter=SkillFrontmatter(
+            name="my-skill",
+            description="Does things.",
+        ),
+        location=skill_md,
+        scope=SkillScope.PROJECT,
+    )
+    tool = UseSkillTool(skills_registry={"my-skill": skill})
+
+    assert tool._build_skill_content("my-skill") == (
+        '<skill_content name="my-skill">\n'
+        "Do the thing.\n"
+        "\n"
+        f"Skill directory: {tmp_path.as_posix()}\n"
+        "Relative paths in this skill are relative to the skill directory.\n"
+        "<skill_resources>\n"
+        "  <file>scripts/run.py</file>\n"
+        "</skill_resources></skill_content>"
+    )
+
+
+def test_use_skill_tool_build_skill_content_escapes_metadata(
+    tmp_path: Path,
+) -> None:
+    """Tests the name attribute is escaped and paths are left unchanged."""
+    name = 'my "quoted" <skill> & co'
+    skill_dir = tmp_path / "a&b"
+    (skill_dir / "scripts").mkdir(parents=True)
+    (skill_dir / "scripts" / "run&go.py").write_text("print('hi')")
+    skill_md = skill_dir / "SKILL.md"
+    skill_md.write_text(
+        "---\nname: x\ndescription: Does things.\n---\nDo the thing.\n",
+    )
+    skill = Skill(
+        frontmatter=SkillFrontmatter(name=name, description="Does things."),
+        location=skill_md,
+        scope=SkillScope.PROJECT,
+    )
+    tool = UseSkillTool(skills_registry={name: skill})
+
+    content = tool._build_skill_content(name)
+
+    assert content.startswith(
+        '<skill_content name="my &quot;quoted&quot; &lt;skill&gt; &amp; co">',
+    )
+    assert f"Skill directory: {skill_dir.as_posix()}\n" in content
+    assert "  <file>scripts/run&go.py</file>" in content
+
+
+def test_use_skill_tool_build_skill_content_does_not_escape_body(
+    tmp_path: Path,
+) -> None:
+    """Tests the SKILL.md body is passed through as written."""
+    body = "Use `a < b && c` and <placeholder> tags."
+    skill_md = tmp_path / "SKILL.md"
+    skill_md.write_text(
+        f"---\nname: my-skill\ndescription: Does things.\n---\n{body}\n",
+    )
+    skill = Skill(
+        frontmatter=SkillFrontmatter(
+            name="my-skill",
+            description="Does things.",
+        ),
+        location=skill_md,
+        scope=SkillScope.PROJECT,
+    )
+    tool = UseSkillTool(skills_registry={"my-skill": skill})
+
+    assert body in tool._build_skill_content("my-skill")
+
+
 def test_use_skill_tool_call_returns_skill_content(tmp_path: Path) -> None:
     """Tests __call__ returns skill content on successful activation."""
     skill_md = tmp_path / "SKILL.md"

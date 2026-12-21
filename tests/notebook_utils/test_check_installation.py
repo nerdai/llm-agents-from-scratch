@@ -47,3 +47,16 @@ def test_check_raises_error_missing_ipython() -> None:
                 extra="notebook-utils",
                 packages=["pandas", "IPython"],
             )
+
+
+def test_check_raises_error_missing_parent_of_dotted_package() -> None:
+    """A dotted name whose parent package is absent is a missing extra.
+
+    `find_spec("a.b")` imports `a` first and raises when it is missing,
+    which must not escape as a bare ModuleNotFoundError.
+    """
+    with pytest.raises(MissingExtraError, match="`fake` extra"):
+        check_extra_was_installed(
+            extra="fake",
+            packages="not_a_real_parent_pkg.child",
+        )

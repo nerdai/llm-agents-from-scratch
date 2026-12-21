@@ -20,9 +20,12 @@ ALL_KEYS = (
     "OLLAMA_API_KEY",
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
     "OLLAMA_MODEL",
     "OPENAI_MODEL",
     "ANTHROPIC_MODEL",
+    "GEMINI_MODEL",
 )
 
 
@@ -51,6 +54,13 @@ def mock_openai_llm():
 def mock_anthropic_llm():
     """Patch AnthropicLLM at its source, since make_llm imports it lazily."""
     with patch("llm_agents_from_scratch.llms.anthropic.AnthropicLLM") as mock:
+        yield mock
+
+
+@pytest.fixture
+def mock_gemini_llm():
+    """Patch GeminiLLM at its source, since make_llm imports it lazily."""
+    with patch("llm_agents_from_scratch.llms.gemini.GeminiLLM") as mock:
         yield mock
 
 
@@ -101,7 +111,7 @@ def test_resolve_provider_normalizes(
 def test_resolve_provider_rejects_unknown() -> None:
     """An unrecognized provider fails loudly rather than silently."""
     with pytest.raises(UnsupportedProviderError, match="Unknown LLM provider"):
-        resolve_provider("gemini")
+        resolve_provider("mistral")
 
 
 @pytest.mark.parametrize(
@@ -177,6 +187,22 @@ def test_make_llm_caller_kwargs_win_over_defaults(
     make_llm(think=True)
 
     assert mock_ollama_llm.call_args.kwargs["think"] is True
+
+
+@pytest.mark.parametrize("kwarg", ["thinking_level", "reasoning_effort"])
+def test_make_llm_ollama_drops_closed_provider_kwargs(
+    kwarg: str,
+    mock_ollama_llm: MagicMock,
+    mock_ensure: MagicMock,
+) -> None:
+    """thinking_level and reasoning_effort belong to other providers.
+
+    OllamaLLM takes no **kwargs, so either would be a TypeError; dropping
+    them lets one make_llm() call work whichever provider is selected.
+    """
+    make_llm(provider="ollama", **{kwarg: "low"})
+
+    assert kwarg not in mock_ollama_llm.call_args.kwargs
 
 
 def test_make_llm_host_override(
@@ -417,6 +443,91 @@ def test_make_llm_anthropic_prompts_when_key_missing(
     mock_getpass.assert_called_once_with("ANTHROPIC_API_KEY: ")
 
 
+def test_make_llm_gemini(
+    mock_gemini_llm: MagicMock,
+    mock_ensure: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Choosing Gemini skips the Ollama bootstrap and builds the client."""
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
+
+    make_llm(provider="gemini")
+
+    mock_ensure.assert_not_called()
+    mock_gemini_llm.assert_called_once_with(
+        model="gemini-helium",
+        thinking_level="low",
+    )
+
+
+def test_make_llm_gemini_caller_thinking_level_wins(
+    mock_gemini_llm: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A caller-supplied thinking_level overrides the "low" default."""
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
+
+    make_llm(provider="gemini", thinking_level="high")
+
+    assert mock_gemini_llm.call_args.kwargs["thinking_level"] == "high"
+
+
+def test_make_llm_gemini_drops_other_providers_kwargs(
+    mock_gemini_llm: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """reasoning_effort and think belong to other providers' clients."""
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
+
+    make_llm(provider="gemini", reasoning_effort="low", think=False)
+
+    kwargs = mock_gemini_llm.call_args.kwargs
+    assert "reasoning_effort" not in kwargs
+    assert "think" not in kwargs
+
+
+def test_make_llm_gemini_prompts_when_key_missing(
+    mock_gemini_llm: MagicMock,
+) -> None:
+    """An opted-in Gemini reader who forgot to export gets the prompt."""
+    with patch(
+        "llm_agents_from_scratch.notebook_utils.llm.getpass.getpass",
+        return_value="gem-typed",
+    ) as mock_getpass:
+        make_llm(provider="gemini")
+
+    mock_getpass.assert_called_once_with("GEMINI_API_KEY: ")
+
+
+def test_make_llm_gemini_accepts_google_api_key(
+    mock_gemini_llm: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The SDK reads GOOGLE_API_KEY too, so it satisfies the key check."""
+    monkeypatch.setenv("GOOGLE_API_KEY", "goog-test")
+
+    with patch(
+        "llm_agents_from_scratch.notebook_utils.llm.getpass.getpass",
+    ) as mock_getpass:
+        make_llm(provider="gemini")
+
+    mock_getpass.assert_not_called()
+    mock_gemini_llm.assert_called_once()
+
+
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+def test_make_llm_drops_thinking_level_for_other_providers(
+    provider: str,
+    mock_openai_llm: MagicMock,
+    mock_anthropic_llm: MagicMock,
+) -> None:
+    """thinking_level is Gemini-only; the other clients would reject it."""
+    make_llm(provider=provider, api_key="sk-test", thinking_level="low")  # type: ignore[arg-type]
+
+    mock = mock_openai_llm if provider == "openai" else mock_anthropic_llm
+    assert "thinking_level" not in mock.call_args.kwargs
+
+
 def test_make_llm_rejects_supported_but_unwired_provider(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -430,12 +541,12 @@ def test_make_llm_rejects_supported_but_unwired_provider(
     monkeypatch.setattr(
         llm_mod,
         "SUPPORTED_PROVIDERS",
-        (*llm_mod.SUPPORTED_PROVIDERS, "gemini"),
+        (*llm_mod.SUPPORTED_PROVIDERS, "mistral"),
     )
-    monkeypatch.setitem(llm_mod._MODELS, "gemini", {"default": "gemini-x"})
+    monkeypatch.setitem(llm_mod._MODELS, "mistral", {"default": "mistral-x"})
 
     with pytest.raises(AssertionError, match="unreachable"):
-        make_llm(provider="gemini", api_key="sk-gem")  # type: ignore[arg-type]
+        make_llm(provider="mistral", api_key="sk-mis")  # type: ignore[arg-type]
 
 
 # -- ensure_ollama ---------------------------------------------------------

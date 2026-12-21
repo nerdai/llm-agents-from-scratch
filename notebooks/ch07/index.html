@@ -5751,7 +5751,7 @@ print(results[0].format())</div>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">step_counter_fn</span><span class="p">(</span><span class="n">ep</span><span class="p">:</span> <span class="n">Episode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ep</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"→"</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ep</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"→"</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
 
 <span class="n">store</span> <span class="o">=</span> <span class="n">QdrantMemoryStore</span><span class="p">(</span><span class="n">max_results</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -5788,7 +5788,7 @@ episode = Episode(
 
 
 def step_counter_fn(ep: Episode) -&gt; str:
-    return str(len(ep.result.content.split("→")))
+    return str(len(ep.result.content.split("→")) - 1)
 
 
 store = QdrantMemoryStore(max_results=1)
@@ -5825,7 +5825,7 @@ Recalled episode (enriched by step_counter_fn at write time):
   &lt;episode&gt;
     &lt;task&gt;Compute the Hailstone sequence for 6.&lt;/task&gt;
     &lt;result&gt;6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1&lt;/result&gt;
-    &lt;steps&gt;9&lt;/steps&gt;
+    &lt;steps&gt;8&lt;/steps&gt;
     &lt;completed_at&gt;2026-10-11 14:54:15&lt;/completed_at&gt;
   &lt;/episode&gt;
 </pre>

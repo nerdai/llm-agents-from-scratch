@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- fix(ch07): `step_counter_fn` in Example 3 of `chapter-notebooks/ch07/ch07.ipynb` counts the steps of a Hailstone sequence (the transitions), not its terms, so the sequence for 6 records 8 steps, matching Example 2a (#1252)
 - fix(utils): `check_extra_was_installed()` raises `MissingExtraError` for a dotted package name whose parent package is not installed (for example `google.genai` without `google`). Before this, `find_spec()` raised a bare `ModuleNotFoundError` (#1240)
 - fix(agent): the `New Step` and `New Step (rejection)` log lines now start with 💡. No other logger emoji changes (#1248)
 - fix(skills): skill metadata is escaped before it is inserted into XML prompt blocks. `Skill.catalog()` escapes `name` and `description`; `UseSkillTool._build_skill_content()` escapes the `name` attribute of `<skill_content>`. Only author-written text is escaped: filesystem paths (`location`, the skill directory, each `<file>` path) are left as they are because the LLM copies them into tool calls, and the `SKILL.md` body is not escaped. Two helpers in `utils.py` do the work: `xml_escape()` for element text and `xml_escape_attr()` for a double-quoted attribute. Before this, a description containing `<`, `&` or a closing tag such as `</description>` produced a malformed catalog entry. Output is unchanged for strings without those characters (#1244)

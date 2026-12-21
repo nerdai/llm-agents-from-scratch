@@ -447,7 +447,7 @@ class LLMAgent:
             # added in ch08: rejection bypasses LLM routing
             if isinstance(previous_step_result, RejectedTaskResult):
                 self.logger.info(
-                    f"🧠 New Step (rejection): {previous_step_result.feedback}",
+                    f"💡 New Step (rejection): {previous_step_result.feedback}",
                 )
                 return TaskStep(
                     task_id=self.task.id_,
@@ -486,7 +486,7 @@ class LLMAgent:
                     content=previous_step_result.content,
                 )
             else:  # next_step.kind == "next_step":
-                self.logger.info(f"🧠 New Step: {next_step.content}")
+                self.logger.info(f"💡 New Step: {next_step.content}")
                 retval = TaskStep(
                     task_id=self.task.id_,
                     instruction=next_step.content,

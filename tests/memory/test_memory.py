@@ -186,6 +186,7 @@ async def test_record_skips_failing_metadata_fn_and_still_writes(
     warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert len(warnings) == 1
     assert "'reflection'" in warnings[0].getMessage()
+    assert "skipping metadata key" in warnings[0].getMessage()
     assert "TimeoutError: llm timed out" in warnings[0].getMessage()
 
 
@@ -207,6 +208,55 @@ async def test_record_skips_failing_sync_metadata_fn(
     written: Episode = store.write.call_args.args[0]
     assert written.metadata == {}
     assert "ValueError: bad tag" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_record_drops_existing_value_of_failing_metadata_key() -> None:
+    store = make_store()
+    ep = make_episode()
+    ep.metadata = {"reflection": "old", "tag": "old tag", "other": "kept"}
+
+    async def reflect(episode: Episode) -> str:
+        raise TimeoutError("llm timed out")
+
+    memory = Memory(
+        store=store,
+        metadata_fns={"reflection": reflect, "tag": lambda _: "keep"},
+    )
+
+    await memory.record(ep)
+
+    written: Episode = store.write.call_args.args[0]
+    assert written.metadata == {"tag": "keep", "other": "kept"}
+    assert ep.metadata["reflection"] == "old"
+
+
+@pytest.mark.asyncio
+async def test_record_cancelled_error_does_not_wait_for_other_fns() -> None:
+    store = make_store()
+    ep = make_episode()
+    release = asyncio.Event()
+
+    async def cancelled(episode: Episode) -> str:
+        raise asyncio.CancelledError
+
+    async def slow(episode: Episode) -> str:
+        await release.wait()
+        return "late"
+
+    memory = Memory(
+        store=store,
+        metadata_fns={"reflection": cancelled, "slow": slow},
+    )
+
+    try:
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(memory.record(ep), timeout=1)
+    finally:
+        release.set()
+        await asyncio.sleep(0)
+
+    store.write.assert_not_awaited()
 
 
 @pytest.mark.asyncio

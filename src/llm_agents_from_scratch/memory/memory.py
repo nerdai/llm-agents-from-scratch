@@ -7,6 +7,9 @@ from typing import Awaitable, Callable, TypeAlias
 from llm_agents_from_scratch.base.memory_store import BaseMemoryStore
 from llm_agents_from_scratch.data_structures import Task
 from llm_agents_from_scratch.data_structures.memory import Episode
+from llm_agents_from_scratch.logger import get_logger
+
+logger = get_logger(__name__)
 
 MetadataFn: TypeAlias = Callable[[Episode], str | Awaitable[str]]
 
@@ -82,6 +85,12 @@ class Memory:
         into the copy's ``metadata``, then persists the copy via
         ``store.write()``.
 
+        A metadata function that raises does not stop the episode from
+        being saved: its key is left out of ``metadata`` and the failure
+        is logged as a warning. Results from the other functions are
+        kept. A ``BaseException`` that is not an ``Exception``, such as
+        ``asyncio.CancelledError``, is re-raised.
+
         Args:
             episode (Episode): The completed episode to enrich and
                 store. The original object is not modified.
@@ -96,12 +105,21 @@ class Memory:
 
             values = await asyncio.gather(
                 *[_call(fn) for fn in self.metadata_fns.values()],
+                return_exceptions=True,
             )
             for key, value in zip(
                 self.metadata_fns.keys(),
                 values,
                 strict=True,
             ):
+                if isinstance(value, Exception):
+                    logger.warning(
+                        f"Metadata function '{key}' failed; episode saved "
+                        f"without it: {type(value).__name__}: {value}",
+                    )
+                    continue
+                if isinstance(value, BaseException):
+                    raise value
                 ep.metadata[key] = value
 
         await self.store.write(ep)

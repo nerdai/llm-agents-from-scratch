@@ -1,5 +1,7 @@
 """Unit tests for Memory."""
 
+import asyncio
+import logging
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -152,6 +154,88 @@ async def test_record_all_metadata_fns_called() -> None:
 
     fn_a.assert_awaited_once()
     fn_b.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_record_skips_failing_metadata_fn_and_still_writes(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    store = make_store()
+    ep = make_episode()
+
+    async def reflect(episode: Episode) -> str:
+        raise TimeoutError("llm timed out")
+
+    def tag(episode: Episode) -> str:
+        return "important"
+
+    async def lesson(episode: Episode) -> str:
+        return "a lesson"
+
+    memory = Memory(
+        store=store,
+        metadata_fns={"reflection": reflect, "tag": tag, "lesson": lesson},
+    )
+
+    with caplog.at_level(logging.WARNING):
+        await memory.record(ep)
+
+    store.write.assert_awaited_once()
+    written: Episode = store.write.call_args.args[0]
+    assert written.metadata == {"tag": "important", "lesson": "a lesson"}
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert "'reflection'" in warnings[0].getMessage()
+    assert "TimeoutError: llm timed out" in warnings[0].getMessage()
+
+
+@pytest.mark.asyncio
+async def test_record_skips_failing_sync_metadata_fn(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    store = make_store()
+    ep = make_episode()
+
+    def tag(episode: Episode) -> str:
+        raise ValueError("bad tag")
+
+    memory = Memory(store=store, metadata_fns={"tag": tag})
+
+    with caplog.at_level(logging.WARNING):
+        await memory.record(ep)
+
+    written: Episode = store.write.call_args.args[0]
+    assert written.metadata == {}
+    assert "ValueError: bad tag" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_record_propagates_cancelled_error_from_metadata_fn() -> None:
+    store = make_store()
+    ep = make_episode()
+
+    async def cancelled(episode: Episode) -> str:
+        raise asyncio.CancelledError
+
+    memory = Memory(
+        store=store,
+        metadata_fns={"tag": lambda _: "important", "reflection": cancelled},
+    )
+
+    with pytest.raises(asyncio.CancelledError):
+        await memory.record(ep)
+
+    store.write.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_record_raises_when_store_write_fails() -> None:
+    store = make_store()
+    store.write.side_effect = RuntimeError("store down")
+    memory = Memory(store=store, metadata_fns={"tag": lambda _: "important"})
+
+    with pytest.raises(RuntimeError, match="store down"):
+        await memory.record(make_episode())
 
 
 # --- summary ---

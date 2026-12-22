@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- docs(ch07): `Episode._error_as_text()`'s docstring no longer says the helper is omitted from the book's listings and figures; Figure 7.3 now shows it as a static member. `_serialize_error()` keeps that sentence (#1254)
 - fix(ch07): `step_counter_fn` in Example 3 of `chapter-notebooks/ch07/ch07.ipynb` counts the steps of a Hailstone sequence (the transitions), not its terms, so the sequence for 6 records 8 steps, matching Example 2a (#1252)
 - fix(utils): `check_extra_was_installed()` raises `MissingExtraError` for a dotted package name whose parent package is not installed (for example `google.genai` without `google`). Before this, `find_spec()` raised a bare `ModuleNotFoundError` (#1240)
 - fix(agent): the `New Step` and `New Step (rejection)` log lines now start with 💡. No other logger emoji changes (#1248)

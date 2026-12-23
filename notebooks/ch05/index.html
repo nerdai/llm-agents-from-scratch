@@ -5447,21 +5447,25 @@ and pull the model with <code>ollama pull qwen3:14b</code>. If no key is set, th
 notebook starts the Ollama service for you, so there is no need to run
 <code>ollama serve</code>. Local models are smaller, so your outputs will differ from
 the recorded ones.</p>
-<p><strong>Prefer OpenAI or Anthropic?</strong></p>
+<p><strong>Prefer OpenAI, Anthropic or Gemini?</strong></p>
 <ol>
-<li>Install the extra: <code>uv sync --extra openai</code> or <code>uv sync --extra anthropic</code>.</li>
-<li>Export <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> before launching Jupyter.
-If you forget, you will be prompted for it, which keeps the key out of
-the saved notebook.</li>
-<li>Set <code>LLM_PROVIDER=openai</code> (or <code>anthropic</code>), or pass <code>provider="openai"</code>
-to <code>make_llm()</code>. A key on its own never switches providers, so one
-exported for unrelated work cannot reroute you.</li>
+<li>Install the extra: <code>uv sync --extra openai</code>, <code>uv sync --extra anthropic</code>
+or <code>uv sync --extra gemini</code>.</li>
+<li>Export <code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code> or <code>GEMINI_API_KEY</code> before
+launching Jupyter. If you forget, you will be prompted for it, which
+keeps the key out of the saved notebook.</li>
+<li>Set <code>LLM_PROVIDER=openai</code> (or <code>anthropic</code>, or <code>gemini</code>), or pass
+<code>provider="openai"</code> to <code>make_llm()</code>. A key on its own never switches
+providers, so one exported for unrelated work cannot reroute you.</li>
 </ol>
+<p>Gemini needs a paid-tier key: the free tier allows too few requests a day
+to finish a notebook. If both <code>GOOGLE_API_KEY</code> and <code>GEMINI_API_KEY</code> are
+set, Gemini uses <code>GOOGLE_API_KEY</code>.</p>
 <p>The switch applies wherever a notebook builds its LLM with <code>make_llm()</code>.
 A notebook that constructs <code>OllamaLLM</code> directly stays on Ollama. Output on
-GPT or Claude will differ from the recorded outputs, and prompt-sensitive
-examples (the ch09 evaluator pattern, ch08 supervised trajectories) may
-behave noticeably differently.</p>
+GPT, Claude or Gemini will differ from the recorded outputs, and
+prompt-sensitive examples (the ch09 evaluator pattern, ch08 supervised
+trajectories) may behave noticeably differently.</p>
 <!-- provider-note:end -->
 </div>
 </div>

@@ -6,7 +6,7 @@ provider. Generated from `notebook_status.yaml` by
 `_scripts/run_notebook.py`. Edit the ledger and re-render, not
 this page.
 
-**Last tested:** 2026-12-21 (oldest result: 2026-12-20)
+**Last tested:** 2026-12-23 (oldest result: 2026-12-21)
 
 | Symbol | Meaning |
 |---|---|
@@ -63,11 +63,11 @@ Run All.
 | [`pokemon_error_handling.ipynb`](more-examples/ch04/pokemon_error_handling.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | [`github_mcp.ipynb`](more-examples/ch05/github_mcp.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | [`goodnews_mcp.ipynb`](more-examples/ch05/goodnews_mcp.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
-| [`additional_resource_python.ipynb`](more-examples/ch06/additional_resource_python.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ❌[^1] |
+| [`additional_resource_python.ipynb`](more-examples/ch06/additional_resource_python.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | [`skill_validation_errors.ipynb`](more-examples/ch06/skill_validation_errors.ipynb) | ∅ no LLM | ∅ no LLM | ∅ no LLM | ∅ no LLM |
 | [`skills_marketplace.ipynb`](more-examples/ch06/skills_marketplace.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | [`user_explicit_hailstone.ipynb`](more-examples/ch06/user_explicit_hailstone.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
-| [`with_and_without_skills.ipynb`](more-examples/ch06/with_and_without_skills.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ❌[^2] |
+| [`with_and_without_skills.ipynb`](more-examples/ch06/with_and_without_skills.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | [`recency_memory.ipynb`](more-examples/ch07/recency_memory.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | `reflective_memory.ipynb` | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
 | [`similarity_memory.ipynb`](more-examples/ch07/similarity_memory.ipynb) | ✅ `deepseek-v4.1-flash` | ✅ `gpt-6.2-sol` | ✅ `claude-sonnet-5` | ✅ `gemini-helium` |
@@ -81,9 +81,6 @@ Run All.
 | [`streaming_llmagent_executor.ipynb`](more-examples/ch10/streaming_llmagent_executor.ipynb) | ✅ `deepseek-v4.1-flash` | ⚪ not wired | ⚪ not wired | ⚪ not wired |
 
 </div>
-
-[^1]: `more-examples/ch06/additional_resource_python.ipynb` / Gemini: cell 8: BadRequestError: Error code: 400 - {'error': {'message': 'Request blocked due to copyright/recitation content. Please modify your input and retry.', 'code': 'recitation'}} ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50652432608))
-[^2]: `more-examples/ch06/with_and_without_skills.ipynb` / Gemini: cell 7: BadRequestError: Error code: 400 - {'error': {'message': 'Request blocked due to copyright/recitation content. Please modify your input and retry.', 'code': 'recitation'}} ([run log](https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50652432608))
 
 ## Capstones
 

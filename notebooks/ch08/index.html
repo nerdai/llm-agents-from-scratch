@@ -6023,11 +6023,11 @@ task_handler = await agent.run_supervised(task, explicit_only_skills=["stop-at-o
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">get_next_step</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-<span class="n">step</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_or_task_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">get_next_step</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">step_or_task_result</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-9">step = await task_handler.get_next_step(None)
-step</div>
+<div class="clipboard-copy-txt" id="cell-9">step_or_task_result = await task_handler.get_next_step(None)
+step_or_task_result</div>
 </div>
 </div>
 </div>
@@ -6064,10 +6064,10 @@ step</div>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">run_step</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">run_step</span><span class="p">(</span><span class="n">step_or_task_result</span><span class="p">)</span>
 <span class="n">step_result</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-10">step_result = await task_handler.run_step(step)
+<div class="clipboard-copy-txt" id="cell-10">step_result = await task_handler.run_step(step_or_task_result)
 step_result</div>
 </div>
 </div>
@@ -6119,11 +6119,11 @@ INFO (llm_agents_fs.SupervisedTaskHandler) :      ✅ Step Result: I need to mak
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">get_next_step</span><span class="p">(</span><span class="n">step_result</span><span class="p">)</span>
-<span class="n">step</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_or_task_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">get_next_step</span><span class="p">(</span><span class="n">step_result</span><span class="p">)</span>
+<span class="n">step_or_task_result</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-11">step = await task_handler.get_next_step(step_result)
-step</div>
+<div class="clipboard-copy-txt" id="cell-11">step_or_task_result = await task_handler.get_next_step(step_result)
+step_or_task_result</div>
 </div>
 </div>
 </div>
@@ -6167,10 +6167,10 @@ step</div>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">run_step</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">run_step</span><span class="p">(</span><span class="n">step_or_task_result</span><span class="p">)</span>
 <span class="n">step_result</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-12">step_result = await task_handler.run_step(step)
+<div class="clipboard-copy-txt" id="cell-12">step_result = await task_handler.run_step(step_or_task_result)
 step_result</div>
 </div>
 </div>
@@ -6225,11 +6225,11 @@ We've reached 1,...[TRUNCATED]
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">get_next_step</span><span class="p">(</span><span class="n">step_result</span><span class="p">)</span>
-<span class="n">step</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">step_or_task_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">get_next_step</span><span class="p">(</span><span class="n">step_result</span><span class="p">)</span>
+<span class="n">step_or_task_result</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-13">step = await task_handler.get_next_step(step_result)
-step</div>
+<div class="clipboard-copy-txt" id="cell-13">step_or_task_result = await task_handler.get_next_step(step_result)
+step_or_task_result</div>
 </div>
 </div>
 </div>
@@ -6273,13 +6273,13 @@ step</div>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="c1"># since result is a TaskResult, we can call complete()</span>
-<span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="c1"># since step_or_task_result is a TaskResult, we can call complete()</span>
+<span class="k">await</span> <span class="n">task_handler</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">step_or_task_result</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">step_or_task_result</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-14"># since result is a TaskResult, we can call complete()
-await task_handler.complete(step)
-print(result.content)</div>
+<div class="clipboard-copy-txt" id="cell-14"># since step_or_task_result is a TaskResult, we can call complete()
+await task_handler.complete(step_or_task_result)
+print(step_or_task_result.content)</div>
 </div>
 </div>
 </div>
@@ -6291,15 +6291,14 @@ print(result.content)</div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>The sequence has reached 1. Let me report the complete result.
+<pre>The Hailstone sequence starting from 4 is now complete:
 
-The full Hailstone sequence starting from 5:
+**4 → 2 → 1**
 
-**5 → 16 → 8 → 4 → 2 → 1**
+- `next_number(4)` = 2
+- `next_number(2)` = 1
 
-- **Starting number:** 5
-- **Total steps taken:** 5 tool calls (next_number called with x = 5, 16, 8, 4, 2)
-- **Maximum value reached:** 16
+We've reached 1, so the sequence terminates here. The full Hailstone sequence starting from 4 is **4, 2, 1**.
 </pre>
 </div>
 </div>

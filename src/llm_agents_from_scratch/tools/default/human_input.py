@@ -33,7 +33,6 @@ def _prompt_human(
 
     Raises:
         EOFError: If stdin is closed.
-        KeyboardInterrupt: If the operator interrupts.
     """
     console = Console()
     title = f"Human Input — {agent_name}" if agent_name else "Human Input"
@@ -104,6 +103,10 @@ class HumanInputTool(BaseTool):
         ``choices`` is provided, re-prompts until the response matches one
         of the allowed values.
 
+        Meant to be called by an ``LLMAgent``, which runs sync tools in
+        a worker thread. There, Ctrl+C at the prompt cancels the run:
+        the interrupt never reaches the prompt as ``KeyboardInterrupt``.
+
         Args:
             tool_call (ToolCall): The tool call containing the ``prompt``
                 argument and optional ``choices`` list.
@@ -131,12 +134,6 @@ class HumanInputTool(BaseTool):
             return ToolCallResult(
                 tool_call_id=tool_call.id_,
                 content="No input received (stdin closed).",
-                error=True,
-            )
-        except KeyboardInterrupt:
-            return ToolCallResult(
-                tool_call_id=tool_call.id_,
-                content="Human declined to provide input (KeyboardInterrupt).",
                 error=True,
             )
         return ToolCallResult(

@@ -1139,7 +1139,7 @@ async def test_request_approval_raises_on_eof(
         patch("rich.prompt.Confirm.ask", side_effect=EOFError()),
         pytest.raises(
             ApprovalNotReceivedError,
-            match="the result was not approved",
+            match="stopped without a decision",
         ) as exc_info,
     ):
         await handler.request_approval(result)

@@ -828,11 +828,11 @@ class LLMAgent:
             ``HumanInputTool``, the pause is not agent-initiated.
             Runs the blocking rich prompts in a thread via
             ``asyncio.to_thread``. Fails closed: if the prompt gets no
-            response (``EOFError``, e.g. a headless terminal), the
-            result is not approved and ``ApprovalNotReceivedError`` is
-            raised. Ctrl+C does not approve either: because the prompt
-            runs in a worker thread, the interrupt cancels the run, as
-            it would anywhere else in the loop.
+            response (``EOFError``, e.g. a headless terminal), no
+            decision is made. ``ApprovalNotReceivedError`` is raised,
+            which fails the task. Ctrl+C does not approve either:
+            because the prompt runs in a worker thread, the interrupt
+            cancels the run, as it would anywhere else in the loop.
 
             Args:
                 result (TaskResult): The proposed task result to review.
@@ -850,8 +850,8 @@ class LLMAgent:
                 )
             except EOFError as e:
                 raise ApprovalNotReceivedError(
-                    "No response to the approval prompt; the result was "
-                    "not approved.",
+                    "No response to the approval prompt; the task was "
+                    "stopped without a decision.",
                 ) from e
 
     class SupervisedTaskHandler(TaskHandler):

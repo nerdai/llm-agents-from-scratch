@@ -5407,25 +5407,14 @@ behave noticeably differently.</p>
 <span class="n">llm</span> <span class="o">=</span> <span class="n">make_llm</span><span class="p">()</span>
 
 <span class="n">PASSAGE</span> <span class="o">=</span> <span class="s2">"""</span><span class="se">\</span>
-<span class="s2">Beautiful is better than ugly.</span>
-<span class="s2">Explicit is better than implicit.</span>
-<span class="s2">Simple is better than complex.</span>
-<span class="s2">Complex is better than complicated.</span>
-<span class="s2">Flat is better than nested.</span>
-<span class="s2">Sparse is better than dense.</span>
-<span class="s2">Readability counts.</span>
-<span class="s2">Special cases aren't special enough to break the rules.</span>
-<span class="s2">Although practicality beats purity.</span>
-<span class="s2">Errors should never pass silently.</span>
-<span class="s2">Unless explicitly silenced.</span>
-<span class="s2">In the face of ambiguity, refuse the temptation to guess.</span>
-<span class="s2">There should be one-- and preferably only one --obvious way to do it.</span>
-<span class="s2">Although that way may not be obvious at first unless you're Dutch.</span>
-<span class="s2">Now is better than never.</span>
-<span class="s2">Although never is often better than right now.</span>
-<span class="s2">If the implementation is hard to explain, it's a bad idea.</span>
-<span class="s2">If the implementation is easy to explain, it may be a good idea.</span>
-<span class="s2">Namespaces are one honking great idea -- let's do more of those!</span>
+<span class="s2">The baker wakes before the sun and lights the oven.</span>
+<span class="s2">The oven warms the kitchen, and the kitchen warms the street.</span>
+<span class="s2">The first loaf is for the baker, and the second loaf is for the shop.</span>
+<span class="s2">A good loaf needs flour, water, salt and time.</span>
+<span class="s2">A good loaf needs a hot oven and a patient baker.</span>
+<span class="s2">The shop opens when the bread is ready.</span>
+<span class="s2">The street wakes when the shop opens.</span>
+<span class="s2">By noon the bread is gone, and the baker sleeps.</span>
 <span class="s2">"""</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-3">import logging
@@ -5439,25 +5428,14 @@ enable_console_logging(logging.INFO)
 llm = make_llm()
 
 PASSAGE = """\
-Beautiful is better than ugly.
-Explicit is better than implicit.
-Simple is better than complex.
-Complex is better than complicated.
-Flat is better than nested.
-Sparse is better than dense.
-Readability counts.
-Special cases aren't special enough to break the rules.
-Although practicality beats purity.
-Errors should never pass silently.
-Unless explicitly silenced.
-In the face of ambiguity, refuse the temptation to guess.
-There should be one-- and preferably only one --obvious way to do it.
-Although that way may not be obvious at first unless you're Dutch.
-Now is better than never.
-Although never is often better than right now.
-If the implementation is hard to explain, it's a bad idea.
-If the implementation is easy to explain, it may be a good idea.
-Namespaces are one honking great idea -- let's do more of those!
+The baker wakes before the sun and lights the oven.
+The oven warms the kitchen, and the kitchen warms the street.
+The first loaf is for the baker, and the second loaf is for the shop.
+A good loaf needs flour, water, salt and time.
+A good loaf needs a hot oven and a patient baker.
+The shop opens when the bread is ready.
+The street wakes when the shop opens.
+By noon the bread is gone, and the baker sleeps.
 """</div>
 </div>
 </div>
@@ -5470,7 +5448,7 @@ Namespaces are one honking great idea -- let's do more of those!
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>✓ Using Ollama Cloud (kimi-k2.7-code:cloud)
+<pre>✓ Using Ollama Cloud (deepseek-v4.1-flash)
 </pre>
 </div>
 </div>
@@ -5549,8 +5527,8 @@ print(result)</div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>INFO (llm_agents_fs.LLMAgent) :      🚀 Starting task: What are the top-10 most frequent words in the following passage? Use the script at /home/nerdai/Projects/llm-agents-from-scratch/mor...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: What are the top-10 most frequent words in the following passage? Use the script at /home/nerdai/Projects/llm-agents-from-scratch/...[TRUNCATED]
+<pre>INFO (llm_agents_fs.LLMAgent) :      🚀 Starting task: What are the top-10 most frequent words in the following passage? Use the script at /home/nerdai/Projects/llm-agents-from-scr...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: What are the top-10 most frequent words in the following passage? Use the script at /home/nerdai/Projects/llm-agents-from-s...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      🛠️ Executing Tool Call: from_scratch__read_file
 INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: """Read text from stdin and print the top-10 most frequent words.
 
@@ -5562,49 +5540,51 @@ import sys
 from ...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: I need to make the following tool-calls:
 {
-    "id_": "9c06e637-ee26-4896-9a4c-f6f39975224a",
+    "id_": "7254bbaa-20d3-4b78-b827-a12155d2774a",
     "tool_name": "from_scratch__python_in...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the from_scratch__python_interpreter tool call with id 9c06e637-ee26-4896-9a4c-f6f39975224a: run /home/nerdai/Projects/llm-agents-...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the from_scratch__python_interpreter tool call with id 9c06e637-ee26-4896-9a4c-f6f39975224a: run /home/nerdai/Projects/llm...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the pending python_interpreter tool call using the script at /home/nerdai/Projects/llm-agents-from-scratch/more-examples/c...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the pending python_interpreter tool call using the script at /home/nerdai/Projects/llm-agents-from-scratch/more-ex...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      🛠️ Executing Tool Call: from_scratch__python_interpreter
 INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1 | is | 10 |
-| 2 | better | 8 |
-| 3 | than | 8...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: **Top-10 word frequencies**
+| 1 | the | 17 |
+| 2 | and | 6 |
+| 3 | baker | 4 ...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: The script ran successfully. Here are the results:
 
-| Rank | Word | Count |
-|------|------|-------|
-| 1 | is | 10 |
-| 2 | better | 8 |
-| 3 | than | 8 |
-| 4 | ...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      No new step required.
-INFO (llm_agents_fs.LLMAgent) :      🏁 Task completed: **Top-10 word frequencies**
-
-| Rank | Word | Count |
-|------|------|-------|
-| 1 | is | 10 |
-| 2 | better | 8 |
-| 3 | than | 8 |
-| 4...[TRUNCATED]
 **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1 | is | 10 |
-| 2 | better | 8 |
-| 3 | than | 8 |
-| 4 | to | 5 |
-| 5 | the | 5 |
-| 6 | although | 3 |
-| 7 | never | 3 |
-| 8 | be | 3 |
-| 9 | one | 3 |
-| 10 | idea | 3 |
+| 1 | ...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      No new step required.
+INFO (llm_agents_fs.LLMAgent) :      🏁 Task completed: The script ran successfully. Here are the results:
+
+**Top-10 word frequencies**
+
+| Rank | Word | Count |
+|------|------|-------|
+| 1...[TRUNCATED]
+The script ran successfully. Here are the results:
+
+**Top-10 word frequencies**
+
+| Rank | Word | Count |
+|------|------|-------|
+| 1 | the | 17 |
+| 2 | and | 6 |
+| 3 | baker | 4 |
+| 4 | loaf | 4 |
+| 5 | is | 4 |
+| 6 | a | 4 |
+| 7 | oven | 3 |
+| 8 | shop | 3 |
+| 9 | wakes | 2 |
+| 10 | warms | 2 |
+
+A few observations: "the" dominates with 17 occurrences (the passage leans heavily on definite articles, notably the repeated "the X warms the Y" constructions). The ranks 3–6 are tied at 4 counts, and the ordering among them ("baker," "loaf," "is," "a") reflects Python's tie-breaking in `Counter.most_common`, which preserves first-encounter order. Ties also affect ranks 9–10, where "wakes" and "warms" both appear twice.
 </pre>
 </div>
 </div>
@@ -5676,49 +5656,49 @@ INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: &lt;skill_cont
 This skill counts word frequencies in a text passage provided by the u...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: I need to make the following tool-calls:
 {
-    "id_": "1de1e92b-451c-445b-940c-bef25239467c",
+    "id_": "53d843e4-014e-4b60-9f44-6048235272fa",
     "tool_name": "from_scratch__python_in...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the from_scratch__python_interpreter tool call with id 1de1e92b-451c-445b-940c-bef25239467c, passing path='/home/nerdai/Projects/l...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the from_scratch__python_interpreter tool call with id 1de1e92b-451c-445b-940c-bef25239467c, passing path='/home/nerdai/Pr...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the pending tool call: from_scratch__python_interpreter with path='/home/nerdai/Projects/llm-agents-from-scratch/more-exam...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the pending tool call: from_scratch__python_interpreter with path='/home/nerdai/Projects/llm-agents-from-scratch/m...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      🛠️ Executing Tool Call: from_scratch__python_interpreter
 INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1 | is | 10 |
-| 2 | better | 8 |
-| 3 | than | 8...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: Here is the result from the word-frequency script:
-
-**Top-10 word frequencies**
+| 1 | the | 17 |
+| 2 | and | 6 |
+| 3 | baker | 4 ...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1 | ...[TRUNCATED]
+| 1 | the | 17 |
+| 2 | and | 6 |
+| 3 | baker | 4 |
+| 4 | l...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      No new step required.
-INFO (llm_agents_fs.LLMAgent) :      🏁 Task completed: Here is the result from the word-frequency script:
+INFO (llm_agents_fs.LLMAgent) :      🏁 Task completed: **Top-10 word frequencies**
 
+| Rank | Word | Count |
+|------|------|-------|
+| 1 | the | 17 |
+| 2 | and | 6 |
+| 3 | baker | 4 |
+| 4 ...[TRUNCATED]
 **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1...[TRUNCATED]
-Here is the result from the word-frequency script:
-
-**Top-10 word frequencies**
-
-| Rank | Word | Count |
-|------|------|-------|
-| 1 | is | 10 |
-| 2 | better | 8 |
-| 3 | than | 8 |
-| 4 | to | 5 |
-| 5 | the | 5 |
-| 6 | although | 3 |
-| 7 | never | 3 |
-| 8 | be | 3 |
-| 9 | one | 3 |
-| 10 | idea | 3 |
+| 1 | the | 17 |
+| 2 | and | 6 |
+| 3 | baker | 4 |
+| 4 | loaf | 4 |
+| 5 | is | 4 |
+| 6 | a | 4 |
+| 7 | oven | 3 |
+| 8 | shop | 3 |
+| 9 | wakes | 2 |
+| 10 | warms | 2 |
 </pre>
 </div>
 </div>
@@ -5756,11 +5736,10 @@ Here is the result from the word-frequency script:
 </clipboard-copy>
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="n">PASSAGE_2</span> <span class="o">=</span> <span class="s2">"""</span><span class="se">\</span>
-<span class="s2">It was the best of times, it was the worst of times,</span>
-<span class="s2">it was the age of wisdom, it was the age of foolishness,</span>
-<span class="s2">it was the epoch of belief, it was the epoch of incredulity,</span>
-<span class="s2">it was the season of Light, it was the season of Darkness,</span>
-<span class="s2">it was the spring of hope, it was the winter of despair.</span>
+<span class="s2">The tide comes in, and the tide goes out,</span>
+<span class="s2">the boats go out, and the boats come in,</span>
+<span class="s2">the gulls come in when the boats come in,</span>
+<span class="s2">and the harbour is quiet when the tide is out.</span>
 <span class="s2">"""</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">agent_with_skill</span><span class="o">.</span><span class="n">run_with_skill</span><span class="p">(</span>
@@ -5770,11 +5749,10 @@ Here is the result from the word-frequency script:
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-6">PASSAGE_2 = """\
-It was the best of times, it was the worst of times,
-it was the age of wisdom, it was the age of foolishness,
-it was the epoch of belief, it was the epoch of incredulity,
-it was the season of Light, it was the season of Darkness,
-it was the spring of hope, it was the winter of despair.
+The tide comes in, and the tide goes out,
+the boats go out, and the boats come in,
+the gulls come in when the boats come in,
+and the harbour is quiet when the tide is out.
 """
 
 result = await agent_with_skill.run_with_skill(
@@ -5802,49 +5780,48 @@ INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: &lt;skill_cont
 This skill counts word frequencies in a text passage provided by the u...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: I need to make the following tool-calls:
 {
-    "id_": "ff57908a-3f18-425e-9fde-88bf1208f3aa",
+    "id_": "fb9537f6-8bab-417e-84a0-276ebb29e316",
     "tool_name": "from_scratch__python_in...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the planned tool call: run from_scratch__python_interpreter with path '/home/nerdai/Projects/llm-agents-from-scratch/more-examples...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the planned tool call: run from_scratch__python_interpreter with path '/home/nerdai/Projects/llm-agents-from-scratch/more-...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the from_scratch__python_interpreter tool call with path='/home/nerdai/Projects/llm-agents-from-scratch/more-examples/ch06...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the from_scratch__python_interpreter tool call with path='/home/nerdai/Projects/llm-agents-from-scratch/more-examp...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      🛠️ Executing Tool Call: from_scratch__python_interpreter
 INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1 | it | 10 |
-| 2 | was | 10 |
-| 3 | the | 10 |...[TRUNCATED]
-INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: **Top-10 word frequencies**
+| 1 | the | 8 |
+| 2 | in | 4 |
+| 3 | tide | 3 |
+|...[TRUNCATED]
+INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: The script ran successfully. Here is the markdown table exactly as printed:
+
+**Top-10 word frequencies**
 
 | Rank | Word | Count |
-|------|------|-------|
-| 1 | it | 10 |
-| 2 | was | 10 |
-| 3 | the | 10 |
-| 4 | of...[TRUNCATED]
+|----...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      No new step required.
-INFO (llm_agents_fs.LLMAgent) :      🏁 Task completed: **Top-10 word frequencies**
+INFO (llm_agents_fs.LLMAgent) :      🏁 Task completed: The script ran successfully. Here is the markdown table exactly as printed:
+
+**Top-10 word frequencies**
 
 | Rank | Word | Count |
-|------|------|-------|
-| 1 | it | 10 |
-| 2 | was | 10 |
-| 3 | the | 10 |
-| 4 |...[TRUNCATED]
+|-...[TRUNCATED]
+The script ran successfully. Here is the markdown table exactly as printed:
+
 **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|
-| 1 | it | 10 |
-| 2 | was | 10 |
-| 3 | the | 10 |
-| 4 | of | 10 |
-| 5 | times | 2 |
-| 6 | age | 2 |
-| 7 | epoch | 2 |
-| 8 | season | 2 |
-| 9 | best | 1 |
-| 10 | worst | 1 |
+| 1 | the | 8 |
+| 2 | in | 4 |
+| 3 | tide | 3 |
+| 4 | and | 3 |
+| 5 | out | 3 |
+| 6 | boats | 3 |
+| 7 | come | 3 |
+| 8 | when | 2 |
+| 9 | is | 2 |
+| 10 | comes | 1 |
 </pre>
 </div>
 </div>

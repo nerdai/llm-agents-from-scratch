@@ -37,6 +37,13 @@ def run_notebook() -> ModuleType:
             "openai",
             ("OpenAI", "gpt-6.2-sol"),
         ),
+        # make_llm()'s Gemini line is recognised like the others
+        (
+            "✓ Using Ollama Cloud (deepseek-v4.1-flash)\n"
+            "✓ Using Gemini (gemini-helium)\n",
+            "gemini",
+            ("Gemini", "gemini-helium"),
+        ),
         # no line names the provider: the last one, so it's caught
         (
             "✓ Using Ollama (qwen3:14b)\n"
@@ -60,6 +67,58 @@ def test_reported_llm(
 
 def test_reported_llm_none(run_notebook: ModuleType) -> None:
     assert run_notebook._reported_llm("no llm here\n", "anthropic") is None
+
+
+def test_gemini_is_a_provider(run_notebook: ModuleType) -> None:
+    assert "gemini" in run_notebook.PROVIDERS
+
+
+def test_direct_gemini_llm_is_not_wired(run_notebook: ModuleType) -> None:
+    """A notebook constructing GeminiLLM itself ignores LLM_PROVIDER."""
+    nb = {
+        "cells": [
+            {
+                "cell_type": "code",
+                "source": ['llm = GeminiLLM(model="gemini-helium")\n'],
+            },
+        ],
+    }
+
+    assert run_notebook._wiring(nb) == ("direct", "gemini-helium")
+
+
+def test_kernel_env_for_gemini(
+    run_notebook: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The kernel gets GEMINI_API_KEY and no stray GOOGLE_API_KEY.
+
+    The Gemini SDK prefers GOOGLE_API_KEY when both are set, so one left
+    in the caller's environment would silently replace the key under test.
+    """
+    monkeypatch.setenv("OLLAMA_API_KEY", "ollama-test")
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
+    monkeypatch.setenv("GOOGLE_API_KEY", "goog-stray")
+
+    env = run_notebook._kernel_env("gemini")
+
+    assert env["LLM_PROVIDER"] == "gemini"
+    assert env["GEMINI_API_KEY"] == "gem-test"
+    assert "GOOGLE_API_KEY" not in env
+
+
+def test_kernel_env_drops_gemini_keys_for_other_providers(
+    run_notebook: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OLLAMA_API_KEY", "ollama-test")
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
+    monkeypatch.setenv("GOOGLE_API_KEY", "goog-stray")
+
+    env = run_notebook._kernel_env("ollama-cloud")
+
+    assert "GEMINI_API_KEY" not in env
+    assert "GOOGLE_API_KEY" not in env
 
 
 def _write_notebook(

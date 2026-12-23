@@ -21,7 +21,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 LEDGER = REPO / "notebook_status.yaml"
-PROVIDERS = ("ollama-cloud", "openai", "anthropic")
+PROVIDERS = ("ollama-cloud", "openai", "anthropic", "gemini")
 
 
 def _load(path: Path) -> dict[str, Any]:

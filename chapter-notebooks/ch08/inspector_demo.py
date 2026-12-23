@@ -25,8 +25,8 @@ notebooks use. Export `OLLAMA_API_KEY` (create one at
 https://ollama.com/settings/keys) to run on Ollama Cloud, which is
 recommended. Without a key it falls back to a local Ollama with
 `qwen3:14b` (`ollama pull qwen3:14b`), starting the service if needed.
-`LLM_PROVIDER=openai` or `anthropic` switches provider, as in the
-notebooks.
+`LLM_PROVIDER=openai`, `anthropic` or `gemini` switches provider, as in
+the notebooks.
 
 Deliberately doesn't wire up the notebook's `stop-at-one` skill (its
 own `run_supervised(..., explicit_only_skills=["stop-at-one"])` call

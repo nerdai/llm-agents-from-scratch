@@ -23,8 +23,8 @@ repos:
         args: [ --fix ]
       - id: ruff-format
   # mypy runs in the project environment (`uv sync --all-extras --dev`), not
-  # pre-commit's isolated one: the optional extras (openai, anthropic, ollama,
-  # mcp, a2a, qdrant, ...) must be installed, or `ignore_missing_imports`
+  # pre-commit's isolated one: the optional extras (openai, anthropic, gemini,
+  # ollama, mcp, a2a, qdrant, ...) must be installed, or `ignore_missing_imports`
   # turns their types into Any and every check involving them is skipped.
   - repo: local
     hooks:

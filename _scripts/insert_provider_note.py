@@ -3,7 +3,7 @@ r"""Insert or refresh the standard provider-setup note in every notebook.
 Every notebook under `chapter-notebooks/`, `more-examples/` and
 `capstones/` gets one identical markdown cell explaining how to set up the
 LLM: Ollama Cloud first, local Ollama as the fallback, and how to opt into
-OpenAI or Anthropic via `make_llm()`.
+OpenAI, Anthropic or Gemini via `make_llm()`.
 The wording lives here, in `NOTE`, so changing it is a one-line edit plus
 a re-run rather than ~40 hand-edited notebooks that drift.
 
@@ -62,21 +62,26 @@ notebook starts the Ollama service for you, so there is no need to run
 `ollama serve`. Local models are smaller, so your outputs will differ from
 the recorded ones.
 
-**Prefer OpenAI or Anthropic?**
+**Prefer OpenAI, Anthropic or Gemini?**
 
-1. Install the extra: `uv sync --extra openai` or `uv sync --extra anthropic`.
-2. Export `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` before launching Jupyter.
-   If you forget, you will be prompted for it, which keeps the key out of
-   the saved notebook.
-3. Set `LLM_PROVIDER=openai` (or `anthropic`), or pass `provider="openai"`
-   to `make_llm()`. A key on its own never switches providers, so one
-   exported for unrelated work cannot reroute you.
+1. Install the extra: `uv sync --extra openai`, `uv sync --extra anthropic`
+   or `uv sync --extra gemini`.
+2. Export `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` before
+   launching Jupyter. If you forget, you will be prompted for it, which
+   keeps the key out of the saved notebook.
+3. Set `LLM_PROVIDER=openai` (or `anthropic`, or `gemini`), or pass
+   `provider="openai"` to `make_llm()`. A key on its own never switches
+   providers, so one exported for unrelated work cannot reroute you.
+
+Gemini needs a paid-tier key: the free tier allows too few requests a day
+to finish a notebook. If both `GOOGLE_API_KEY` and `GEMINI_API_KEY` are
+set, Gemini uses `GOOGLE_API_KEY`.
 
 The switch applies wherever a notebook builds its LLM with `make_llm()`.
 A notebook that constructs `OllamaLLM` directly stays on Ollama. Output on
-GPT or Claude will differ from the recorded outputs, and prompt-sensitive
-examples (the ch09 evaluator pattern, ch08 supervised trajectories) may
-behave noticeably differently."""
+GPT, Claude or Gemini will differ from the recorded outputs, and
+prompt-sensitive examples (the ch09 evaluator pattern, ch08 supervised
+trajectories) may behave noticeably differently."""
 
 NOTE = f"{START_MARKER}\n{NOTE_BODY}\n{END_MARKER}"
 

@@ -49,10 +49,11 @@ month, enough for several sessions on an L4.
 4. Launch the Studio with an **L4 GPU**.
 5. Open any notebook. Ollama and the model are already set up.
 
-## OpenAI or Anthropic
+## OpenAI, Anthropic or Gemini
 
-The notebooks also run on OpenAI and Anthropic models. Install the extra
-(`uv sync --extra openai` or `uv sync --extra anthropic`), export
-`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, and set `LLM_PROVIDER=openai` (or
-`anthropic`). The "Setting up the LLM" section at the top of each notebook
-has the details.
+The notebooks also run on OpenAI, Anthropic and Gemini models. Install the
+extra (`uv sync --extra openai`, `uv sync --extra anthropic` or
+`uv sync --extra gemini`), export `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or
+`GEMINI_API_KEY`, and set `LLM_PROVIDER=openai` (or `anthropic`, or
+`gemini`). The "Setting up the LLM" section at the top of each notebook has
+the details.

@@ -74,7 +74,8 @@ the recorded ones.
    providers, so one exported for unrelated work cannot reroute you.
 
 Gemini needs a paid-tier key: the free tier allows too few requests a day
-to finish a notebook.
+to finish a notebook. If both `GOOGLE_API_KEY` and `GEMINI_API_KEY` are
+set, Gemini uses `GOOGLE_API_KEY`.
 
 The switch applies wherever a notebook builds its LLM with `make_llm()`.
 A notebook that constructs `OllamaLLM` directly stays on Ollama. Output on

@@ -55,7 +55,9 @@ def _prompt_for_approval(task_result: TaskResult) -> ApprovalResult:
     """Render a proposed task result and ask the operator to approve it.
 
     Added in Chapter 8. Blocking `rich` prompt, run via
-    ``asyncio.to_thread`` by ``TaskHandler.request_approval``.
+    ``asyncio.to_thread`` by ``TaskHandler.request_approval``. In that
+    worker thread it never sees ``KeyboardInterrupt``: Ctrl+C is
+    delivered to the main thread.
 
     Args:
         task_result (TaskResult): The proposed task result to review.
@@ -65,7 +67,6 @@ def _prompt_for_approval(task_result: TaskResult) -> ApprovalResult:
 
     Raises:
         EOFError: If stdin is closed.
-        KeyboardInterrupt: If the operator interrupts.
     """
     console = Console()
     console.print(
@@ -824,8 +825,10 @@ class LLMAgent:
             Operator-gated human-in-the-loop pattern; unlike
             ``HumanInputTool``, the pause is not agent-initiated.
             Runs the blocking rich prompts in a thread via
-            ``asyncio.to_thread``. Auto-approves on ``EOFError`` or
-            ``KeyboardInterrupt`` (headless / interrupted terminal).
+            ``asyncio.to_thread``. Auto-approves on ``EOFError``
+            (headless terminal). Ctrl+C does not auto-approve: because
+            the prompt runs in a worker thread, the interrupt cancels
+            the run, as it would anywhere else in the loop.
 
             Args:
                 result (TaskResult): The proposed task result to review.
@@ -843,14 +846,6 @@ class LLMAgent:
                     "Approval prompt got EOF (headless); auto-approving.",
                 )
                 return ApprovalResult(approved=True, feedback="")
-            except KeyboardInterrupt:
-                self.logger.info(
-                    "Approval prompt interrupted by operator; auto-approving.",
-                )
-                return ApprovalResult(
-                    approved=True,
-                    feedback="",
-                )
 
     class SupervisedTaskHandler(TaskHandler):
         """TaskHandler for human-driven stepwise execution.

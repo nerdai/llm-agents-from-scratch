@@ -1,6 +1,8 @@
 import asyncio
 import contextlib
 import json
+import threading
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -1140,25 +1142,44 @@ async def test_request_approval_auto_approves_on_eof(
 
 
 @pytest.mark.asyncio
-async def test_request_approval_rejects_on_keyboard_interrupt(
+async def test_request_approval_is_cancelled_while_prompt_is_blocked(
     mock_llm: BaseLLM,
 ) -> None:
-    """Tests request_approval auto-approves on Ctrl-C (consistent with EOF)."""
+    """Tests cancelling the run (Ctrl+C) during the prompt cancels the task.
+
+    Ctrl+C reaches the event loop as a cancellation, never as a
+    KeyboardInterrupt in the prompt's worker thread, so the await on
+    request_approval raises CancelledError instead of auto-approving.
+    """
     agent = LLMAgent(llm=mock_llm)
     handler = LLMAgent.TaskHandler(
         llm_agent=agent,
         task=Task(instruction="mock instruction"),
     )
     result = TaskResult(task_id=handler.task.id_, content="mock result")
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+
+    def blocked_prompt(*args: Any, **kwargs: Any) -> bool:
+        prompt_started.set()
+        release_prompt.wait(timeout=5)
+        return True
 
     with (
         patch("rich.console.Console.print"),
-        patch("rich.prompt.Confirm.ask", side_effect=KeyboardInterrupt()),
+        patch("rich.prompt.Confirm.ask", side_effect=blocked_prompt),
     ):
-        approval = await handler.request_approval(result)
+        approval_task = asyncio.create_task(handler.request_approval(result))
+        try:
+            while not prompt_started.is_set():
+                await asyncio.sleep(0.01)
+            approval_task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await approval_task
+        finally:
+            release_prompt.set()
 
-    assert approval.approved is True
-    assert approval.feedback == ""
+    assert approval_task.cancelled()
 
 
 # ---------------------------------------------------------------------------

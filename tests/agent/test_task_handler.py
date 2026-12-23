@@ -31,7 +31,10 @@ from llm_agents_from_scratch.data_structures import (
     ToolCall,
 )
 from llm_agents_from_scratch.data_structures.skill import SkillScope
-from llm_agents_from_scratch.errors import TaskHandlerError
+from llm_agents_from_scratch.errors import (
+    ApprovalNotReceivedError,
+    TaskHandlerError,
+)
 from llm_agents_from_scratch.memory.memory import Memory
 from llm_agents_from_scratch.skills.skill import Skill
 from llm_agents_from_scratch.subagents import SubAgentSpec, UseSubAgentTool
@@ -1120,10 +1123,10 @@ async def test_request_approval_rejects_with_feedback(
 
 
 @pytest.mark.asyncio
-async def test_request_approval_auto_approves_on_eof(
+async def test_request_approval_raises_on_eof(
     mock_llm: BaseLLM,
 ) -> None:
-    """Tests request_approval auto-approves when stdin is closed (headless)."""
+    """Tests request_approval fails closed when stdin is closed (headless)."""
     agent = LLMAgent(llm=mock_llm)
     handler = LLMAgent.TaskHandler(
         llm_agent=agent,
@@ -1134,11 +1137,35 @@ async def test_request_approval_auto_approves_on_eof(
     with (
         patch("rich.console.Console.print"),
         patch("rich.prompt.Confirm.ask", side_effect=EOFError()),
+        pytest.raises(
+            ApprovalNotReceivedError,
+            match="the result was not approved",
+        ) as exc_info,
     ):
-        approval = await handler.request_approval(result)
+        await handler.request_approval(result)
 
-    assert approval.approved is True
-    assert approval.feedback == ""
+    assert isinstance(exc_info.value.__cause__, EOFError)
+
+
+@pytest.mark.asyncio
+async def test_request_approval_raises_on_eof_at_feedback_prompt(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests EOF at the rejection-feedback prompt also fails closed."""
+    agent = LLMAgent(llm=mock_llm)
+    handler = LLMAgent.TaskHandler(
+        llm_agent=agent,
+        task=Task(instruction="mock instruction"),
+    )
+    result = TaskResult(task_id=handler.task.id_, content="mock result")
+
+    with (
+        patch("rich.console.Console.print"),
+        patch("rich.prompt.Confirm.ask", return_value=False),
+        patch("rich.prompt.Prompt.ask", side_effect=EOFError()),
+        pytest.raises(ApprovalNotReceivedError),
+    ):
+        await handler.request_approval(result)
 
 
 @pytest.mark.asyncio

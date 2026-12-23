@@ -7,6 +7,9 @@ from typing import Awaitable, Callable, TypeAlias
 from llm_agents_from_scratch.base.memory_store import BaseMemoryStore
 from llm_agents_from_scratch.data_structures import Task
 from llm_agents_from_scratch.data_structures.memory import Episode
+from llm_agents_from_scratch.logger import get_logger
+
+logger = get_logger(__name__)
 
 MetadataFn: TypeAlias = Callable[[Episode], str | Awaitable[str]]
 
@@ -72,7 +75,7 @@ class Memory:
     async def record(self, episode: Episode) -> None:
         """Persist a completed episode.
 
-        Works on a shallow copy of ``episode`` so that ``metadata_fns``
+        Works on a deep copy of ``episode`` so that ``metadata_fns``
         enrichment never mutates the caller's object. This is important
         when multiple ``Memory`` instances share the same episode: each
         writes into its own copy, preventing cross-memory metadata
@@ -82,6 +85,13 @@ class Memory:
         into the copy's ``metadata``, then persists the copy via
         ``store.write()``.
 
+        A metadata function that raises an ``Exception`` does not stop
+        the episode from being written: its key is left out of
+        ``metadata``, even if the episode already had a value for it,
+        and the failure is logged as a warning. Results from the other
+        functions are kept. Anything else, such as
+        ``asyncio.CancelledError``, propagates straight away.
+
         Args:
             episode (Episode): The completed episode to enrich and
                 store. The original object is not modified.
@@ -89,10 +99,13 @@ class Memory:
         ep = episode.model_copy(deep=True)
         if self.metadata_fns:
 
-            async def _call(fn: MetadataFn) -> str:
-                if inspect.iscoroutinefunction(fn):
-                    return await fn(ep)  # type: ignore[no-any-return]
-                return fn(ep)  # type: ignore[return-value]
+            async def _call(fn: MetadataFn) -> str | Exception:
+                try:
+                    if inspect.iscoroutinefunction(fn):
+                        return await fn(ep)  # type: ignore[no-any-return]
+                    return fn(ep)  # type: ignore[return-value]
+                except Exception as e:
+                    return e
 
             values = await asyncio.gather(
                 *[_call(fn) for fn in self.metadata_fns.values()],
@@ -102,6 +115,13 @@ class Memory:
                 values,
                 strict=True,
             ):
+                if isinstance(value, Exception):
+                    logger.warning(
+                        f"Metadata function '{key}' failed; skipping "
+                        f"metadata key: {type(value).__name__}: {value}",
+                    )
+                    ep.metadata.pop(key, None)
+                    continue
                 ep.metadata[key] = value
 
         await self.store.write(ep)

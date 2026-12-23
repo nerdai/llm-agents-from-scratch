@@ -21,6 +21,7 @@ from llm_agents_from_scratch.data_structures.agent import (
     TaskStep,
 )
 from llm_agents_from_scratch.errors import (
+    ApprovalNotReceivedError,
     LLMAgentError,
     MaxStepsReachedError,
     RecordMemoryError,
@@ -485,6 +486,37 @@ async def test_record_memory_never_raises_for_run_loop_inputs(
 # ---------------------------------------------------------------------------
 # Approval gate end-to-end loop tests (Chapter 8)
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+@patch.object(LLMAgent.TaskHandler, "get_next_step")
+async def test_run_approval_gate_fails_task_when_no_response(
+    mock_get_next_step: AsyncMock,
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests EOF at the approval prompt fails the task; nothing is approved."""
+    task = Task(instruction="mock instruction")
+    task_result = TaskResult(task_id=task.id_, content="mock result")
+    mock_get_next_step.side_effect = [task_result]
+
+    mock_memory = AsyncMock(spec=Memory)
+    mock_memory.recall.return_value = ""
+    agent = LLMAgent(llm=mock_llm, memories=[mock_memory])
+
+    with (
+        patch("rich.console.Console.print"),
+        patch("rich.prompt.Confirm.ask", side_effect=EOFError()),
+    ):
+        handler = agent.run(task, with_approval=True)
+        with pytest.raises(ApprovalNotReceivedError):
+            await handler
+
+    assert isinstance(handler.exception(), ApprovalNotReceivedError)
+    mock_get_next_step.assert_awaited_once()
+    mock_memory.record.assert_awaited_once()
+    recorded = mock_memory.record.call_args.args[0]
+    assert recorded.result is None
+    assert isinstance(recorded.error, ApprovalNotReceivedError)
 
 
 @pytest.mark.asyncio

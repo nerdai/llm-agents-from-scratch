@@ -76,7 +76,7 @@ Base: `LLMAgentsFromScratchError` (`errors/core.py`)
 
 - `LLMAgentError` → `LLMAgentBuilderError`, `MaxStepsReachedError`
 - `MCPError` → `MissingMCPServerParamsError`, `ConflictingMCPServerParamsError`
-- `TaskHandlerError`
+- `TaskHandlerError` → `RecordMemoryError`, `ApprovalNotReceivedError`
 - `MissingExtraError`
 
 ## Code Style

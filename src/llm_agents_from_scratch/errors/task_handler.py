@@ -13,3 +13,9 @@ class RecordMemoryError(TaskHandlerError):
     """Raised when record_memory() is called with invalid arguments."""
 
     pass
+
+
+class ApprovalNotReceivedError(TaskHandlerError):
+    """Raised when request_approval() gets no response from a human."""
+
+    pass

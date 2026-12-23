@@ -1,6 +1,8 @@
 import asyncio
 import contextlib
 import json
+import threading
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -29,7 +31,10 @@ from llm_agents_from_scratch.data_structures import (
     ToolCall,
 )
 from llm_agents_from_scratch.data_structures.skill import SkillScope
-from llm_agents_from_scratch.errors import TaskHandlerError
+from llm_agents_from_scratch.errors import (
+    ApprovalNotReceivedError,
+    TaskHandlerError,
+)
 from llm_agents_from_scratch.memory.memory import Memory
 from llm_agents_from_scratch.skills.skill import Skill
 from llm_agents_from_scratch.subagents import SubAgentSpec, UseSubAgentTool
@@ -1118,10 +1123,10 @@ async def test_request_approval_rejects_with_feedback(
 
 
 @pytest.mark.asyncio
-async def test_request_approval_auto_approves_on_eof(
+async def test_request_approval_raises_on_eof(
     mock_llm: BaseLLM,
 ) -> None:
-    """Tests request_approval auto-approves when stdin is closed (headless)."""
+    """Tests request_approval fails closed when stdin is closed (headless)."""
     agent = LLMAgent(llm=mock_llm)
     handler = LLMAgent.TaskHandler(
         llm_agent=agent,
@@ -1132,18 +1137,21 @@ async def test_request_approval_auto_approves_on_eof(
     with (
         patch("rich.console.Console.print"),
         patch("rich.prompt.Confirm.ask", side_effect=EOFError()),
+        pytest.raises(
+            ApprovalNotReceivedError,
+            match="stopped without a decision",
+        ) as exc_info,
     ):
-        approval = await handler.request_approval(result)
+        await handler.request_approval(result)
 
-    assert approval.approved is True
-    assert approval.feedback == ""
+    assert isinstance(exc_info.value.__cause__, EOFError)
 
 
 @pytest.mark.asyncio
-async def test_request_approval_rejects_on_keyboard_interrupt(
+async def test_request_approval_raises_on_eof_at_feedback_prompt(
     mock_llm: BaseLLM,
 ) -> None:
-    """Tests request_approval auto-approves on Ctrl-C (consistent with EOF)."""
+    """Tests EOF at the rejection-feedback prompt also fails closed."""
     agent = LLMAgent(llm=mock_llm)
     handler = LLMAgent.TaskHandler(
         llm_agent=agent,
@@ -1153,12 +1161,53 @@ async def test_request_approval_rejects_on_keyboard_interrupt(
 
     with (
         patch("rich.console.Console.print"),
-        patch("rich.prompt.Confirm.ask", side_effect=KeyboardInterrupt()),
+        patch("rich.prompt.Confirm.ask", return_value=False),
+        patch("rich.prompt.Prompt.ask", side_effect=EOFError()),
+        pytest.raises(ApprovalNotReceivedError),
     ):
-        approval = await handler.request_approval(result)
+        await handler.request_approval(result)
 
-    assert approval.approved is True
-    assert approval.feedback == ""
+
+@pytest.mark.asyncio
+async def test_request_approval_is_cancelled_while_prompt_is_blocked(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests cancelling the run (Ctrl+C) during the prompt cancels the task.
+
+    Ctrl+C reaches the event loop as a cancellation, never as a
+    KeyboardInterrupt in the prompt's worker thread, so the await on
+    request_approval raises CancelledError instead of auto-approving.
+    """
+    agent = LLMAgent(llm=mock_llm)
+    handler = LLMAgent.TaskHandler(
+        llm_agent=agent,
+        task=Task(instruction="mock instruction"),
+    )
+    result = TaskResult(task_id=handler.task.id_, content="mock result")
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+
+    def blocked_prompt(*args: Any, **kwargs: Any) -> bool:
+        prompt_started.set()
+        release_prompt.wait(timeout=5)
+        return True
+
+    with (
+        patch("rich.console.Console.print"),
+        patch("rich.prompt.Confirm.ask", side_effect=blocked_prompt),
+    ):
+        approval_task = asyncio.create_task(handler.request_approval(result))
+        try:
+            async with asyncio.timeout(5):
+                while not prompt_started.is_set():
+                    await asyncio.sleep(0.01)
+            approval_task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await approval_task
+        finally:
+            release_prompt.set()
+
+    assert approval_task.cancelled()
 
 
 # ---------------------------------------------------------------------------

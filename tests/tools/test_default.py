@@ -412,6 +412,25 @@ def test_human_input_tool_eof_error() -> None:
     assert "stdin" in result.content.lower()
 
 
+def test_human_input_tool_direct_call_propagates_keyboard_interrupt() -> None:
+    """Tests a direct call on the main thread lets Ctrl+C propagate.
+
+    The tool no longer turns KeyboardInterrupt into an error result.
+    """
+    tool = HumanInputTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__human_input",
+        arguments={"prompt": "Enter value:"},
+    )
+
+    with (
+        patch("rich.console.Console.print"),
+        patch("rich.prompt.Prompt.ask", side_effect=KeyboardInterrupt),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        tool(tool_call=tool_call)
+
+
 @pytest.mark.asyncio
 async def test_human_input_tool_cancelled_at_prompt() -> None:
     """Tests cancelling the run (Ctrl+C) during the prompt cancels the call.

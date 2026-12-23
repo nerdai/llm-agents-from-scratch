@@ -4,6 +4,7 @@ import asyncio
 import threading
 import time
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -411,20 +412,64 @@ def test_human_input_tool_eof_error() -> None:
     assert "stdin" in result.content.lower()
 
 
-def test_human_input_tool_keyboard_interrupt() -> None:
-    """Tests HumanInputTool returns error result on KeyboardInterrupt."""
+def test_human_input_tool_direct_call_propagates_keyboard_interrupt() -> None:
+    """Tests a direct call on the main thread lets Ctrl+C propagate.
+
+    The tool no longer turns KeyboardInterrupt into an error result.
+    """
     tool = HumanInputTool()
     tool_call = ToolCall(
         tool_name="from_scratch__human_input",
         arguments={"prompt": "Enter value:"},
     )
 
-    with patch("rich.prompt.Prompt.ask", side_effect=KeyboardInterrupt):
-        result = tool(tool_call=tool_call)
+    with (
+        patch("rich.console.Console.print"),
+        patch("rich.prompt.Prompt.ask", side_effect=KeyboardInterrupt),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        tool(tool_call=tool_call)
 
-    assert result.error is True
-    assert result.content is not None
-    assert "declined" in result.content.lower()
+
+@pytest.mark.asyncio
+async def test_human_input_tool_cancelled_at_prompt() -> None:
+    """Tests cancelling the run (Ctrl+C) during the prompt cancels the call.
+
+    An LLMAgent runs this sync tool via asyncio.to_thread, so Ctrl+C
+    reaches the event loop as a cancellation, never as a
+    KeyboardInterrupt in the prompt's worker thread.
+    """
+    tool = HumanInputTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__human_input",
+        arguments={"prompt": "Enter value:"},
+    )
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+
+    def blocked_prompt(*args: Any, **kwargs: Any) -> str:
+        prompt_started.set()
+        release_prompt.wait(timeout=5)
+        return "late reply"
+
+    with (
+        patch("rich.console.Console.print"),
+        patch("rich.prompt.Prompt.ask", side_effect=blocked_prompt),
+    ):
+        call = asyncio.create_task(
+            asyncio.to_thread(tool, tool_call=tool_call),
+        )
+        try:
+            async with asyncio.timeout(5):
+                while not prompt_started.is_set():
+                    await asyncio.sleep(0.01)
+            call.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await call
+        finally:
+            release_prompt.set()
+
+    assert call.cancelled()
 
 
 # --- _prompt_human ---
@@ -608,21 +653,47 @@ async def test_shared_console_human_input_tool_eof_error() -> None:
 
 
 @pytest.mark.asyncio
-async def test_shared_console_human_input_tool_keyboard_interrupt() -> None:
-    """Tests SharedConsoleHumanInputTool returns error on KeyboardInterrupt."""
+async def test_shared_console_human_input_tool_cancelled_at_prompt() -> None:
+    """Tests cancelling the run (Ctrl+C) during the prompt cancels the call.
+
+    Ctrl+C reaches the event loop as a cancellation, never as a
+    KeyboardInterrupt in the prompt's worker thread, so the call raises
+    CancelledError and the console lock is released for the next prompt.
+    """
     tool = SharedConsoleHumanInputTool()
     tool_call = ToolCall(
         tool_name="from_scratch__human_input",
         arguments={"prompt": "Enter value:"},
     )
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+
+    def blocked_prompt(
+        prompt: str,
+        choices: list[str] | None,
+        agent_name: str | None = None,
+    ) -> str:
+        prompt_started.set()
+        release_prompt.wait(timeout=5)
+        return "late reply"
+
     with patch(
         "llm_agents_from_scratch.tools.default.human_input._prompt_human",
-        side_effect=KeyboardInterrupt,
+        side_effect=blocked_prompt,
     ):
-        result = await tool(tool_call=tool_call)
+        call = asyncio.create_task(tool(tool_call=tool_call))
+        try:
+            async with asyncio.timeout(5):
+                while not prompt_started.is_set():
+                    await asyncio.sleep(0.01)
+            call.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await call
+        finally:
+            release_prompt.set()
 
-    assert result.error is True
-    assert "declined" in result.content.lower()
+    assert call.cancelled()
+    assert not SharedConsoleHumanInputTool._console_lock.locked()
 
 
 @pytest.mark.asyncio

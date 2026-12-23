@@ -255,6 +255,10 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
         ``_prompt_human`` in a worker thread so the event loop stays free
         while waiting for stdin.
 
+        Ctrl+C at the prompt cancels the run: the prompt is in a worker
+        thread, so the interrupt never reaches it as
+        ``KeyboardInterrupt``.
+
         Args:
             tool_call (ToolCall): The tool call containing the ``prompt``
                 argument and optional ``choices`` list.
@@ -288,12 +292,6 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
             return ToolCallResult(
                 tool_call_id=tool_call.id_,
                 content="No input received (stdin closed).",
-                error=True,
-            )
-        except KeyboardInterrupt:
-            return ToolCallResult(
-                tool_call_id=tool_call.id_,
-                content="Human declined to provide input (KeyboardInterrupt).",
                 error=True,
             )
         return ToolCallResult(

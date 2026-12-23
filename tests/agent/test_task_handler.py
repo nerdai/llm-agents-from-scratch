@@ -1171,8 +1171,9 @@ async def test_request_approval_is_cancelled_while_prompt_is_blocked(
     ):
         approval_task = asyncio.create_task(handler.request_approval(result))
         try:
-            while not prompt_started.is_set():
-                await asyncio.sleep(0.01)
+            async with asyncio.timeout(5):
+                while not prompt_started.is_set():
+                    await asyncio.sleep(0.01)
             approval_task.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await approval_task

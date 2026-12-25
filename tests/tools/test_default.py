@@ -1,6 +1,7 @@
 """Unit tests for default tools."""
 
 import asyncio
+import contextlib
 import json
 import os
 import subprocess
@@ -8,6 +9,7 @@ import sys
 import threading
 import time
 import warnings
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -30,13 +32,7 @@ from llm_agents_from_scratch.tools.default.interpreter import (
     PASSTHROUGH_ENV_VARS,
 )
 
-
-@pytest.fixture(autouse=True)
-def reset_console_lock() -> None:
-    """Reset the class-level lock between tests to avoid event-loop binding."""
-    SharedConsoleHumanInputTool._console_lock = asyncio.Lock()
-    yield
-    SharedConsoleHumanInputTool._console_lock = asyncio.Lock()
+PATCH_TARGET = "llm_agents_from_scratch.tools.default.human_input._prompt_human"
 
 
 def test_read_file_tool_name() -> None:
@@ -853,13 +849,175 @@ def test_shared_console_human_input_tool_agent_name_stored() -> None:
     assert tool.agent_name == "researcher"
 
 
+def _human_input_call() -> ToolCall:
+    return ToolCall(
+        tool_name="from_scratch__human_input",
+        arguments={"prompt": "Enter value:"},
+    )
+
+
+class _PeakTrackingPrompt:
+    """Stand-in for _prompt_human that records overlapping prompts."""
+
+    def __init__(self) -> None:
+        self.active = 0
+        self.peak = 0
+        self._guard = threading.Lock()
+
+    def __call__(
+        self,
+        prompt: str,
+        choices: list[str] | None,
+        agent_name: str | None = None,
+    ) -> str:
+        with self._guard:
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+        time.sleep(0.05)  # hold the console, as a real operator would
+        with self._guard:
+            self.active -= 1
+        return f"reply-{agent_name}"
+
+
+class _WorkerTracker:
+    """Counts worker threads entering and leaving _prompt_with_lock."""
+
+    def __init__(self) -> None:
+        self.entered = threading.Semaphore(0)
+        self.exited = threading.Semaphore(0)
+
+    async def wait_entered(self) -> None:
+        assert await asyncio.to_thread(self.entered.acquire, timeout=5)
+
+    async def wait_exited(self) -> None:
+        assert await asyncio.to_thread(self.exited.acquire, timeout=5)
+
+
+@contextlib.contextmanager
+def _track_workers() -> Iterator[_WorkerTracker]:
+    """Track the worker threads that run _prompt_with_lock.
+
+    A cancelled call returns at once but its worker thread lives on,
+    so tests wait for the thread to leave before asserting on what it
+    did, and before the next test needs the console lock. Waiting for
+    a thread to enter makes sure it has started: a call cancelled
+    before its worker starts never runs at all.
+    """
+    tracker = _WorkerTracker()
+    original = SharedConsoleHumanInputTool._prompt_with_lock
+
+    def tracked(self: SharedConsoleHumanInputTool, *args: Any) -> str:
+        tracker.entered.release()
+        try:
+            return original(self, *args)
+        finally:
+            tracker.exited.release()
+
+    with patch.object(
+        SharedConsoleHumanInputTool,
+        "_prompt_with_lock",
+        tracked,
+    ):
+        yield tracker
+
+
+async def _wait_for(event: threading.Event) -> None:
+    async with asyncio.timeout(5):
+        while not event.is_set():
+            await asyncio.sleep(0.01)
+
+
 def test_shared_console_human_input_tool_lock_is_class_level() -> None:
-    """Tests all instances share the same _console_lock."""
+    """Tests all instances share the same threading lock."""
     a = SharedConsoleHumanInputTool(agent_name="researcher")
     b = SharedConsoleHumanInputTool(agent_name="coder")
 
     assert a._console_lock is b._console_lock
     assert a._console_lock is SharedConsoleHumanInputTool._console_lock
+    assert isinstance(a._console_lock, type(threading.Lock()))
+
+
+@pytest.mark.asyncio
+async def test_shared_console_human_input_tool_lock_shared_by_subclass() -> (
+    None
+):
+    """Tests a subclass takes turns with the base class.
+
+    The subclass shadows _console_lock on purpose: the tool names the
+    lock on SharedConsoleHumanInputTool, so the shadow is never used.
+    """
+
+    class ShadowingTool(SharedConsoleHumanInputTool):
+        _console_lock = threading.Lock()
+
+    fake_prompt = _PeakTrackingPrompt()
+    with patch(PATCH_TARGET, side_effect=fake_prompt):
+        results = await asyncio.gather(
+            ShadowingTool(agent_name="sub")(tool_call=_human_input_call()),
+            SharedConsoleHumanInputTool(agent_name="base")(
+                tool_call=_human_input_call(),
+            ),
+        )
+
+    assert fake_prompt.peak == 1
+    assert {r.content for r in results} == {"reply-sub", "reply-base"}
+
+
+def test_shared_console_human_input_tool_lock_across_event_loops() -> None:
+    """Tests concurrent prompts work in a second asyncio.run().
+
+    A class-level asyncio.Lock is bound to the loop in which a caller
+    first has to wait for it, and raised "is bound to a different
+    event loop" on the second run. A threading.Lock has no loop.
+    """
+    fake_prompt = _PeakTrackingPrompt()
+
+    async def contend() -> set[Any]:
+        results = await asyncio.gather(
+            *(
+                SharedConsoleHumanInputTool(agent_name=name)(
+                    tool_call=_human_input_call(),
+                )
+                for name in ("first", "second")
+            ),
+        )
+        return {r.content for r in results}
+
+    with patch(PATCH_TARGET, side_effect=fake_prompt):
+        first_run = asyncio.run(contend())
+        second_run = asyncio.run(contend())
+
+    assert first_run == second_run == {"reply-first", "reply-second"}
+    assert fake_prompt.peak == 1
+
+
+def test_shared_console_human_input_tool_serializes_across_live_loops() -> None:
+    """Tests two event loops running at the same time take turns."""
+    fake_prompt = _PeakTrackingPrompt()
+    start = threading.Barrier(2)
+    replies: list[Any] = []
+
+    def run_loop(name: str) -> None:
+        async def prompt_once() -> Any:
+            tool = SharedConsoleHumanInputTool(agent_name=name)
+            result = await tool(tool_call=_human_input_call())
+            return result.content
+
+        start.wait(timeout=5)
+        replies.append(asyncio.run(prompt_once()))
+
+    with patch(PATCH_TARGET, side_effect=fake_prompt):
+        threads = [
+            threading.Thread(target=run_loop, args=(name,))
+            for name in ("loop-a", "loop-b")
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+    assert set(replies) == {"reply-loop-a", "reply-loop-b"}
+    assert fake_prompt.peak == 1
 
 
 @pytest.mark.asyncio
@@ -970,53 +1128,131 @@ async def test_shared_console_human_input_tool_eof_error() -> None:
     assert "stdin" in result.content.lower()
 
 
+class _BlockingFirstPrompt:
+    """Stand-in for _prompt_human whose "first" prompt stays open."""
+
+    def __init__(self) -> None:
+        self.started = threading.Event()
+        self.release = threading.Event()
+        self.prompted: list[str | None] = []
+
+    def __call__(
+        self,
+        prompt: str,
+        choices: list[str] | None,
+        agent_name: str | None = None,
+    ) -> str:
+        self.prompted.append(agent_name)
+        if agent_name == "first":
+            self.started.set()
+            self.release.wait(timeout=5)
+        return f"reply-{agent_name}"
+
+
 @pytest.mark.asyncio
 async def test_shared_console_human_input_tool_cancelled_at_prompt() -> None:
     """Tests cancelling the run (Ctrl+C) during the prompt cancels the call.
 
     Ctrl+C reaches the event loop as a cancellation, never as a
     KeyboardInterrupt in the prompt's worker thread, so the call raises
-    CancelledError and the console lock is released for the next prompt.
+    CancelledError. The console is free once the prompt returns.
     """
-    tool = SharedConsoleHumanInputTool()
-    tool_call = ToolCall(
-        tool_name="from_scratch__human_input",
-        arguments={"prompt": "Enter value:"},
-    )
-    prompt_started = threading.Event()
-    release_prompt = threading.Event()
+    tool = SharedConsoleHumanInputTool(agent_name="first")
+    fake_prompt = _BlockingFirstPrompt()
 
-    def blocked_prompt(
-        prompt: str,
-        choices: list[str] | None,
-        agent_name: str | None = None,
-    ) -> str:
-        prompt_started.set()
-        release_prompt.wait(timeout=5)
-        return "late reply"
-
-    with patch(
-        "llm_agents_from_scratch.tools.default.human_input._prompt_human",
-        side_effect=blocked_prompt,
+    with (
+        patch(PATCH_TARGET, side_effect=fake_prompt),
+        _track_workers() as workers,
     ):
-        call = asyncio.create_task(tool(tool_call=tool_call))
+        call = asyncio.create_task(tool(tool_call=_human_input_call()))
         try:
-            async with asyncio.timeout(5):
-                while not prompt_started.is_set():
-                    await asyncio.sleep(0.01)
+            await _wait_for(fake_prompt.started)
             call.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await call
         finally:
-            release_prompt.set()
+            fake_prompt.release.set()
+        await workers.wait_exited()
 
     assert call.cancelled()
     assert not SharedConsoleHumanInputTool._console_lock.locked()
 
 
 @pytest.mark.asyncio
+async def test_shared_console_human_input_tool_cancelled_while_queued() -> None:
+    """Tests a call cancelled while waiting its turn never prompts."""
+    first = SharedConsoleHumanInputTool(agent_name="first")
+    second = SharedConsoleHumanInputTool(agent_name="second")
+    fake_prompt = _BlockingFirstPrompt()
+
+    with (
+        patch(PATCH_TARGET, side_effect=fake_prompt),
+        _track_workers() as workers,
+    ):
+        first_call = asyncio.create_task(first(tool_call=_human_input_call()))
+        try:
+            await _wait_for(fake_prompt.started)
+            queued = asyncio.create_task(second(tool_call=_human_input_call()))
+            for _ in range(2):  # both workers started; one holds the lock
+                await workers.wait_entered()
+            queued.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await queued
+        finally:
+            fake_prompt.release.set()
+        first_result = await first_call
+        for _ in range(2):  # both workers, including the cancelled one
+            await workers.wait_exited()
+
+    assert first_result.content == "reply-first"
+    assert fake_prompt.prompted == ["first"]
+    assert not SharedConsoleHumanInputTool._console_lock.locked()
+
+
+@pytest.mark.asyncio
+async def test_shared_console_cancelled_prompt_keeps_console() -> None:
+    """Tests a cancelled prompt that is still open keeps the next one out.
+
+    A worker thread cannot be cancelled, so the first prompt stays on
+    screen after its call is cancelled. The lock is held in that
+    thread, so the second prompt must not start until the first one
+    returns. An asyncio.Lock around the await was released at
+    cancellation and let the two prompts share stdin.
+    """
+    first = SharedConsoleHumanInputTool(agent_name="first")
+    second = SharedConsoleHumanInputTool(agent_name="second")
+    fake_prompt = _BlockingFirstPrompt()
+
+    with patch(PATCH_TARGET, side_effect=fake_prompt):
+        first_call = asyncio.create_task(first(tool_call=_human_input_call()))
+        try:
+            await _wait_for(fake_prompt.started)
+            first_call.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first_call
+
+            next_call = asyncio.create_task(
+                second(tool_call=_human_input_call()),
+            )
+            await asyncio.sleep(0.1)  # time enough to barge in, if it could
+            prompted_while_open = list(fake_prompt.prompted)
+            console_held = SharedConsoleHumanInputTool._console_lock.locked()
+            next_done_early = next_call.done()
+        finally:
+            fake_prompt.release.set()
+        async with asyncio.timeout(5):
+            next_result = await next_call
+
+    assert prompted_while_open == ["first"]
+    assert console_held
+    assert not next_done_early
+    assert fake_prompt.prompted == ["first", "second"]
+    assert next_result.content == "reply-second"
+
+
+@pytest.mark.asyncio
 async def test_shared_console_human_input_tool_serializes_prompts() -> None:
-    """Tests _console_lock serializes concurrent prompts to one console.
+    """Tests the console lock serializes concurrent prompts to one console.
 
     The lock is the only reason this class exists separately from
     HumanInputTool, so assert the behaviour and not just that the

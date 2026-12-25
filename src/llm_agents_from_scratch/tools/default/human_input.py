@@ -2,7 +2,8 @@
 
 import asyncio
 import json
-from typing import Any
+import threading
+from typing import Any, ClassVar
 
 from rich.console import Console
 from rich.panel import Panel
@@ -147,7 +148,7 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
 
     Drop-in async replacement for ``HumanInputTool`` for use in
     multi-agent systems where ``asyncio.gather`` may run tools
-    concurrently. The class-level lock serializes all prompts to a
+    concurrently. One class-level lock serializes all prompts to a
     single stdin so concurrent agents take turns rather than racing.
 
     The optional ``agent_name`` label is rendered in the panel title so
@@ -155,28 +156,27 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
     of its subagents. Typically set to ``SubAgentSpec.name`` for a
     subagent, or left ``None`` for the coordinator.
 
-    The class-level ``_console_lock`` is shared by all instances, so
-    concurrent agents take turns at a single stdin rather than racing.
-    ``asyncio.Lock`` binding behaviour differs by Python version:
+    The class-level ``_console_lock`` is a ``threading.Lock`` shared
+    by all instances, including instances of subclasses. It is
+    acquired in the worker thread, where stdin is read, and not in
+    the coroutine that awaits the thread. The lock is therefore
+    released only when the read returns, so two prompts never
+    overlap, even if a call is cancelled.
 
-    - ``<=3.9``: ``__init__`` called ``get_event_loop()`` at
-      construction, binding the lock to the import-time loop.
-      Class-level creation was unsafe.
-    - ``3.10-3.11``: ``_LoopBoundMixin`` defers binding to the first
-      ``acquire()``. Construction is safe; the lock binds on first use
-      and then rejects any other event loop. Tests that spin up a
-      fresh loop per function must reset this attribute to a new
-      ``asyncio.Lock()`` in an autouse fixture so each test gets an
-      unbound lock.
-    - ``3.12+``: ``_LoopBoundMixin`` removed; every ``acquire()`` calls
-      ``get_running_loop()`` fresh, so there is no caching and no
-      cross-loop errors.
+    A call that is cancelled while it waits for its turn does not
+    show its prompt: ``__call__`` sets a ``threading.Event``, and the
+    worker thread checks it right after acquiring the lock. This is
+    best effort. A cancellation that arrives just after the check
+    still shows the prompt.
 
-    This project requires ``>=3.11``, so class-level creation is safe
-    in production (all agents run as ``create_task()`` coroutines
-    within a single ``asyncio.run()``). See
-    ``tests/tools/test_default.py::reset_console_lock`` for the
-    autouse fixture that handles 3.11 test isolation.
+    Known limits:
+
+    - A thread cannot be cancelled. A prompt that is already on
+      screen when its call is cancelled stays open, holding the
+      console, until the human answers it. The answer is discarded.
+    - Each prompt waiting for its turn holds a worker thread from the
+      default pool, which sync tools also use. That is acceptable for
+      a handful of agents.
 
     Attributes:
         agent_name (str | None): Label shown in the panel title, e.g.
@@ -184,10 +184,9 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
             default ``"Human Input"`` title.
     """
 
-    # Class-level lock — all instances share one stdin, so one lock
-    # suffices. See the class docstring for version-specific binding
-    # behaviour.
-    _console_lock: asyncio.Lock = asyncio.Lock()
+    # One lock for all instances, since they share one stdin. It is
+    # held in the worker thread. See the class docstring.
+    _console_lock: ClassVar[threading.Lock] = threading.Lock()
 
     def __init__(self, agent_name: str | None = None) -> None:
         """Initialize with an optional agent-name label.
@@ -198,6 +197,38 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
                 None.
         """
         self.agent_name = agent_name
+
+    def _prompt_with_lock(
+        self,
+        prompt: str,
+        choices: list[str] | None,
+        cancelled: threading.Event,
+    ) -> str:
+        """Wait for the console, then prompt the human.
+
+        Runs in a worker thread. The lock is named on
+        ``SharedConsoleHumanInputTool`` so that subclasses share it.
+
+        Args:
+            prompt (str): The question or prompt to present to the
+                human.
+            choices (list[str] | None): Optional list of valid
+                responses.
+            cancelled (threading.Event): Set by ``__call__`` when the
+                call is cancelled. If it is set by the time the lock
+                is acquired, the human is not prompted.
+
+        Returns:
+            str: The human's response, or an empty string if the call
+                was cancelled while waiting for the console.
+
+        Raises:
+            EOFError: If stdin is closed.
+        """
+        with SharedConsoleHumanInputTool._console_lock:
+            if cancelled.is_set():
+                return ""
+            return _prompt_human(prompt, choices, self.agent_name)
 
     @property
     def name(self) -> str:
@@ -246,15 +277,17 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
         *args: Any,
         **kwargs: Any,
     ) -> ToolCallResult:
-        """Acquire the console lock, then prompt the human in a thread.
+        """Prompt the human in a worker thread, one prompt at a time.
 
-        Serializes concurrent prompts via ``_console_lock`` and runs
-        ``_prompt_human`` in a worker thread so the event loop stays free
-        while waiting for stdin.
+        Runs ``_prompt_with_lock`` in a worker thread so the event
+        loop stays free while waiting for stdin. That method holds
+        ``_console_lock`` for as long as the prompt is open.
 
         Ctrl+C at the prompt cancels the run: the prompt is in a worker
         thread, so the interrupt never reaches it as
-        ``KeyboardInterrupt``.
+        ``KeyboardInterrupt``. On cancellation the ``cancelled`` event
+        tells a worker thread that is still waiting for the console
+        not to prompt.
 
         Args:
             tool_call (ToolCall): The tool call containing the ``prompt``
@@ -277,14 +310,17 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
 
         prompt = tool_call.arguments["prompt"]
         choices: list[str] | None = tool_call.arguments.get("choices")
+        cancelled = threading.Event()
         try:
-            async with SharedConsoleHumanInputTool._console_lock:
-                response = await asyncio.to_thread(
-                    _prompt_human,
-                    prompt,
-                    choices,
-                    self.agent_name,
-                )
+            response = await asyncio.to_thread(
+                self._prompt_with_lock,
+                prompt,
+                choices,
+                cancelled,
+            )
+        except asyncio.CancelledError:
+            cancelled.set()
+            raise
         except EOFError:
             return ToolCallResult(
                 tool_call_id=tool_call.id_,

@@ -879,29 +879,46 @@ class _PeakTrackingPrompt:
         return f"reply-{agent_name}"
 
 
+class _WorkerTracker:
+    """Counts worker threads entering and leaving _prompt_with_lock."""
+
+    def __init__(self) -> None:
+        self.entered = threading.Semaphore(0)
+        self.exited = threading.Semaphore(0)
+
+    async def wait_entered(self) -> None:
+        assert await asyncio.to_thread(self.entered.acquire, timeout=5)
+
+    async def wait_exited(self) -> None:
+        assert await asyncio.to_thread(self.exited.acquire, timeout=5)
+
+
 @contextlib.contextmanager
-def _track_worker_exits() -> Iterator[threading.Semaphore]:
-    """Count the worker threads that leave _prompt_with_lock.
+def _track_workers() -> Iterator[_WorkerTracker]:
+    """Track the worker threads that run _prompt_with_lock.
 
     A cancelled call returns at once but its worker thread lives on,
-    so tests wait on the semaphore before asserting on what the
-    thread did, and before the next test needs the console lock.
+    so tests wait for the thread to leave before asserting on what it
+    did, and before the next test needs the console lock. Waiting for
+    a thread to enter makes sure it has started: a call cancelled
+    before its worker starts never runs at all.
     """
-    exited = threading.Semaphore(0)
+    tracker = _WorkerTracker()
     original = SharedConsoleHumanInputTool._prompt_with_lock
 
     def tracked(self: SharedConsoleHumanInputTool, *args: Any) -> str:
+        tracker.entered.release()
         try:
             return original(self, *args)
         finally:
-            exited.release()
+            tracker.exited.release()
 
     with patch.object(
         SharedConsoleHumanInputTool,
         "_prompt_with_lock",
         tracked,
     ):
-        yield exited
+        yield tracker
 
 
 async def _wait_for(event: threading.Event) -> None:
@@ -1145,7 +1162,7 @@ async def test_shared_console_human_input_tool_cancelled_at_prompt() -> None:
 
     with (
         patch(PATCH_TARGET, side_effect=fake_prompt),
-        _track_worker_exits() as exited,
+        _track_workers() as workers,
     ):
         call = asyncio.create_task(tool(tool_call=_human_input_call()))
         try:
@@ -1155,7 +1172,7 @@ async def test_shared_console_human_input_tool_cancelled_at_prompt() -> None:
                 await call
         finally:
             fake_prompt.release.set()
-        assert await asyncio.to_thread(exited.acquire, timeout=5)
+        await workers.wait_exited()
 
     assert call.cancelled()
     assert not SharedConsoleHumanInputTool._console_lock.locked()
@@ -1170,13 +1187,14 @@ async def test_shared_console_human_input_tool_cancelled_while_queued() -> None:
 
     with (
         patch(PATCH_TARGET, side_effect=fake_prompt),
-        _track_worker_exits() as exited,
+        _track_workers() as workers,
     ):
         first_call = asyncio.create_task(first(tool_call=_human_input_call()))
         try:
             await _wait_for(fake_prompt.started)
             queued = asyncio.create_task(second(tool_call=_human_input_call()))
-            await asyncio.sleep(0.05)  # let its worker reach the lock
+            for _ in range(2):  # both workers started; one holds the lock
+                await workers.wait_entered()
             queued.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await queued
@@ -1184,7 +1202,7 @@ async def test_shared_console_human_input_tool_cancelled_while_queued() -> None:
             fake_prompt.release.set()
         first_result = await first_call
         for _ in range(2):  # both workers, including the cancelled one
-            assert await asyncio.to_thread(exited.acquire, timeout=5)
+            await workers.wait_exited()
 
     assert first_result.content == "reply-first"
     assert fake_prompt.prompted == ["first"]

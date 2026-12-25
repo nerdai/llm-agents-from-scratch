@@ -5549,7 +5549,21 @@ INFO (llm_agents_fs.TaskHandler) :      ✅ Step Result: I need to make the foll
 INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the pending python_interpreter tool call using the script at /home/nerdai/Projects/llm-agents-from-scratch/more-examples/c...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the pending python_interpreter tool call using the script at /home/nerdai/Projects/llm-agents-from-scratch/more-ex...[TRUNCATED]
 INFO (llm_agents_fs.TaskHandler) :      🛠️ Executing Tool Call: from_scratch__python_interpreter
-INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: **Top-10 word frequencies**
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>/home/nerdai/Projects/llm-agents-from-scratch/src/llm_agents_from_scratch/tools/default/interpreter.py:264: UnsandboxedCodeExecutionWarning: PythonInterpreterTool is about to run code on this machine, with your permissions and without a sandbox. When an LLM agent uses this tool, the code is written by the LLM and can read, modify or delete your files. Run it in a container or virtual machine if that is a concern. This warning is shown once per process.
+  self._warn_once()
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: **Top-10 word frequencies**
 
 | Rank | Word | Count |
 |------|------|-------|

@@ -6470,7 +6470,21 @@ description: Compute a sequence for a given starting number by repeatedly callin
 [general] INFO (llm_agents_fs.TaskHandler) :      💡 New Step: Execute the pending python_interpreter tool call to list the contents of the skill directory, then proceed to use the next_number tool ite...[TRUNCATED]
 [general] INFO (llm_agents_fs.TaskHandler) :      ⚙️ Processing Step: Execute the pending python_interpreter tool call to list the contents of the skill directory, then proceed to use the next_number ...[TRUNCATED]
 [general] INFO (llm_agents_fs.TaskHandler) :      🛠️ Executing Tool Call: from_scratch__python_interpreter
-[general] INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: Sequence: 4 -&gt; 2 -&gt; 1
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>/home/nerdai/Projects/llm-agents-from-scratch/src/llm_agents_from_scratch/tools/default/interpreter.py:264: UnsandboxedCodeExecutionWarning: PythonInterpreterTool is about to run code on this machine, with your permissions and without a sandbox. When an LLM agent uses this tool, the code is written by the LLM and can read, modify or delete your files. Run it in a container or virtual machine if that is a concern. This warning is shown once per process.
+  self._warn_once()
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[general] INFO (llm_agents_fs.TaskHandler) :      ✅ Successful Tool Call: Sequence: 4 -&gt; 2 -&gt; 1
 Starting number: 4
 Total steps: 2
 Maximum value reached: 4

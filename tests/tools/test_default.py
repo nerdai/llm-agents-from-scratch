@@ -1,6 +1,8 @@
 """Unit tests for default tools."""
 
 import asyncio
+import json
+import os
 import threading
 import time
 from pathlib import Path
@@ -18,6 +20,11 @@ from llm_agents_from_scratch.tools.default import (
     SharedConsoleHumanInputTool,
 )
 from llm_agents_from_scratch.tools.default.human_input import _prompt_human
+from llm_agents_from_scratch.tools.default.interpreter import (
+    DEFAULT_MAX_OUTPUT_CHARS,
+    DEFAULT_TIMEOUT,
+    PASSTHROUGH_ENV_VARS,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -273,6 +280,128 @@ def test_python_interpreter_tool_passes_stdin(tmp_path: Path) -> None:
 
     assert result.error is False
     assert "hello stdin" in result.content
+
+
+def test_python_interpreter_tool_defaults() -> None:
+    tool = PythonInterpreterTool()
+
+    assert tool.timeout == DEFAULT_TIMEOUT
+    assert tool.max_output_chars == DEFAULT_MAX_OUTPUT_CHARS
+
+
+def test_python_interpreter_tool_timeout_returns_error(tmp_path: Path) -> None:
+    tool = PythonInterpreterTool(timeout=0.5)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import time\ntime.sleep(60)",
+            "cwd": str(tmp_path),
+        },
+    )
+
+    started = time.monotonic()
+    result = tool(tool_call=tool_call)
+    elapsed = time.monotonic() - started
+
+    assert result.error is True
+    details = json.loads(result.content)
+    assert details["error_type"] == "TimeoutError"
+    assert "0.5 seconds" in details["message"]
+    assert elapsed < 30  # noqa: PLR2004
+    # the temp file holding the inline code is still cleaned up
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_python_interpreter_tool_timeout_can_be_disabled() -> None:
+    tool = PythonInterpreterTool(timeout=None)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('done')"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    assert result.content.strip() == "done"
+
+
+def test_python_interpreter_tool_hides_api_keys_from_script(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    secrets = {
+        "OLLAMA_API_KEY": "dummy-ollama",
+        "OPENAI_API_KEY": "dummy-openai",
+        "ANTHROPIC_API_KEY": "dummy-anthropic",
+        "GEMINI_API_KEY": "dummy-gemini",
+        "SOME_OTHER_VARIABLE": "dummy-other",
+    }
+    for name, value in secrets.items():
+        monkeypatch.setenv(name, value)
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import json, os\nprint(json.dumps(dict(os.environ)))",
+        },
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    script_env = json.loads(result.content)
+    for name, value in secrets.items():
+        assert name not in script_env
+        assert value not in result.content
+    assert script_env["PATH"] == os.environ["PATH"]
+    assert set(script_env) - set(PASSTHROUGH_ENV_VARS) <= {
+        # set by the interpreter itself at startup, not inherited
+        "LC_CTYPE",
+        "__CF_USER_TEXT_ENCODING",
+    }
+
+
+def test_python_interpreter_tool_truncates_stdout() -> None:
+    max_chars = 100
+    tool = PythonInterpreterTool(max_output_chars=max_chars)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('x' * 5000)"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    assert result.content == "x" * max_chars + "...[TRUNCATED]"
+
+
+def test_python_interpreter_tool_truncates_stderr_on_failure() -> None:
+    max_chars = 100
+    tool = PythonInterpreterTool(max_output_chars=max_chars)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import sys\nsys.stderr.write('e' * 5000)\nsys.exit(1)",
+        },
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is True
+    details = json.loads(result.content)
+    assert details["error_type"] == "RuntimeError"
+    assert details["message"] == "e" * max_chars + "...[TRUNCATED]"
+
+
+def test_python_interpreter_tool_leaves_short_output_untouched() -> None:
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('x' * 5000)"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.content == "x" * 5000 + "\n"
 
 
 def test_default_tools_contains_python_interpreter_tool() -> None:

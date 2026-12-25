@@ -1,6 +1,7 @@
 """PythonInterpreterTool default tool."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -10,9 +11,74 @@ from typing import Any
 from ...base.tool import BaseTool
 from ...data_structures import ToolCall, ToolCallResult
 
+DEFAULT_TIMEOUT = 60.0
+DEFAULT_MAX_OUTPUT_CHARS = 20_000
+TRUNCATION_MARKER = "...[TRUNCATED]"
+
+# The only environment variables a script gets to see. Everything else,
+# API keys included, stays with the caller.
+PASSTHROUGH_ENV_VARS = (
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "TEMP",
+    "TMP",
+    # Windows: needed to start Python, and its equivalents of HOME
+    "SYSTEMROOT",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+)
+
 
 class PythonInterpreterTool(BaseTool):
-    """A tool for executing a local Python script."""
+    """A tool for executing a local Python script.
+
+    The script runs as a local process with the caller's permissions.
+    This is not a sandbox: the script can still read and write files.
+    Three guards limit accidents: a timeout, a scrubbed environment
+    (only ``PASSTHROUGH_ENV_VARS`` reach the script, so API keys do
+    not), and a cap on the output returned to the LLM.
+
+    Attributes:
+        timeout (float | None): Seconds a script may run before it is
+            stopped. ``None`` disables the timeout.
+        max_output_chars (int): Longest stdout, or stderr on failure,
+            returned before truncation.
+    """
+
+    def __init__(
+        self,
+        timeout: float | None = DEFAULT_TIMEOUT,
+        max_output_chars: int = DEFAULT_MAX_OUTPUT_CHARS,
+    ) -> None:
+        """Initialize a PythonInterpreterTool.
+
+        Args:
+            timeout (float | None): Seconds a script may run before it
+                is stopped. ``None`` disables the timeout. Defaults to
+                60.
+            max_output_chars (int): Longest stdout, or stderr on
+                failure, returned before truncation. Defaults to
+                20,000.
+        """
+        self.timeout = timeout
+        self.max_output_chars = max_output_chars
+
+    def _truncate(self, text: str) -> str:
+        """Cut text to ``max_output_chars``, marking the cut."""
+        if len(text) <= self.max_output_chars:
+            return text
+        return text[: self.max_output_chars] + TRUNCATION_MARKER
+
+    @staticmethod
+    def _scrubbed_env() -> dict[str, str]:
+        """The caller's environment, reduced to ``PASSTHROUGH_ENV_VARS``."""
+        return {
+            name: os.environ[name]
+            for name in PASSTHROUGH_ENV_VARS
+            if name in os.environ
+        }
 
     @property
     def name(self) -> str:
@@ -131,6 +197,21 @@ class PythonInterpreterTool(BaseTool):
                 text=True,
                 input=stdin_text,
                 cwd=cwd,
+                env=self._scrubbed_env(),
+                timeout=self.timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": "TimeoutError",
+                        "message": (
+                            f"Script timed out after {self.timeout} seconds."
+                        ),
+                    },
+                ),
+                error=True,
             )
         finally:
             if tmp_path:
@@ -142,7 +223,7 @@ class PythonInterpreterTool(BaseTool):
                 content=json.dumps(
                     {
                         "error_type": "RuntimeError",
-                        "message": result.stderr,
+                        "message": self._truncate(result.stderr),
                     },
                 ),
                 error=True,
@@ -150,6 +231,6 @@ class PythonInterpreterTool(BaseTool):
 
         return ToolCallResult(
             tool_call_id=tool_call.id_,
-            content=result.stdout,
+            content=self._truncate(result.stdout),
             error=False,
         )

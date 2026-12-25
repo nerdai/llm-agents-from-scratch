@@ -5,11 +5,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
+import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ...base.tool import BaseTool
 from ...data_structures import ToolCall, ToolCallResult
+from ...errors import UnsandboxedCodeExecutionWarning
 
 DEFAULT_TIMEOUT = 60.0
 DEFAULT_MAX_OUTPUT_CHARS = 20_000
@@ -31,8 +34,25 @@ PASSTHROUGH_ENV_VARS = (
 )
 
 
+UNSANDBOXED_WARNING = (
+    "PythonInterpreterTool is about to run code on this machine, with "
+    "your permissions and without a sandbox. When an LLM agent uses "
+    "this tool, the code is written by the LLM and can read, modify or "
+    "delete your files. Run it in a container or virtual machine if "
+    "that is a concern. This warning is shown once per process."
+)
+
+
 class PythonInterpreterTool(BaseTool):
     """A tool for executing a local Python script.
+
+    Warning:
+        PythonInterpreterTool runs code on this machine, with your
+        permissions and without a sandbox. When an LLM agent uses this
+        tool, the code is written by the LLM and can read, modify or
+        delete your files. Run it in a container or virtual machine if
+        that is a concern. The first run in a process emits an
+        ``UnsandboxedCodeExecutionWarning`` saying so.
 
     The script runs as a local process with the caller's permissions.
     This is not a sandbox: the script can still read and write files.
@@ -52,6 +72,10 @@ class PythonInterpreterTool(BaseTool):
         max_output_chars (int): Longest stdout, or stderr on failure,
             returned before truncation.
     """
+
+    # One warning per process, whichever instance or thread runs first.
+    _warned: ClassVar[bool] = False
+    _warned_lock: ClassVar[threading.Lock] = threading.Lock()
 
     def __init__(
         self,
@@ -78,6 +102,25 @@ class PythonInterpreterTool(BaseTool):
             raise ValueError("`max_output_chars` cannot be negative.")
         self.timeout = timeout
         self.max_output_chars = max_output_chars
+
+    @classmethod
+    def _warn_once(cls) -> None:
+        """Emit ``UnsandboxedCodeExecutionWarning`` the first time only.
+
+        Called from ``__call__()`` rather than ``__init__()``, because
+        ``DEFAULT_TOOLS`` and ``TOOLS_FOR_SKILL_RESOURCES`` build an
+        instance at import time. The flag is class-level and guarded by
+        a lock, since an agent runs this tool in a worker thread.
+        """
+        with cls._warned_lock:
+            if cls._warned:
+                return
+            cls._warned = True
+        warnings.warn(
+            UNSANDBOXED_WARNING,
+            UnsandboxedCodeExecutionWarning,
+            stacklevel=2,
+        )
 
     def _truncate(self, text: str) -> str:
         """Cut text to ``max_output_chars``, marking the cut."""
@@ -180,6 +223,8 @@ class PythonInterpreterTool(BaseTool):
                 ),
                 error=True,
             )
+
+        self._warn_once()
 
         cwd = Path(raw_cwd) if raw_cwd else None
         tmp_path: Path | None = None

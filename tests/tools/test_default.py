@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import time
+import warnings
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -14,6 +15,7 @@ from unittest.mock import patch
 import pytest
 
 from llm_agents_from_scratch.data_structures import ToolCall
+from llm_agents_from_scratch.errors import UnsandboxedCodeExecutionWarning
 from llm_agents_from_scratch.tools.default import (
     DEFAULT_TOOLS,
     HumanInputTool,
@@ -452,6 +454,56 @@ def test_python_interpreter_tool_zero_output_cap_returns_only_marker() -> None:
     result = tool(tool_call=tool_call)
 
     assert result.content == "...[TRUNCATED]"
+
+
+async def test_python_interpreter_tool_warns_exactly_once_per_process(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(PythonInterpreterTool, "_warned", False)
+    first, second = PythonInterpreterTool(), PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('ok')"},
+    )
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        # the way an agent runs a sync tool: in worker threads, at once
+        results = await asyncio.gather(
+            *[
+                asyncio.to_thread(tool, tool_call=tool_call)
+                for tool in (first, second, first, second)
+            ],
+        )
+        results.append(first(tool_call=tool_call))
+
+    assert all(r.content.strip() == "ok" for r in results)
+    unsandboxed = [
+        w for w in caught if w.category is UnsandboxedCodeExecutionWarning
+    ]
+    assert len(unsandboxed) == 1
+    assert "without a sandbox" in str(unsandboxed[0].message)
+
+
+def test_python_interpreter_tool_does_not_warn_before_running_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(PythonInterpreterTool, "_warned", False)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        tool = PythonInterpreterTool()
+        # rejected before anything runs
+        result = tool(
+            tool_call=ToolCall(
+                tool_name="from_scratch__python_interpreter",
+                arguments={},
+            ),
+        )
+
+    assert result.error is True
+    assert caught == []
+    assert PythonInterpreterTool._warned is False
 
 
 def test_python_interpreter_tool_truncates_stdout() -> None:

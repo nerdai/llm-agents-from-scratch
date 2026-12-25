@@ -6,6 +6,13 @@ capstones/one/capstone_1.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 479
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-4-carbon
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 235
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -27,6 +34,14 @@ capstones/three/capstone_2.ipynb:
     model: ''
     note: metadata limits it to ollama-cloud; not run
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: opted-out
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    note: metadata limits it to ollama-cloud; not run
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: opted-out
   ollama-cloud:
@@ -52,6 +67,13 @@ capstones/three/capstone_3.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 0
     status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 0
+    status: no-llm
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -72,6 +94,13 @@ capstones/three/capstone_4.ipynb:
     last_tested: '2026-12-21'
     model: ''
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: no-llm
   ollama-cloud:
@@ -96,6 +125,13 @@ capstones/three/capstone_5.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 0
     status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 0
+    status: no-llm
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -116,6 +152,13 @@ chapter-notebooks/ch02/ch02.ipynb:
     last_tested: '2026-12-21'
     model: ''
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: no-llm
   ollama-cloud:
@@ -140,6 +183,13 @@ chapter-notebooks/ch03/ch03.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 8
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 10
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -161,6 +211,13 @@ chapter-notebooks/ch04/ch04.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 13
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 21
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -184,6 +241,13 @@ chapter-notebooks/ch05/ch05.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 14
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 23
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -205,6 +269,13 @@ chapter-notebooks/ch06/ch06.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 23
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 36
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -228,6 +299,13 @@ chapter-notebooks/ch07/ch07.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 20
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 34
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -249,6 +327,13 @@ chapter-notebooks/ch08/ch08.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 81
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 135
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -272,6 +357,13 @@ chapter-notebooks/ch09/ch09.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 248
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 413
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -294,6 +386,13 @@ chapter-notebooks/ch10/ch10.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 73
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 131
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -314,6 +413,13 @@ more-examples/ch02/async_tools.ipynb:
     last_tested: '2026-12-21'
     model: ''
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: no-llm
   ollama-cloud:
@@ -338,6 +444,13 @@ more-examples/ch02/multi_tool_registry.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 0
     status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 0
+    status: no-llm
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -358,6 +471,13 @@ more-examples/ch02/pydantic_tool_validation.ipynb:
     last_tested: '2026-12-21'
     model: ''
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: no-llm
   ollama-cloud:
@@ -382,6 +502,13 @@ more-examples/ch03/multi_turn_chat.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 10
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 11
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -402,6 +529,13 @@ more-examples/ch03/parallel_tool_calls.ipynb:
     last_tested: '2026-12-21'
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 8
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 8
     status: pass
   ollama-cloud:
@@ -426,6 +560,13 @@ more-examples/ch03/pdf_extraction.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 16
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 12
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -447,6 +588,13 @@ more-examples/ch04/jev_next_step_judge.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 30
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 67
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -470,6 +618,13 @@ more-examples/ch04/pokemon_comparison.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 11
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 20
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -491,6 +646,13 @@ more-examples/ch04/pokemon_error_handling.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 14
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 19
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -514,6 +676,13 @@ more-examples/ch05/github_mcp.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 12
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 16
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -535,6 +704,13 @@ more-examples/ch05/goodnews_mcp.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 23
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 27
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -558,6 +734,13 @@ more-examples/ch06/additional_resource_python.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 15
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 21
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -578,6 +761,13 @@ more-examples/ch06/skill_validation_errors.ipynb:
     last_tested: '2026-12-21'
     model: ''
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: no-llm
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: no-llm
   ollama-cloud:
@@ -602,6 +792,13 @@ more-examples/ch06/skills_marketplace.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 48
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 44
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -623,6 +820,13 @@ more-examples/ch06/user_explicit_hailstone.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 36
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 67
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -646,6 +850,13 @@ more-examples/ch06/with_and_without_skills.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 36
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 58
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -667,6 +878,13 @@ more-examples/ch07/recency_memory.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 24
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 38
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -690,6 +908,13 @@ more-examples/ch07/reflective_memory.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 21
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 41
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -711,6 +936,13 @@ more-examples/ch07/similarity_memory.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 29
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 54
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -734,6 +966,13 @@ more-examples/ch08/approval_gate_in_skill.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 11
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 13
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -755,6 +994,13 @@ more-examples/ch08/skill_with_human_input.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 18
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 30
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -778,6 +1024,13 @@ more-examples/ch08/supervised_trajectories.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 22
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 17
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -799,6 +1052,13 @@ more-examples/ch09/evaluator_pattern.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 46
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 64
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -822,6 +1082,13 @@ more-examples/ch09/subagent_failure.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 94
     status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 189
+    status: pass
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -843,6 +1110,13 @@ more-examples/ch09/subagent_with_mcp_tool.ipynb:
     model: claude-sonnet-5
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 34
+    status: pass
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: gemini-helium
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 31
     status: pass
   ollama-cloud:
     commit: 044344be
@@ -867,6 +1141,14 @@ more-examples/ch10/cancelling_a_task_execution.ipynb:
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
     seconds: 0
     status: not-wired
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
+    seconds: 0
+    status: not-wired
   ollama-cloud:
     commit: 044344be
     last_tested: '2026-12-21'
@@ -889,6 +1171,14 @@ more-examples/ch10/streaming_llmagent_executor.ipynb:
     model: ''
     note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
     run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/50741717573
+    seconds: 0
+    status: not-wired
+  gemini:
+    commit: da85319d
+    last_tested: '2026-12-23'
+    model: ''
+    note: follows OLLAMA_API_KEY, not LLM_PROVIDER; not run
+    run_url: https://github.com/nerdai/llm-agents-from-scratch/actions/runs/51276314444
     seconds: 0
     status: not-wired
   ollama-cloud:

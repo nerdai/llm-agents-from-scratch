@@ -43,6 +43,7 @@ PROVIDERS = (
     ("ollama-cloud", "Ollama Cloud"),
     ("openai", "OpenAI"),
     ("anthropic", "Anthropic"),
+    ("gemini", "Gemini"),
 )
 TIERS = (
     ("chapter-notebooks/", "Chapter notebooks"),

@@ -41,7 +41,7 @@ package "llm_agents_from_scratch.tools.default" <<Folder>> {
     --
     +<<constructor>> __init__(\n\tagent_name: str | None\n):
     +<<async>> __call__(tool_call: ToolCall, ...): ToolCallResult
-    -<u>_get_console_lock(): asyncio.Lock</u>\n\t{class method -- the running loop's lock}
+    -<u>_get_console_lock(): asyncio.Lock</u>\n\t{static method -- the running loop's lock}
   }
 }
 

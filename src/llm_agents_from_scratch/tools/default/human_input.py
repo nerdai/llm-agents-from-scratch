@@ -155,14 +155,15 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
     of its subagents. Typically set to ``SubAgentSpec.name`` for a
     subagent, or left ``None`` for the coordinator.
 
-    One console lock is shared by all instances, so concurrent agents
-    take turns at a single stdin rather than racing. The lock is
-    created on first use and kept per running event loop, because an
-    ``asyncio.Lock`` cannot be shared between event loops. On every
-    supported Python version (3.11 to 3.13) a lock is bound to the
-    loop in which a caller first has to wait for it, and from then on
-    it raises ``RuntimeError: ... is bound to a different event loop``
-    when a caller in another loop has to wait for it.
+    One console lock is shared by all instances, including instances
+    of subclasses, so concurrent agents take turns at a single stdin
+    rather than racing. The lock is created on first use and belongs
+    to the running event loop, because an ``asyncio.Lock`` cannot be
+    shared between event loops. On every supported Python version
+    (3.11 to 3.13) a lock is bound to the loop in which a caller first
+    has to wait for it, and from then on it raises
+    ``RuntimeError: ... is bound to a different event loop`` when a
+    caller in another loop has to wait for it.
 
     A lock created once at class level would therefore break a
     program that prompts concurrently in one ``asyncio.run()`` and
@@ -170,9 +171,11 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
     avoids this by replacing the lock whenever the running loop is not
     the one the current lock was created in.
 
-    Prompts are serialized within one event loop. Event loops that
-    run at the same time in different threads are not serialized
-    against each other.
+    Only one active event loop at a time is supported. Event loops
+    one after another are fine, as with successive ``asyncio.run()``
+    calls. If two event loops prompt at the same time, in different
+    threads, each one replaces the other's lock, and prompts can
+    overlap even within a single loop.
 
     Attributes:
         agent_name (str | None): Label shown in the panel title, e.g.
@@ -195,17 +198,20 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
         """
         self.agent_name = agent_name
 
-    @classmethod
-    def _get_console_lock(cls) -> asyncio.Lock:
+    @staticmethod
+    def _get_console_lock() -> asyncio.Lock:
         """Return the console lock of the running event loop.
 
-        There is no ``await`` between the check and the assignment, so
-        two coroutines in one loop always get the same lock.
+        The lock is stored on ``SharedConsoleHumanInputTool`` itself,
+        not on the calling class, so subclasses share it too. There is
+        no ``await`` between the check and the assignment, so two
+        coroutines in one loop always get the same lock.
 
         Returns:
             asyncio.Lock: The lock shared by all instances in the
                 running event loop.
         """
+        cls = SharedConsoleHumanInputTool
         loop = asyncio.get_running_loop()
         if cls._console_lock is None or cls._console_lock_loop is not loop:
             cls._console_lock = asyncio.Lock()

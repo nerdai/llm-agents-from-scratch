@@ -854,6 +854,21 @@ async def test_shared_console_human_input_tool_lock_is_class_level() -> None:
     assert a._get_console_lock() is SharedConsoleHumanInputTool._console_lock
 
 
+async def test_shared_console_human_input_tool_lock_shared_by_subclass() -> (
+    None
+):
+    """Tests a subclass that prompts first shares the base class lock."""
+
+    class LabelledTool(SharedConsoleHumanInputTool):
+        pass
+
+    subclass_lock = LabelledTool(agent_name="coder")._get_console_lock()
+    base_lock = SharedConsoleHumanInputTool()._get_console_lock()
+
+    assert subclass_lock is base_lock
+    assert "_console_lock" not in vars(LabelledTool)
+
+
 def test_shared_console_human_input_tool_lock_across_event_loops() -> None:
     """Tests concurrent prompts work in a second asyncio.run().
 

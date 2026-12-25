@@ -63,6 +63,10 @@ class PythonInterpreterTool(BaseTool):
     The cap protects the LLM's context window, not memory: the script's
     whole output is still buffered before it is cut.
 
+    The timeout stops the script's own process only. Processes the
+    script started itself, such as ``multiprocessing`` workers, are not
+    stopped and can outlive the tool call.
+
     Text is exchanged with the script as UTF-8 in both directions,
     whatever the caller's locale.
 

@@ -124,6 +124,55 @@ def test_stale_text_is_updated_in_place(
     assert "".join(cells[2]["source"]) == script.WARNING
 
 
+@pytest.mark.parametrize("position", ["after first code cell", "at the end"])
+def test_misplaced_warning_is_moved_before_any_code(
+    script: ModuleType,
+    tmp_path: Path,
+    position: str,
+) -> None:
+    setup, agent = _code("llm = make_llm()"), _code("DEFAULT_TOOLS")
+    warning = _markdown(script.WARNING)
+    cells = [_markdown("# T"), _markdown("## Setup"), setup, agent]
+    cells.insert(3 if position == "after first code cell" else 4, warning)  # noqa: PLR2004
+    path = _notebook(tmp_path, cells)
+
+    assert script.process(path, check=True) == "moved"
+    action = script.process(path)
+
+    after = _cells(path)
+    assert action == "moved"
+    assert ["".join(c["source"]) for c in after] == [
+        "# T",
+        script.WARNING,
+        "## Setup",
+        "llm = make_llm()",
+        "DEFAULT_TOOLS",
+    ]
+    # code cells and their outputs are untouched
+    assert after[3] == setup
+    assert after[4] == agent
+    assert script.process(path) == "unchanged"
+
+
+def test_warning_among_leading_markdown_is_left_where_it_is(
+    script: ModuleType,
+    tmp_path: Path,
+) -> None:
+    path = _notebook(
+        tmp_path,
+        [
+            _markdown("# T"),
+            _markdown("intro"),
+            _markdown(script.WARNING),
+            _code("DEFAULT_TOOLS"),
+        ],
+    )
+    before = path.read_bytes()
+
+    assert script.process(path) == "unchanged"
+    assert path.read_bytes() == before
+
+
 def test_notebook_without_interpreter_is_skipped(
     script: ModuleType,
     tmp_path: Path,

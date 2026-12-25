@@ -20,6 +20,10 @@ code-execution-warning:start -->` / `<!-- code-execution-warning:end
 cell by its start marker and rewrite it in place, so the script is
 idempotent.
 
+The warning has to be read before anything runs, so its position is
+checked too: a warning found at or after the first code cell is moved
+back to its place after the title.
+
 Only markdown cells are added, rewritten or removed. Code cells and
 recorded outputs are never touched, and serialization mirrors what each
 file already uses (see `insert_provider_note.py`, whose helpers this
@@ -99,12 +103,18 @@ def _anchor_index(cells: list[dict[str, Any]]) -> int:
     return 1 if cells and cells[0]["cell_type"] == "markdown" else 0
 
 
+def _precedes_code(cells: list[dict[str, Any]], index: int) -> bool:
+    """Whether the cell at `index` comes before every code cell."""
+    return all(cell["cell_type"] != "code" for cell in cells[:index])
+
+
 def process(path: Path, check: bool = False) -> str:
-    """Insert, refresh or remove the warning in one notebook.
+    """Insert, refresh, move or remove the warning in one notebook.
 
     Returns:
-        str: "unchanged", "updated", "inserted", "removed" or "skipped",
-            describing what was (or in check mode, would be) done.
+        str: "unchanged", "updated", "moved", "inserted", "removed" or
+            "skipped", describing what was (or in check mode, would be)
+            done.
     """
     raw = path.read_text(encoding="utf-8")
     nb = json.loads(raw)
@@ -120,7 +130,11 @@ def process(path: Path, check: bool = False) -> str:
             _write(path, nb, ensure_ascii=raw.isascii())
         return "removed"
 
-    if len(existing) == 1 and _source(cells[existing[0]]) == WARNING:
+    if (
+        len(existing) == 1
+        and _source(cells[existing[0]]) == WARNING
+        and _precedes_code(cells, existing[0])
+    ):
         return "unchanged"
 
     # normalize to exactly one warning: drop copies beyond the first,
@@ -128,12 +142,18 @@ def process(path: Path, check: bool = False) -> str:
     for i in reversed(existing[1:]):
         del cells[i]
 
-    if existing:
+    if existing and _precedes_code(cells, existing[0]):
         cells[existing[0]]["source"] = _lines(WARNING)
         action = "updated"
+    elif existing:
+        # a warning below code is read too late: put it back after the title
+        cell = cells.pop(existing[0])
+        cell["source"] = _lines(WARNING)
+        cells.insert(_anchor_index(cells), cell)
+        action = "moved"
     else:
         # keys in nbformat's sorted order, so the cell reads like its neighbours
-        cell: dict[str, Any] = {"cell_type": "markdown"}
+        cell = {"cell_type": "markdown"}
         if nb.get("nbformat_minor", 0) >= 5:  # noqa: PLR2004 - ids arrived in 4.5
             cell["id"] = uuid.uuid4().hex[:8]
         cell["metadata"] = {}
@@ -166,8 +186,9 @@ def main(*paths: str, check: bool = False) -> None:
             print(f"{action:>9}  {path}")
     summary = ", ".join(f"{n} {k}" for k, n in sorted(counts.items()))
     print(f"\n{len(targets)} notebooks: {summary}")
-    if check and (
-        counts.get("inserted") or counts.get("updated") or counts.get("removed")
+    if check and any(
+        counts.get(action)
+        for action in ("inserted", "updated", "moved", "removed")
     ):
         sys.exit(1)
 

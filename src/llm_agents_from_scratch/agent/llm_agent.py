@@ -119,6 +119,7 @@ class LLMAgent:
         memories: list[Memory] | None = None,
         # added in ch09
         subagents: "list[SubAgentSpec] | None" = None,
+        max_subagent_depth: int | None = 1,
         # added in ch10
         a2a_agents: list[A2AAgentSpec] | None = None,
     ):
@@ -135,6 +136,14 @@ class LLMAgent:
             subagents (list[SubAgentSpec] | None): Subagents this
                 coordinator can delegate to. Defaults to None (no
                 subagents). Added in Chapter 9.
+            max_subagent_depth (int | None): How many levels of agents
+                may dispatch to subagents, counting from this agent
+                when it is the main agent. ``1`` means only this agent
+                dispatches; ``2`` means its subagents may dispatch too.
+                ``None`` means unlimited. Ignored when this agent is
+                itself running as a dispatched subagent: the main
+                agent's limit governs the whole tree. Defaults to 1.
+                Added in Chapter 9.
             a2a_agents (list[A2AAgentSpec] | None): A2A peer agents this
                 coordinator can dispatch to. Defaults to None (no A2A
                 peers). Added in Chapter 10.
@@ -160,6 +169,9 @@ class LLMAgent:
         self.subagents_registry: dict[str, SubAgentSpec] = {
             s.name: s for s in subagents
         }
+        if max_subagent_depth is not None and max_subagent_depth < 0:
+            raise LLMAgentError("`max_subagent_depth` cannot be negative.")
+        self.max_subagent_depth = max_subagent_depth
         # added in ch10
         a2a_agents = a2a_agents or []
         if len({s.name for s in a2a_agents}) < len(a2a_agents):
@@ -264,17 +276,24 @@ class LLMAgent:
             # added in ch07
             self._recalled_memories: str = ""
             # added in ch09
-            self._use_subagent_tool: "UseSubAgentTool | None"
+            self._use_subagent_tool: "UseSubAgentTool | None" = None
             if self.llm_agent.subagents_registry:
                 from llm_agents_from_scratch.subagents.tools import (  # noqa: PLC0415
                     UseSubAgentTool,
+                    subagent_remaining_depth,
                 )
 
-                self._use_subagent_tool = UseSubAgentTool(
-                    subagents_registry=self.llm_agent.subagents_registry,
+                # the main agent starts from its own limit; a dispatched
+                # subagent inherits what is left of the main agent's
+                remaining_depth = subagent_remaining_depth.get(
+                    self.llm_agent.max_subagent_depth,
                 )
-            else:
-                self._use_subagent_tool = None
+                # at the limit, the dispatch tool is withheld
+                if remaining_depth is None or remaining_depth > 0:
+                    self._use_subagent_tool = UseSubAgentTool(
+                        subagents_registry=self.llm_agent.subagents_registry,
+                        remaining_depth=remaining_depth,
+                    )
             # added in ch10
             self._use_a2a_agent_tool: UseA2AAgentTool | None = (
                 UseA2AAgentTool(
@@ -334,11 +353,12 @@ class LLMAgent:
 
             Builds the ``<available_subagents>`` XML block from subagents
             registered on the coordinator. Returns an empty string when no
-            subagents are configured so callers can append it
+            subagents are configured, or when the dispatch tool is
+            withheld at the depth limit, so callers can append it
             unconditionally without adding noise.
             """
             specs = self.llm_agent.subagents_registry.values()
-            if not specs:
+            if not specs or not self._use_subagent_tool:
                 return ""
             entries = "\n".join(s.catalog() for s in specs)
             return self.llm_agent.templates["subagents_catalog"].format(

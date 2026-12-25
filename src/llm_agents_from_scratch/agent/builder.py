@@ -35,6 +35,8 @@ class LLMAgentBuilder:
         memories (list[Memory]): Memory backends for the agent.
         subagents (list[SubAgentSpec]): Subagent specs for the agent.
             Added in Chapter 9.
+        max_subagent_depth (int | None): How many levels of agents may
+            dispatch to subagents. Added in Chapter 9.
         a2a_agents (list[A2AAgentSpec]): A2A peer specs for the agent.
             Added in Chapter 10.
     """
@@ -49,6 +51,7 @@ class LLMAgentBuilder:
         memories: list[Memory] | None = None,
         # added in ch09
         subagents: "list[SubAgentSpec] | None" = None,
+        max_subagent_depth: int | None = 1,
         # added in ch10
         a2a_agents: list[A2AAgentSpec] | None = None,
     ) -> None:
@@ -98,6 +101,11 @@ class LLMAgentBuilder:
             subagents (list[SubAgentSpec] | None, optional): Subagent specs
                 to register on the agent. Defaults to None. Added in
                 Chapter 9.
+            max_subagent_depth (int | None, optional): How many levels of
+                agents may dispatch to subagents: ``1`` means only the
+                built agent dispatches, ``2`` means its subagents may
+                dispatch too, ``None`` means unlimited. Defaults to 1.
+                Added in Chapter 9.
             a2a_agents (list[A2AAgentSpec] | None, optional): A2A peer
                 specs to register on the agent. Defaults to None. Added
                 in Chapter 10.
@@ -110,6 +118,7 @@ class LLMAgentBuilder:
         self.memories: list[Memory] = memories or []
         # added in ch09
         self.subagents: list[SubAgentSpec] = subagents or []
+        self.max_subagent_depth = max_subagent_depth
         # added in ch10
         self.a2a_agents: list[A2AAgentSpec] = a2a_agents or []
 
@@ -169,6 +178,17 @@ class LLMAgentBuilder:
             specs (list[SubAgentSpec]): The subagent specs to add.
         """
         self.subagents.extend(specs)
+        return self
+
+    def with_max_subagent_depth(self, max_subagent_depth: int | None) -> Self:
+        """Set how many levels of agents may dispatch. Added in Chapter 9.
+
+        Args:
+            max_subagent_depth (int | None): ``1`` means only the built
+                agent dispatches, ``2`` means its subagents may dispatch
+                too, ``None`` means unlimited.
+        """
+        self.max_subagent_depth = max_subagent_depth
         return self
 
     def with_a2a_agent(self, spec: A2AAgentSpec) -> Self:
@@ -275,5 +295,6 @@ class LLMAgentBuilder:
             templates=self.templates,
             memories=self.memories,  # added in ch07
             subagents=self.subagents,  # added in ch09
+            max_subagent_depth=self.max_subagent_depth,  # added in ch09
             a2a_agents=self.a2a_agents,  # added in ch10
         )

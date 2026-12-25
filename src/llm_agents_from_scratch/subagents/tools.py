@@ -1,6 +1,7 @@
 """UseSubAgentTool — dispatches a task to a named subagent."""
 
 import json
+from contextvars import ContextVar
 from typing import Any
 
 from llm_agents_from_scratch.base.tool import AsyncBaseTool
@@ -13,6 +14,13 @@ from llm_agents_from_scratch.logger import current_subagent_name
 from llm_agents_from_scratch.tools.utils import validate_tool_call_arguments
 
 from .spec import SubAgentSpec
+
+# How many more levels of dispatch are allowed below the agent running in
+# this context. Set by UseSubAgentTool around a dispatched subagent's
+# run(); unset outside a dispatch, i.e. for the main agent.
+subagent_remaining_depth: ContextVar[int | None] = ContextVar(
+    "subagent_remaining_depth",
+)
 
 
 class UseSubAgentTool(AsyncBaseTool):
@@ -31,16 +39,28 @@ class UseSubAgentTool(AsyncBaseTool):
     Attributes:
         subagents_registry (dict[str, SubAgentSpec]): Registered subagents,
             keyed by name.
+        remaining_depth (int | None): Levels of dispatch still allowed
+            from the agent holding this tool, this one included. ``None``
+            means unlimited.
     """
 
-    def __init__(self, subagents_registry: dict[str, SubAgentSpec]) -> None:
+    def __init__(
+        self,
+        subagents_registry: dict[str, SubAgentSpec],
+        remaining_depth: int | None = None,
+    ) -> None:
         """Initialize with a registry of subagents.
 
         Args:
             subagents_registry (dict[str, SubAgentSpec]): Subagents to
                 register, keyed by name.
+            remaining_depth (int | None): Levels of dispatch still
+                allowed from the agent holding this tool, this one
+                included. Each dispatched subagent inherits one fewer.
+                Defaults to None (unlimited).
         """
         self._subagents_registry = subagents_registry
+        self._remaining_depth = remaining_depth
 
     @property
     def name(self) -> str:
@@ -99,6 +119,11 @@ class UseSubAgentTool(AsyncBaseTool):
         already set, and resets it once the dispatch settles. This is the
         only call site that ever sets ``current_subagent_name``.
 
+        Sets ``subagent_remaining_depth`` the same way, to one less than
+        this tool's own ``remaining_depth``. The subagent's
+        ``TaskHandler`` reads it and withholds its own dispatch tool
+        once it reaches zero, which is what bounds dispatch depth.
+
         Safe under normal usage: ``run_step()`` always reaches this method
         through ``asyncio.gather`` (even for a single tool call), so the
         context mutated here is already a fork of the coordinator's own
@@ -138,6 +163,11 @@ class UseSubAgentTool(AsyncBaseTool):
         # circumstances.
         spec = self._subagents_registry[subagent_name]
         token = current_subagent_name.set(subagent_name)
+        depth_token = subagent_remaining_depth.set(
+            None
+            if self._remaining_depth is None
+            else self._remaining_depth - 1,
+        )
         try:
             agent = await spec.builder.build()
             result = await agent.run(
@@ -159,6 +189,7 @@ class UseSubAgentTool(AsyncBaseTool):
                 ),
             )
         finally:
+            subagent_remaining_depth.reset(depth_token)
             current_subagent_name.reset(token)
 
         return ToolCallResult(

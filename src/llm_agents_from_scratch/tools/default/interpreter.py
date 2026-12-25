@@ -1,18 +1,155 @@
 """PythonInterpreterTool default tool."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import threading
+import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ...base.tool import BaseTool
 from ...data_structures import ToolCall, ToolCallResult
+from ...errors import UnsandboxedCodeExecutionWarning
+
+DEFAULT_TIMEOUT = 60.0
+DEFAULT_MAX_OUTPUT_CHARS = 20_000
+TRUNCATION_MARKER = "...[TRUNCATED]"
+
+# The only environment variables a script gets to see. Everything else,
+# API keys included, stays with the caller.
+PASSTHROUGH_ENV_VARS = (
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "TEMP",
+    "TMP",
+    # Windows: needed to start Python, and its equivalents of HOME
+    "SYSTEMROOT",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+)
+
+
+UNSANDBOXED_WARNING = (
+    "PythonInterpreterTool is about to run code on this machine, with "
+    "your permissions and without a sandbox. When an LLM agent uses "
+    "this tool, the code is written by the LLM and can read, modify or "
+    "delete your files. Run it in a container or virtual machine if "
+    "that is a concern. This warning is shown once per process."
+)
 
 
 class PythonInterpreterTool(BaseTool):
-    """A tool for executing a local Python script."""
+    """A tool for executing a local Python script.
+
+    Warning:
+        PythonInterpreterTool runs code on this machine, with your
+        permissions and without a sandbox. When an LLM agent uses this
+        tool, the code is written by the LLM and can read, modify or
+        delete your files. Run it in a container or virtual machine if
+        that is a concern. The first run in a process emits an
+        ``UnsandboxedCodeExecutionWarning`` saying so.
+
+    The script runs as a local process with the caller's permissions.
+    This is not a sandbox: the script can still read and write files.
+    Three guards limit accidents: a timeout, a scrubbed environment
+    (only ``PASSTHROUGH_ENV_VARS`` reach the script, so API keys do
+    not), and a cap on the output returned to the LLM.
+
+    The cap protects the LLM's context window, not memory: the script's
+    whole output is still buffered before it is cut.
+
+    The timeout stops the script's own process only. Processes the
+    script started itself, such as ``multiprocessing`` workers, are not
+    stopped and can outlive the tool call.
+
+    Text is exchanged with the script as UTF-8 in both directions,
+    whatever the caller's locale.
+
+    Attributes:
+        timeout (float | None): Seconds a script may run before it is
+            stopped. ``None`` disables the timeout.
+        max_output_chars (int): Longest stdout, or stderr on failure,
+            returned before truncation.
+    """
+
+    # One warning per process, whichever instance or thread runs first.
+    _warned: ClassVar[bool] = False
+    _warned_lock: ClassVar[threading.Lock] = threading.Lock()
+
+    def __init__(
+        self,
+        timeout: float | None = DEFAULT_TIMEOUT,
+        max_output_chars: int = DEFAULT_MAX_OUTPUT_CHARS,
+    ) -> None:
+        """Initialize a PythonInterpreterTool.
+
+        Args:
+            timeout (float | None): Seconds a script may run before it
+                is stopped. ``None`` disables the timeout. Defaults to
+                60.
+            max_output_chars (int): Longest stdout, or stderr on
+                failure, returned before truncation. Defaults to
+                20,000.
+
+        Raises:
+            ValueError: If ``timeout`` is not positive, or
+                ``max_output_chars`` is negative.
+        """
+        if timeout is not None and timeout <= 0:
+            raise ValueError("`timeout` must be positive, or None.")
+        if max_output_chars < 0:
+            raise ValueError("`max_output_chars` cannot be negative.")
+        self.timeout = timeout
+        self.max_output_chars = max_output_chars
+
+    @classmethod
+    def _warn_once(cls) -> None:
+        """Emit ``UnsandboxedCodeExecutionWarning`` the first time only.
+
+        Called from ``__call__()`` rather than ``__init__()``, because
+        ``DEFAULT_TOOLS`` and ``TOOLS_FOR_SKILL_RESOURCES`` build an
+        instance at import time. The flag is class-level and guarded by
+        a lock, since an agent runs this tool in a worker thread.
+
+        The flag is set only after the warning is emitted. If warnings
+        are turned into errors, the warning raises here every time and
+        no code runs.
+        """
+        with cls._warned_lock:
+            if cls._warned:
+                return
+            warnings.warn(
+                UNSANDBOXED_WARNING,
+                UnsandboxedCodeExecutionWarning,
+                stacklevel=2,
+            )
+            cls._warned = True
+
+    def _truncate(self, text: str) -> str:
+        """Cut text to ``max_output_chars``, marking the cut."""
+        if len(text) <= self.max_output_chars:
+            return text
+        return text[: self.max_output_chars] + TRUNCATION_MARKER
+
+    @staticmethod
+    def _scrubbed_env() -> dict[str, str]:
+        """The caller's environment, reduced to ``PASSTHROUGH_ENV_VARS``.
+
+        Locale variables are among those dropped, so the script's stdio
+        encoding is pinned to UTF-8 to match how its output is decoded.
+        """
+        env = {
+            name: os.environ[name]
+            for name in PASSTHROUGH_ENV_VARS
+            if name in os.environ
+        }
+        env["PYTHONIOENCODING"] = "utf-8"
+        return env
 
     @property
     def name(self) -> str:
@@ -95,42 +232,65 @@ class PythonInterpreterTool(BaseTool):
                 error=True,
             )
 
+        if not code and not Path(raw_path).exists():  # type: ignore[arg-type]
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": "FileNotFoundError",
+                        "message": f"Script not found: '{raw_path}'.",
+                    },
+                ),
+                error=True,
+            )
+
         cwd = Path(raw_cwd) if raw_cwd else None
         tmp_path: Path | None = None
 
-        if code:
-            tmp_dir = cwd or Path(tempfile.gettempdir())
-            with tempfile.NamedTemporaryFile(
-                mode="w",
-                suffix=".py",
-                dir=tmp_dir,
-                delete=False,
-            ) as tmp_file:
-                tmp_file.write(code)
-                tmp_path = Path(tmp_file.name)
-            script_path: str = str(tmp_path)
-        else:
-            if not Path(raw_path).exists():  # type: ignore[arg-type]
-                return ToolCallResult(
-                    tool_call_id=tool_call.id_,
-                    content=json.dumps(
-                        {
-                            "error_type": "FileNotFoundError",
-                            "message": f"Script not found: '{raw_path}'.",
-                        },
-                    ),
-                    error=True,
-                )
-            script_path = raw_path  # type: ignore[assignment]
-
         try:
+            if code:
+                # written as UTF-8, Python's source encoding, whatever
+                # the caller's locale
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    suffix=".py",
+                    dir=cwd or Path(tempfile.gettempdir()),
+                    delete=False,
+                    encoding="utf-8",
+                ) as tmp_file:
+                    tmp_path = Path(tmp_file.name)
+                    tmp_file.write(code)
+                script_path: str = str(tmp_path)
+            else:
+                script_path = raw_path  # type: ignore[assignment]
+
+            # only now is code certain to run
+            self._warn_once()
             result = subprocess.run(
                 [sys.executable, script_path],
                 check=False,
                 capture_output=True,
                 text=True,
+                # matches PYTHONIOENCODING in the script's environment
+                encoding="utf-8",
+                errors="replace",
                 input=stdin_text,
                 cwd=cwd,
+                env=self._scrubbed_env(),
+                timeout=self.timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": "TimeoutError",
+                        "message": (
+                            f"Script timed out after {self.timeout} seconds."
+                        ),
+                    },
+                ),
+                error=True,
             )
         finally:
             if tmp_path:
@@ -142,7 +302,7 @@ class PythonInterpreterTool(BaseTool):
                 content=json.dumps(
                     {
                         "error_type": "RuntimeError",
-                        "message": result.stderr,
+                        "message": self._truncate(result.stderr),
                     },
                 ),
                 error=True,
@@ -150,6 +310,6 @@ class PythonInterpreterTool(BaseTool):
 
         return ToolCallResult(
             tool_call_id=tool_call.id_,
-            content=result.stdout,
+            content=self._truncate(result.stdout),
             error=False,
         )

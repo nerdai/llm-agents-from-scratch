@@ -35,6 +35,7 @@ from .task_handler import (
     RecordMemoryError,
     TaskHandlerError,
 )
+from .tool import UnsandboxedCodeExecutionWarning
 
 __all__ = [
     # core
@@ -76,4 +77,6 @@ __all__ = [
     "TaskHandlerError",
     "RecordMemoryError",
     "ApprovalNotReceivedError",
+    # tool
+    "UnsandboxedCodeExecutionWarning",
 ]

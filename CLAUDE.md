@@ -79,6 +79,8 @@ Base: `LLMAgentsFromScratchError` (`errors/core.py`)
 - `TaskHandlerError` → `RecordMemoryError`, `ApprovalNotReceivedError`
 - `MissingExtraError`
 
+Warnings share the base `LLMAgentsFromScratchWarning`: `SkillsWarning`, `MemoryStoreWarning` and `UnsandboxedCodeExecutionWarning` (emitted once per process by `PythonInterpreterTool`).
+
 ## Code Style
 
 - **Line length**: 80 characters

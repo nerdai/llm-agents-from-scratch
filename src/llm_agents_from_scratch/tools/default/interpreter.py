@@ -111,16 +111,20 @@ class PythonInterpreterTool(BaseTool):
         ``DEFAULT_TOOLS`` and ``TOOLS_FOR_SKILL_RESOURCES`` build an
         instance at import time. The flag is class-level and guarded by
         a lock, since an agent runs this tool in a worker thread.
+
+        The flag is set only after the warning is emitted. If warnings
+        are turned into errors, the warning raises here every time and
+        no code runs.
         """
         with cls._warned_lock:
             if cls._warned:
                 return
+            warnings.warn(
+                UNSANDBOXED_WARNING,
+                UnsandboxedCodeExecutionWarning,
+                stacklevel=2,
+            )
             cls._warned = True
-        warnings.warn(
-            UNSANDBOXED_WARNING,
-            UnsandboxedCodeExecutionWarning,
-            stacklevel=2,
-        )
 
     def _truncate(self, text: str) -> str:
         """Cut text to ``max_output_chars``, marking the cut."""
@@ -224,37 +228,40 @@ class PythonInterpreterTool(BaseTool):
                 error=True,
             )
 
-        self._warn_once()
+        if not code and not Path(raw_path).exists():  # type: ignore[arg-type]
+            return ToolCallResult(
+                tool_call_id=tool_call.id_,
+                content=json.dumps(
+                    {
+                        "error_type": "FileNotFoundError",
+                        "message": f"Script not found: '{raw_path}'.",
+                    },
+                ),
+                error=True,
+            )
 
         cwd = Path(raw_cwd) if raw_cwd else None
         tmp_path: Path | None = None
 
-        if code:
-            tmp_dir = cwd or Path(tempfile.gettempdir())
-            with tempfile.NamedTemporaryFile(
-                mode="w",
-                suffix=".py",
-                dir=tmp_dir,
-                delete=False,
-            ) as tmp_file:
-                tmp_file.write(code)
-                tmp_path = Path(tmp_file.name)
-            script_path: str = str(tmp_path)
-        else:
-            if not Path(raw_path).exists():  # type: ignore[arg-type]
-                return ToolCallResult(
-                    tool_call_id=tool_call.id_,
-                    content=json.dumps(
-                        {
-                            "error_type": "FileNotFoundError",
-                            "message": f"Script not found: '{raw_path}'.",
-                        },
-                    ),
-                    error=True,
-                )
-            script_path = raw_path  # type: ignore[assignment]
-
         try:
+            if code:
+                # written as UTF-8, Python's source encoding, whatever
+                # the caller's locale
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    suffix=".py",
+                    dir=cwd or Path(tempfile.gettempdir()),
+                    delete=False,
+                    encoding="utf-8",
+                ) as tmp_file:
+                    tmp_path = Path(tmp_file.name)
+                    tmp_file.write(code)
+                script_path: str = str(tmp_path)
+            else:
+                script_path = raw_path  # type: ignore[assignment]
+
+            # only now is code certain to run
+            self._warn_once()
             result = subprocess.run(
                 [sys.executable, script_path],
                 check=False,

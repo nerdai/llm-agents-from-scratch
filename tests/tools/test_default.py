@@ -403,7 +403,9 @@ def test_python_interpreter_tool_works_under_a_non_utf8_locale(
         "    tool_name=tool.name,\n"
         "    arguments={\n"
         "        'code': 'import sys\\n'\n"
-        "                'print(chr(233) + chr(128161) + sys.stdin.read())',\n"
+        "                'print(\"' + chr(233) + chr(128161) + '\"'\n"
+        "                ' + sys.stdin.read())',\n"
+        "        'cwd': r'" + str(tmp_path / "work") + "',\n"
         "        'stdin': chr(239),\n"
         "    },\n"
         "))\n"
@@ -417,6 +419,7 @@ def test_python_interpreter_tool_works_under_a_non_utf8_locale(
         if name in os.environ
     }
     env |= {"LC_ALL": "C", "PYTHONCOERCECLOCALE": "0"}
+    (tmp_path / "work").mkdir()
 
     completed = subprocess.run(
         [sys.executable, "-X", "utf8=0", str(parent)],
@@ -431,6 +434,8 @@ def test_python_interpreter_tool_works_under_a_non_utf8_locale(
     if "utf" in parent_encoding.lower():  # pragma: no cover
         pytest.skip("could not get a non-UTF-8 parent on this platform")
     assert outcome == "False '\\xe9\\U0001f4a1\\xef\\n'"
+    # the inline script's temp file is gone
+    assert list((tmp_path / "work").iterdir()) == []
 
 
 @pytest.mark.parametrize(
@@ -501,9 +506,47 @@ def test_python_interpreter_tool_does_not_warn_before_running_code(
             ),
         )
 
+        missing = tool(
+            tool_call=ToolCall(
+                tool_name="from_scratch__python_interpreter",
+                arguments={"path": "/no/such/script.py"},
+            ),
+        )
+
     assert result.error is True
+    assert missing.error is True
+    assert "FileNotFoundError" in missing.content
+    # nothing ran, so the one warning is still to come
     assert caught == []
     assert PythonInterpreterTool._warned is False
+
+
+def test_python_interpreter_tool_runs_nothing_when_warning_is_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(PythonInterpreterTool, "_warned", False)
+    marker = tmp_path / "ran.txt"
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": f"open(r'{marker}', 'w').close()",
+            "cwd": str(tmp_path),
+        },
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UnsandboxedCodeExecutionWarning)
+        # raises on every call, not only the first
+        for _ in range(2):
+            with pytest.raises(UnsandboxedCodeExecutionWarning):
+                tool(tool_call=tool_call)
+
+    assert PythonInterpreterTool._warned is False
+    assert not marker.exists()
+    # the inline script's temp file is cleaned up all the same
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_python_interpreter_tool_truncates_stdout() -> None:

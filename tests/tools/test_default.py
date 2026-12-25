@@ -31,14 +31,6 @@ from llm_agents_from_scratch.tools.default.interpreter import (
 )
 
 
-@pytest.fixture(autouse=True)
-def reset_console_lock() -> None:
-    """Reset the class-level lock between tests to avoid event-loop binding."""
-    SharedConsoleHumanInputTool._console_lock = asyncio.Lock()
-    yield
-    SharedConsoleHumanInputTool._console_lock = asyncio.Lock()
-
-
 def test_read_file_tool_name() -> None:
     """Tests ReadFileTool.name."""
     tool = ReadFileTool()
@@ -853,13 +845,59 @@ def test_shared_console_human_input_tool_agent_name_stored() -> None:
     assert tool.agent_name == "researcher"
 
 
-def test_shared_console_human_input_tool_lock_is_class_level() -> None:
-    """Tests all instances share the same _console_lock."""
+async def test_shared_console_human_input_tool_lock_is_class_level() -> None:
+    """Tests all instances share one console lock within an event loop."""
     a = SharedConsoleHumanInputTool(agent_name="researcher")
     b = SharedConsoleHumanInputTool(agent_name="coder")
 
-    assert a._console_lock is b._console_lock
-    assert a._console_lock is SharedConsoleHumanInputTool._console_lock
+    assert a._get_console_lock() is b._get_console_lock()
+    assert a._get_console_lock() is SharedConsoleHumanInputTool._console_lock
+
+
+def test_shared_console_human_input_tool_lock_across_event_loops() -> None:
+    """Tests concurrent prompts work in a second asyncio.run().
+
+    An asyncio.Lock is bound to the loop in which a caller first has
+    to wait for it, so a single class-level lock raises "is bound to a
+    different event loop" on the second run.
+    """
+
+    def fake_prompt(
+        prompt: str,
+        choices: list[str] | None,
+        agent_name: str | None = None,
+    ) -> str:
+        time.sleep(0.02)  # hold the console so the other call must wait
+        return f"reply-{agent_name}"
+
+    async def contend() -> set[Any]:
+        tools = [
+            SharedConsoleHumanInputTool(agent_name=name)
+            for name in ("first", "second")
+        ]
+        results = await asyncio.gather(
+            *(
+                tool(
+                    tool_call=ToolCall(
+                        tool_name="from_scratch__human_input",
+                        arguments={"prompt": "Enter value:"},
+                    ),
+                )
+                for tool in tools
+            ),
+        )
+        return {r.content for r in results}
+
+    with patch(
+        "llm_agents_from_scratch.tools.default.human_input._prompt_human",
+        side_effect=fake_prompt,
+    ):
+        first_run = asyncio.run(contend())
+        first_lock = SharedConsoleHumanInputTool._console_lock
+        second_run = asyncio.run(contend())
+
+    assert first_run == second_run == {"reply-first", "reply-second"}
+    assert SharedConsoleHumanInputTool._console_lock is not first_lock
 
 
 @pytest.mark.asyncio
@@ -1011,12 +1049,12 @@ async def test_shared_console_human_input_tool_cancelled_at_prompt() -> None:
             release_prompt.set()
 
     assert call.cancelled()
-    assert not SharedConsoleHumanInputTool._console_lock.locked()
+    assert not SharedConsoleHumanInputTool._get_console_lock().locked()
 
 
 @pytest.mark.asyncio
 async def test_shared_console_human_input_tool_serializes_prompts() -> None:
-    """Tests _console_lock serializes concurrent prompts to one console.
+    """Tests the console lock serializes concurrent prompts to one console.
 
     The lock is the only reason this class exists separately from
     HumanInputTool, so assert the behaviour and not just that the

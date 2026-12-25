@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from typing import Any
+from typing import Any, ClassVar
 
 from rich.console import Console
 from rich.panel import Panel
@@ -155,28 +155,24 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
     of its subagents. Typically set to ``SubAgentSpec.name`` for a
     subagent, or left ``None`` for the coordinator.
 
-    The class-level ``_console_lock`` is shared by all instances, so
-    concurrent agents take turns at a single stdin rather than racing.
-    ``asyncio.Lock`` binding behaviour differs by Python version:
+    One console lock is shared by all instances, so concurrent agents
+    take turns at a single stdin rather than racing. The lock is
+    created on first use and kept per running event loop, because an
+    ``asyncio.Lock`` cannot be shared between event loops. On every
+    supported Python version (3.11 to 3.13) a lock is bound to the
+    loop in which a caller first has to wait for it, and from then on
+    it raises ``RuntimeError: ... is bound to a different event loop``
+    when a caller in another loop has to wait for it.
 
-    - ``<=3.9``: ``__init__`` called ``get_event_loop()`` at
-      construction, binding the lock to the import-time loop.
-      Class-level creation was unsafe.
-    - ``3.10-3.11``: ``_LoopBoundMixin`` defers binding to the first
-      ``acquire()``. Construction is safe; the lock binds on first use
-      and then rejects any other event loop. Tests that spin up a
-      fresh loop per function must reset this attribute to a new
-      ``asyncio.Lock()`` in an autouse fixture so each test gets an
-      unbound lock.
-    - ``3.12+``: ``_LoopBoundMixin`` removed; every ``acquire()`` calls
-      ``get_running_loop()`` fresh, so there is no caching and no
-      cross-loop errors.
+    A lock created once at class level would therefore break a
+    program that prompts concurrently in one ``asyncio.run()`` and
+    then again in a second ``asyncio.run()``. ``_get_console_lock()``
+    avoids this by replacing the lock whenever the running loop is not
+    the one the current lock was created in.
 
-    This project requires ``>=3.11``, so class-level creation is safe
-    in production (all agents run as ``create_task()`` coroutines
-    within a single ``asyncio.run()``). See
-    ``tests/tools/test_default.py::reset_console_lock`` for the
-    autouse fixture that handles 3.11 test isolation.
+    Prompts are serialized within one event loop. Event loops that
+    run at the same time in different threads are not serialized
+    against each other.
 
     Attributes:
         agent_name (str | None): Label shown in the panel title, e.g.
@@ -184,10 +180,10 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
             default ``"Human Input"`` title.
     """
 
-    # Class-level lock — all instances share one stdin, so one lock
-    # suffices. See the class docstring for version-specific binding
-    # behaviour.
-    _console_lock: asyncio.Lock = asyncio.Lock()
+    # One lock for all instances, since they share one stdin. It is
+    # created lazily, per running event loop. See the class docstring.
+    _console_lock: ClassVar[asyncio.Lock | None] = None
+    _console_lock_loop: ClassVar[asyncio.AbstractEventLoop | None] = None
 
     def __init__(self, agent_name: str | None = None) -> None:
         """Initialize with an optional agent-name label.
@@ -198,6 +194,23 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
                 None.
         """
         self.agent_name = agent_name
+
+    @classmethod
+    def _get_console_lock(cls) -> asyncio.Lock:
+        """Return the console lock of the running event loop.
+
+        There is no ``await`` between the check and the assignment, so
+        two coroutines in one loop always get the same lock.
+
+        Returns:
+            asyncio.Lock: The lock shared by all instances in the
+                running event loop.
+        """
+        loop = asyncio.get_running_loop()
+        if cls._console_lock is None or cls._console_lock_loop is not loop:
+            cls._console_lock = asyncio.Lock()
+            cls._console_lock_loop = loop
+        return cls._console_lock
 
     @property
     def name(self) -> str:
@@ -248,7 +261,7 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
     ) -> ToolCallResult:
         """Acquire the console lock, then prompt the human in a thread.
 
-        Serializes concurrent prompts via ``_console_lock`` and runs
+        Serializes concurrent prompts via the console lock and runs
         ``_prompt_human`` in a worker thread so the event loop stays free
         while waiting for stdin.
 
@@ -278,7 +291,7 @@ class SharedConsoleHumanInputTool(AsyncBaseTool):
         prompt = tool_call.arguments["prompt"]
         choices: list[str] | None = tool_call.arguments.get("choices")
         try:
-            async with SharedConsoleHumanInputTool._console_lock:
+            async with self._get_console_lock():
                 response = await asyncio.to_thread(
                     _prompt_human,
                     prompt,

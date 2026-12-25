@@ -1,8 +1,13 @@
 """Unit tests for default tools."""
 
 import asyncio
+import json
+import os
+import subprocess
+import sys
 import threading
 import time
+import warnings
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -10,6 +15,7 @@ from unittest.mock import patch
 import pytest
 
 from llm_agents_from_scratch.data_structures import ToolCall
+from llm_agents_from_scratch.errors import UnsandboxedCodeExecutionWarning
 from llm_agents_from_scratch.tools.default import (
     DEFAULT_TOOLS,
     HumanInputTool,
@@ -18,6 +24,11 @@ from llm_agents_from_scratch.tools.default import (
     SharedConsoleHumanInputTool,
 )
 from llm_agents_from_scratch.tools.default.human_input import _prompt_human
+from llm_agents_from_scratch.tools.default.interpreter import (
+    DEFAULT_MAX_OUTPUT_CHARS,
+    DEFAULT_TIMEOUT,
+    PASSTHROUGH_ENV_VARS,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -273,6 +284,313 @@ def test_python_interpreter_tool_passes_stdin(tmp_path: Path) -> None:
 
     assert result.error is False
     assert "hello stdin" in result.content
+
+
+def test_python_interpreter_tool_defaults() -> None:
+    tool = PythonInterpreterTool()
+
+    assert tool.timeout == DEFAULT_TIMEOUT
+    assert tool.max_output_chars == DEFAULT_MAX_OUTPUT_CHARS
+
+
+def test_python_interpreter_tool_timeout_returns_error(tmp_path: Path) -> None:
+    tool = PythonInterpreterTool(timeout=0.5)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import time\ntime.sleep(60)",
+            "cwd": str(tmp_path),
+        },
+    )
+
+    started = time.monotonic()
+    result = tool(tool_call=tool_call)
+    elapsed = time.monotonic() - started
+
+    assert result.error is True
+    details = json.loads(result.content)
+    assert details["error_type"] == "TimeoutError"
+    assert "0.5 seconds" in details["message"]
+    assert elapsed < 30  # noqa: PLR2004
+    # the temp file holding the inline code is still cleaned up
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_python_interpreter_tool_timeout_can_be_disabled() -> None:
+    tool = PythonInterpreterTool(timeout=None)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('done')"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    assert result.content.strip() == "done"
+
+
+def test_python_interpreter_tool_hides_api_keys_from_script(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    secrets = {
+        "OLLAMA_API_KEY": "dummy-ollama",
+        "OPENAI_API_KEY": "dummy-openai",
+        "ANTHROPIC_API_KEY": "dummy-anthropic",
+        "GEMINI_API_KEY": "dummy-gemini",
+        "SOME_OTHER_VARIABLE": "dummy-other",
+    }
+    for name, value in secrets.items():
+        monkeypatch.setenv(name, value)
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import json, os\nprint(json.dumps(dict(os.environ)))",
+        },
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    script_env = json.loads(result.content)
+    for name, value in secrets.items():
+        assert name not in script_env
+        assert value not in result.content
+    assert script_env["PATH"] == os.environ["PATH"]
+    assert script_env["PYTHONIOENCODING"] == "utf-8"
+    assert set(script_env) - set(PASSTHROUGH_ENV_VARS) <= {
+        "PYTHONIOENCODING",
+        # set by the interpreter itself at startup, not inherited
+        "LC_CTYPE",
+        "__CF_USER_TEXT_ENCODING",
+    }
+
+
+def test_python_interpreter_tool_non_ascii_round_trip() -> None:
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import sys\nprint('café 💡 ' + sys.stdin.read())",
+            "stdin": "naïve",
+        },
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    assert result.content.strip() == "café 💡 naïve"
+
+
+def test_python_interpreter_tool_works_under_a_non_utf8_locale(
+    tmp_path: Path,
+) -> None:
+    """The caller's locale must not decide how script output is decoded.
+
+    Runs the tool from a parent interpreter in the ASCII ``C`` locale,
+    where the scrubbed environment would otherwise leave parent and
+    script disagreeing about the encoding.
+    """
+    parent = tmp_path / "parent.py"
+    parent.write_text(
+        "import locale\n"
+        "from llm_agents_from_scratch.data_structures import ToolCall\n"
+        "from llm_agents_from_scratch.tools.default import (\n"
+        "    PythonInterpreterTool,\n"
+        ")\n"
+        "tool = PythonInterpreterTool()\n"
+        "result = tool(tool_call=ToolCall(\n"
+        "    tool_name=tool.name,\n"
+        "    arguments={\n"
+        "        'code': 'import sys\\n'\n"
+        "                'print(\"' + chr(233) + chr(128161) + '\"'\n"
+        "                ' + sys.stdin.read())',\n"
+        "        'cwd': r'" + str(tmp_path / "work") + "',\n"
+        "        'stdin': chr(239),\n"
+        "    },\n"
+        "))\n"
+        "print(locale.getpreferredencoding(False))\n"
+        "print(result.error, ascii(result.content))\n",
+        encoding="utf-8",
+    )
+    env = {
+        name: os.environ[name]
+        for name in ("PATH", "HOME", "SYSTEMROOT")
+        if name in os.environ
+    }
+    env |= {"LC_ALL": "C", "PYTHONCOERCECLOCALE": "0"}
+    (tmp_path / "work").mkdir()
+
+    completed = subprocess.run(
+        [sys.executable, "-X", "utf8=0", str(parent)],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    parent_encoding, outcome = completed.stdout.splitlines()[-2:]
+    if "utf" in parent_encoding.lower():  # pragma: no cover
+        pytest.skip("could not get a non-UTF-8 parent on this platform")
+    assert outcome == "False '\\xe9\\U0001f4a1\\xef\\n'"
+    # the inline script's temp file is gone
+    assert list((tmp_path / "work").iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"max_output_chars": -1}, {"timeout": 0}, {"timeout": -5}],
+)
+def test_python_interpreter_tool_rejects_invalid_limits(
+    kwargs: dict[str, Any],
+) -> None:
+    with pytest.raises(ValueError, match="|".join(kwargs)):
+        PythonInterpreterTool(**kwargs)
+
+
+def test_python_interpreter_tool_zero_output_cap_returns_only_marker() -> None:
+    tool = PythonInterpreterTool(max_output_chars=0)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('hello')"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.content == "...[TRUNCATED]"
+
+
+async def test_python_interpreter_tool_warns_exactly_once_per_process(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(PythonInterpreterTool, "_warned", False)
+    first, second = PythonInterpreterTool(), PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('ok')"},
+    )
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        # the way an agent runs a sync tool: in worker threads, at once
+        results = await asyncio.gather(
+            *[
+                asyncio.to_thread(tool, tool_call=tool_call)
+                for tool in (first, second, first, second)
+            ],
+        )
+        results.append(first(tool_call=tool_call))
+
+    assert all(r.content.strip() == "ok" for r in results)
+    unsandboxed = [
+        w for w in caught if w.category is UnsandboxedCodeExecutionWarning
+    ]
+    assert len(unsandboxed) == 1
+    assert "without a sandbox" in str(unsandboxed[0].message)
+
+
+def test_python_interpreter_tool_does_not_warn_before_running_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(PythonInterpreterTool, "_warned", False)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        tool = PythonInterpreterTool()
+        # rejected before anything runs
+        result = tool(
+            tool_call=ToolCall(
+                tool_name="from_scratch__python_interpreter",
+                arguments={},
+            ),
+        )
+
+        missing = tool(
+            tool_call=ToolCall(
+                tool_name="from_scratch__python_interpreter",
+                arguments={"path": "/no/such/script.py"},
+            ),
+        )
+
+    assert result.error is True
+    assert missing.error is True
+    assert "FileNotFoundError" in missing.content
+    # nothing ran, so the one warning is still to come
+    assert caught == []
+    assert PythonInterpreterTool._warned is False
+
+
+def test_python_interpreter_tool_runs_nothing_when_warning_is_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(PythonInterpreterTool, "_warned", False)
+    marker = tmp_path / "ran.txt"
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": f"open(r'{marker}', 'w').close()",
+            "cwd": str(tmp_path),
+        },
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UnsandboxedCodeExecutionWarning)
+        # raises on every call, not only the first
+        for _ in range(2):
+            with pytest.raises(UnsandboxedCodeExecutionWarning):
+                tool(tool_call=tool_call)
+
+    assert PythonInterpreterTool._warned is False
+    assert not marker.exists()
+    # the inline script's temp file is cleaned up all the same
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_python_interpreter_tool_truncates_stdout() -> None:
+    max_chars = 100
+    tool = PythonInterpreterTool(max_output_chars=max_chars)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('x' * 5000)"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    assert result.content == "x" * max_chars + "...[TRUNCATED]"
+
+
+def test_python_interpreter_tool_truncates_stderr_on_failure() -> None:
+    max_chars = 100
+    tool = PythonInterpreterTool(max_output_chars=max_chars)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import sys\nsys.stderr.write('e' * 5000)\nsys.exit(1)",
+        },
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is True
+    details = json.loads(result.content)
+    assert details["error_type"] == "RuntimeError"
+    assert details["message"] == "e" * max_chars + "...[TRUNCATED]"
+
+
+def test_python_interpreter_tool_leaves_short_output_untouched() -> None:
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('x' * 5000)"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.content == "x" * 5000 + "\n"
 
 
 def test_default_tools_contains_python_interpreter_tool() -> None:

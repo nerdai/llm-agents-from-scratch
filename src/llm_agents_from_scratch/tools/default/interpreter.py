@@ -40,6 +40,12 @@ class PythonInterpreterTool(BaseTool):
     (only ``PASSTHROUGH_ENV_VARS`` reach the script, so API keys do
     not), and a cap on the output returned to the LLM.
 
+    The cap protects the LLM's context window, not memory: the script's
+    whole output is still buffered before it is cut.
+
+    Text is exchanged with the script as UTF-8 in both directions,
+    whatever the caller's locale.
+
     Attributes:
         timeout (float | None): Seconds a script may run before it is
             stopped. ``None`` disables the timeout.
@@ -61,7 +67,15 @@ class PythonInterpreterTool(BaseTool):
             max_output_chars (int): Longest stdout, or stderr on
                 failure, returned before truncation. Defaults to
                 20,000.
+
+        Raises:
+            ValueError: If ``timeout`` is not positive, or
+                ``max_output_chars`` is negative.
         """
+        if timeout is not None and timeout <= 0:
+            raise ValueError("`timeout` must be positive, or None.")
+        if max_output_chars < 0:
+            raise ValueError("`max_output_chars` cannot be negative.")
         self.timeout = timeout
         self.max_output_chars = max_output_chars
 
@@ -73,12 +87,18 @@ class PythonInterpreterTool(BaseTool):
 
     @staticmethod
     def _scrubbed_env() -> dict[str, str]:
-        """The caller's environment, reduced to ``PASSTHROUGH_ENV_VARS``."""
-        return {
+        """The caller's environment, reduced to ``PASSTHROUGH_ENV_VARS``.
+
+        Locale variables are among those dropped, so the script's stdio
+        encoding is pinned to UTF-8 to match how its output is decoded.
+        """
+        env = {
             name: os.environ[name]
             for name in PASSTHROUGH_ENV_VARS
             if name in os.environ
         }
+        env["PYTHONIOENCODING"] = "utf-8"
+        return env
 
     @property
     def name(self) -> str:
@@ -195,6 +215,9 @@ class PythonInterpreterTool(BaseTool):
                 check=False,
                 capture_output=True,
                 text=True,
+                # matches PYTHONIOENCODING in the script's environment
+                encoding="utf-8",
+                errors="replace",
                 input=stdin_text,
                 cwd=cwd,
                 env=self._scrubbed_env(),

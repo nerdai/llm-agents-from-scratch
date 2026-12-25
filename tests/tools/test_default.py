@@ -3,6 +3,8 @@
 import asyncio
 import json
 import os
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -353,11 +355,103 @@ def test_python_interpreter_tool_hides_api_keys_from_script(
         assert name not in script_env
         assert value not in result.content
     assert script_env["PATH"] == os.environ["PATH"]
+    assert script_env["PYTHONIOENCODING"] == "utf-8"
     assert set(script_env) - set(PASSTHROUGH_ENV_VARS) <= {
+        "PYTHONIOENCODING",
         # set by the interpreter itself at startup, not inherited
         "LC_CTYPE",
         "__CF_USER_TEXT_ENCODING",
     }
+
+
+def test_python_interpreter_tool_non_ascii_round_trip() -> None:
+    tool = PythonInterpreterTool()
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={
+            "code": "import sys\nprint('café 💡 ' + sys.stdin.read())",
+            "stdin": "naïve",
+        },
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.error is False
+    assert result.content.strip() == "café 💡 naïve"
+
+
+def test_python_interpreter_tool_works_under_a_non_utf8_locale(
+    tmp_path: Path,
+) -> None:
+    """The caller's locale must not decide how script output is decoded.
+
+    Runs the tool from a parent interpreter in the ASCII ``C`` locale,
+    where the scrubbed environment would otherwise leave parent and
+    script disagreeing about the encoding.
+    """
+    parent = tmp_path / "parent.py"
+    parent.write_text(
+        "import locale\n"
+        "from llm_agents_from_scratch.data_structures import ToolCall\n"
+        "from llm_agents_from_scratch.tools.default import (\n"
+        "    PythonInterpreterTool,\n"
+        ")\n"
+        "tool = PythonInterpreterTool()\n"
+        "result = tool(tool_call=ToolCall(\n"
+        "    tool_name=tool.name,\n"
+        "    arguments={\n"
+        "        'code': 'import sys\\n'\n"
+        "                'print(chr(233) + chr(128161) + sys.stdin.read())',\n"
+        "        'stdin': chr(239),\n"
+        "    },\n"
+        "))\n"
+        "print(locale.getpreferredencoding(False))\n"
+        "print(result.error, ascii(result.content))\n",
+        encoding="utf-8",
+    )
+    env = {
+        name: os.environ[name]
+        for name in ("PATH", "HOME", "SYSTEMROOT")
+        if name in os.environ
+    }
+    env |= {"LC_ALL": "C", "PYTHONCOERCECLOCALE": "0"}
+
+    completed = subprocess.run(
+        [sys.executable, "-X", "utf8=0", str(parent)],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    parent_encoding, outcome = completed.stdout.splitlines()[-2:]
+    if "utf" in parent_encoding.lower():  # pragma: no cover
+        pytest.skip("could not get a non-UTF-8 parent on this platform")
+    assert outcome == "False '\\xe9\\U0001f4a1\\xef\\n'"
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"max_output_chars": -1}, {"timeout": 0}, {"timeout": -5}],
+)
+def test_python_interpreter_tool_rejects_invalid_limits(
+    kwargs: dict[str, Any],
+) -> None:
+    with pytest.raises(ValueError, match="|".join(kwargs)):
+        PythonInterpreterTool(**kwargs)
+
+
+def test_python_interpreter_tool_zero_output_cap_returns_only_marker() -> None:
+    tool = PythonInterpreterTool(max_output_chars=0)
+    tool_call = ToolCall(
+        tool_name="from_scratch__python_interpreter",
+        arguments={"code": "print('hello')"},
+    )
+
+    result = tool(tool_call=tool_call)
+
+    assert result.content == "...[TRUNCATED]"
 
 
 def test_python_interpreter_tool_truncates_stdout() -> None:

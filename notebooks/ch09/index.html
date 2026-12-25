@@ -5897,9 +5897,9 @@ The sequence follows the Hailstone (Collatz) rules: odd numbers are tripled and 
 <span class="n">slm</span> <span class="o">=</span> <span class="n">make_llm</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="s2">"small"</span><span class="p">)</span>
 
 <span class="c1"># two subagents, each with its own SharedConsoleHumanInputTool instance</span>
-<span class="c1"># -- but the lock is a CLASS-level asyncio.Lock, so both instances</span>
-<span class="c1"># share it. Dispatched concurrently, their prompts serialize instead</span>
-<span class="c1"># of racing for stdin.</span>
+<span class="c1"># -- but the lock is a CLASS-level threading.Lock, so both instances</span>
+<span class="c1"># share it. Each prompt takes it in its worker thread, so concurrent</span>
+<span class="c1"># prompts serialize instead of racing for stdin.</span>
 <span class="n">hailstone_input_tool</span> <span class="o">=</span> <span class="n">SharedConsoleHumanInputTool</span><span class="p">(</span><span class="n">agent_name</span><span class="o">=</span><span class="s2">"hailstone"</span><span class="p">)</span>
 <span class="n">hailstone_spec</span> <span class="o">=</span> <span class="n">SubAgentSpec</span><span class="p">(</span>
     <span class="n">name</span><span class="o">=</span><span class="s2">"hailstone"</span><span class="p">,</span>
@@ -5953,9 +5953,9 @@ from llm_agents_from_scratch.tools.default import SharedConsoleHumanInputTool
 slm = make_llm(role="small")
 
 # two subagents, each with its own SharedConsoleHumanInputTool instance
-# -- but the lock is a CLASS-level asyncio.Lock, so both instances
-# share it. Dispatched concurrently, their prompts serialize instead
-# of racing for stdin.
+# -- but the lock is a CLASS-level threading.Lock, so both instances
+# share it. Each prompt takes it in its worker thread, so concurrent
+# prompts serialize instead of racing for stdin.
 hailstone_input_tool = SharedConsoleHumanInputTool(agent_name="hailstone")
 hailstone_spec = SubAgentSpec(
     name="hailstone",

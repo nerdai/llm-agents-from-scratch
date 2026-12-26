@@ -12,6 +12,9 @@ from a2a.types import Task as A2ATask
 from a2a.utils.errors import TaskNotFoundError
 
 from llm_agents_from_scratch import LLMAgent
+from llm_agents_from_scratch.a2a.server.constants import (
+    CONTINUE_NOT_SUPPORTED,
+)
 from llm_agents_from_scratch.a2a.server.streaming_executor import (
     StreamingLLMAgentA2AExecutor,
 )
@@ -114,31 +117,33 @@ async def test_execute_enqueues_new_task_when_no_current_task(
 
 
 @pytest.mark.asyncio
-async def test_execute_skips_new_task_when_current_task_set(
+async def test_execute_rejects_when_current_task_set(
     mock_llm: BaseLLM,
 ) -> None:
-    """Tests no Task event is enqueued when context.current_task is set."""
+    """Tests a message for an existing task is rejected, with no rollout."""
     agent = LLMAgent(llm=mock_llm)
     executor = StreamingLLMAgentA2AExecutor(agent=agent)
+    in_flight = MagicMock()
+    executor._task_handlers["t1"] = in_flight
     queue = EventQueueLegacy()
     existing_task = A2ATask(
         id="t1",
         context_id="c1",
-        status=TaskStatus(state=TaskState.TASK_STATE_SUBMITTED),
+        status=TaskStatus(state=TaskState.TASK_STATE_WORKING),
     )
     context = _context(current_task=existing_task)
 
-    with patch.object(LLMAgent.TaskHandler, "get_next_step") as mock_next_step:
-        mock_next_step.side_effect = [
-            TaskStep(task_id="x", instruction="do the thing"),
-            TaskResult(task_id="x", content="the answer"),
-        ]
+    with patch.object(LLMAgent, "run_supervised") as mock_run:
         await executor.execute(context, queue)
 
     events = await _drain(queue)
 
-    task_events = [e for e in events if type(e).__name__ == "Task"]
-    assert len(task_events) == 0
+    mock_run.assert_not_called()
+    assert executor._task_handlers == {"t1": in_flight}
+    assert [type(e).__name__ for e in events] == ["TaskStatusUpdateEvent"]
+    status = events[0].status
+    assert status.state == TaskState.TASK_STATE_REJECTED
+    assert status.message.parts[0].text == CONTINUE_NOT_SUPPORTED
 
 
 @pytest.mark.asyncio

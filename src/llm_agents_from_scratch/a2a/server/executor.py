@@ -21,9 +21,13 @@ from a2a.utils.errors import TaskNotFoundError
 
 from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
+    TASK_FAILED_TEMPLATE,
 )
 from llm_agents_from_scratch.agent.llm_agent import LLMAgent
 from llm_agents_from_scratch.data_structures import Task
+from llm_agents_from_scratch.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class LLMAgentA2AExecutor(AgentExecutor):
@@ -95,6 +99,13 @@ class LLMAgentA2AExecutor(AgentExecutor):
         finished successfully, leaving that producer task running —
         parked awaiting a request that will never come.
 
+        A run that raises, including while the agent is setting the run
+        up, is reported ``TASK_STATE_FAILED`` with a generic message
+        naming only the exception type (``TASK_FAILED_TEMPLATE``). The
+        exception text can hold internal paths, URLs or provider error
+        details, so it is never sent to the remote caller; the full
+        exception is logged server-side with the A2A task id instead.
+
         Continuing an existing task is not supported: every run starts a
         fresh rollout, so there is nothing to resume. When
         ``context.current_task`` is set (the message names a task the
@@ -129,14 +140,16 @@ class LLMAgentA2AExecutor(AgentExecutor):
         await updater.start_work()
 
         instruction = context.get_user_input()
-        task_handler = self.agent.run(Task(instruction=instruction))
-        self._task_handlers[a2a_task.id] = task_handler
         try:
+            task_handler = self.agent.run(Task(instruction=instruction))
+            self._task_handlers[a2a_task.id] = task_handler
             result = await task_handler
         except Exception as e:
+            logger.exception("A2A task %s failed.", a2a_task.id)
+            failure = TASK_FAILED_TEMPLATE.format(error_type=type(e).__name__)
             await updater.failed(
                 message=updater.new_agent_message(
-                    [a2a_helpers.new_text_part(str(e))],
+                    [a2a_helpers.new_text_part(failure)],
                 ),
             )
             return

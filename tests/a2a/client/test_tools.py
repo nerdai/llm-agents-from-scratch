@@ -30,9 +30,11 @@ def _spec(name: str = "researcher") -> A2AAgentSpec:
     card = AgentCard(
         name=name,
         description="A peer agent.",
-        supported_interfaces=[AgentInterface(url="http://peer:9999")],
+        supported_interfaces=[
+            AgentInterface(url="http://peer:9999", protocol_binding="JSONRPC"),
+        ],
     )
-    return A2AAgentSpec.from_agent_card(agent_card=card)
+    return A2AAgentSpec(agent_card=card)
 
 
 def _fake_client(*responses: StreamResponse) -> MagicMock:
@@ -399,11 +401,16 @@ async def test_use_a2a_agent_tool_passes_spec_timeout() -> None:
             super().__init__(*args, **kwargs)
 
     client = _fake_client(StreamResponse(message=Message(role=Role.ROLE_AGENT)))
-    spec = A2AAgentSpec.from_agent_card(
+    spec = A2AAgentSpec(
         agent_card=AgentCard(
             name="researcher",
             description="A peer agent.",
-            supported_interfaces=[AgentInterface(url="http://peer:9999")],
+            supported_interfaces=[
+                AgentInterface(
+                    url="http://peer:9999",
+                    protocol_binding="JSONRPC",
+                ),
+            ],
         ),
         timeout=123.0,
     )

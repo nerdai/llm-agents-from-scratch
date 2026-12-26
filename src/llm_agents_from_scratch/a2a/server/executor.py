@@ -15,7 +15,6 @@ from a2a.types import (
     AgentSkill,
     SecurityRequirement,
     SecurityScheme,
-    TaskState,
 )
 from a2a.utils.constants import PROTOCOL_VERSION_1_0, TransportProtocol
 from a2a.utils.errors import TaskNotFoundError
@@ -135,8 +134,7 @@ class LLMAgentA2AExecutor(AgentExecutor):
         try:
             result = await task_handler
         except Exception as e:
-            await updater.update_status(
-                TaskState.TASK_STATE_FAILED,
+            await updater.failed(
                 message=updater.new_agent_message(
                     [a2a_helpers.new_text_part(str(e))],
                 ),

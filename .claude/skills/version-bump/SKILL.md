@@ -66,7 +66,20 @@ The changelog follows [Keep a Changelog](https://keepachangelog.com/) format.
 ## [<new_version>] - <today_date>
 ```
 
-### 5. Verify changed files
+### 5. Relock the apps that depend on the library by path
+
+`extra/a2a-from-scratch-hailstone` and
+`extra/a2a-from-scratch-hailstone-streaming` depend on the library by path
+(`../..`), so their lockfiles record its version and extras. Left stale, every
+`uv run` in those folders rewrites the lockfile. Relock both with the latest
+`uv`, since an older local `uv` downgrades the lockfile format:
+
+```bash
+(cd extra/a2a-from-scratch-hailstone && uvx uv@latest lock)
+(cd extra/a2a-from-scratch-hailstone-streaming && uvx uv@latest lock)
+```
+
+### 6. Verify changed files
 
 Run `git diff --name-only` and confirm that only the following files are modified:
 
@@ -75,19 +88,22 @@ Run `git diff --name-only` and confirm that only the following files are modifie
 - `pyproject.toml`
 - `src/llm_agents_from_scratch/_version.py`
 - `uv.lock`
+- `extra/a2a-from-scratch-hailstone/uv.lock`
+- `extra/a2a-from-scratch-hailstone-streaming/uv.lock`
 
 If any other files are modified, stop and report them to the user before proceeding.
 
-### 6. Commit
+### 7. Commit
 
-Stage the five files above and commit:
+Stage the seven files above and commit:
 
 ```bash
 git add CHANGELOG.md CITATION.cff pyproject.toml src/llm_agents_from_scratch/_version.py uv.lock
+git add extra/a2a-from-scratch-hailstone/uv.lock extra/a2a-from-scratch-hailstone-streaming/uv.lock
 git commit -m "v<new_version>"
 ```
 
-### 7. Open a pull request
+### 8. Open a pull request
 
 Push the branch and open a PR:
 
@@ -96,9 +112,9 @@ git push -u origin version-bump-<new_version>
 gh pr create --title "version: bump version to v<new_version>" --body ""
 ```
 
-### 8. Confirm
+### 9. Confirm
 
 Print a summary of all changes made:
 - New version
-- Files updated: `pyproject.toml`, `CITATION.cff`, `src/llm_agents_from_scratch/_version.py`, `CHANGELOG.md`
+- Files updated: `pyproject.toml`, `CITATION.cff`, `src/llm_agents_from_scratch/_version.py`, `CHANGELOG.md`, the root `uv.lock` and the two `extra/` lockfiles
 - Branch created and PR URL

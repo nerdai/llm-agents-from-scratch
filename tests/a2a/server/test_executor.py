@@ -1,6 +1,7 @@
 """Unit tests for LLMAgentA2AExecutor."""
 
 import asyncio
+import logging
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -13,6 +14,7 @@ from a2a.utils.errors import TaskNotFoundError
 from llm_agents_from_scratch import LLMAgent
 from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
+    TASK_FAILED,
 )
 from llm_agents_from_scratch.a2a.server.executor import LLMAgentA2AExecutor
 from llm_agents_from_scratch.base.llm import BaseLLM
@@ -144,21 +146,39 @@ async def test_execute_raises_on_missing_message_when_no_current_task(
 
 
 @pytest.mark.asyncio
-async def test_execute_maps_exception_to_failed(mock_llm: BaseLLM) -> None:
-    """Tests an exception during the run publishes FAILED, doesn't raise."""
+async def test_execute_maps_exception_to_failed(
+    mock_llm: BaseLLM,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Tests a failed run sends a generic message and logs the exception."""
     agent = LLMAgent(llm=mock_llm)
     executor = LLMAgentA2AExecutor(agent=agent)
     queue = EventQueueLegacy()
     context = _context()
+    secret = "boom at /srv/internal/path"
 
-    with patch.object(LLMAgent.TaskHandler, "get_next_step") as mock_next_step:
-        mock_next_step.side_effect = RuntimeError("boom")
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(LLMAgent.TaskHandler, "get_next_step") as mock_next_step,
+    ):
+        mock_next_step.side_effect = RuntimeError(secret)
         await executor.execute(context, queue)
 
     events = await _drain(queue)
 
-    statuses = [e.status.state for e in events if hasattr(e, "status")]
-    assert TaskState.TASK_STATE_FAILED in statuses
+    failed = [
+        e.status
+        for e in events
+        if hasattr(e, "status")
+        and e.status.state == TaskState.TASK_STATE_FAILED
+    ]
+    assert len(failed) == 1
+    assert failed[0].message.parts[0].text == TASK_FAILED.format(
+        error_type="RuntimeError",
+    )
+    assert all(secret not in str(e) for e in events)
+    assert "A2A task t1 failed." in caplog.text
+    assert secret in caplog.text
     assert context.task_id not in executor._task_handlers
 
 

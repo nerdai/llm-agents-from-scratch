@@ -5979,7 +5979,7 @@ own_server_process = ensure_from_scratch_hailstone()</div>
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.a2a</span><span class="w"> </span><span class="kn">import</span> <span class="n">A2AAgentSpec</span>
 
-<span class="n">spec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">A2AAgentSpec</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span>
+<span class="n">spec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">A2AAgentSpec</span><span class="o">.</span><span class="n">discover</span><span class="p">(</span>
     <span class="s2">"http://localhost:9200"</span><span class="p">,</span>
     <span class="n">timeout</span><span class="o">=</span><span class="mf">120.0</span><span class="p">,</span>
 <span class="p">)</span>
@@ -5991,7 +5991,7 @@ own_server_process = ensure_from_scratch_hailstone()</div>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-5">from llm_agents_from_scratch.a2a import A2AAgentSpec
 
-spec = await A2AAgentSpec.from_url(
+spec = await A2AAgentSpec.discover(
     "http://localhost:9200",
     timeout=120.0,
 )
@@ -6488,14 +6488,14 @@ default_output_modes: "text/plain"
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.a2a</span><span class="w"> </span><span class="kn">import</span> <span class="n">A2AAgentSpec</span>
 
-<span class="n">own_spec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">A2AAgentSpec</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span>
+<span class="n">own_spec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">A2AAgentSpec</span><span class="o">.</span><span class="n">discover</span><span class="p">(</span>
     <span class="s2">"http://127.0.0.1:9300"</span><span class="p">,</span>
     <span class="n">timeout</span><span class="o">=</span><span class="mf">120.0</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-10">from llm_agents_from_scratch.a2a import A2AAgentSpec
 
-own_spec = await A2AAgentSpec.from_url(
+own_spec = await A2AAgentSpec.discover(
     "http://127.0.0.1:9300",
     timeout=120.0,
 )</div>

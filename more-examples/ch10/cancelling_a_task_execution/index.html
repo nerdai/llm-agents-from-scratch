@@ -5780,7 +5780,7 @@ step below reuses.</p>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.a2a</span><span class="w"> </span><span class="kn">import</span> <span class="n">A2AAgentSpec</span>
 
-<span class="n">spec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">A2AAgentSpec</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="s2">"http://127.0.0.1:9300"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>
+<span class="n">spec</span> <span class="o">=</span> <span class="k">await</span> <span class="n">A2AAgentSpec</span><span class="o">.</span><span class="n">discover</span><span class="p">(</span><span class="s2">"http://127.0.0.1:9300"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">120.0</span><span class="p">)</span>
 
 
 <span class="nd">@asynccontextmanager</span>
@@ -5823,7 +5823,7 @@ from a2a.types import (
 
 from llm_agents_from_scratch.a2a import A2AAgentSpec
 
-spec = await A2AAgentSpec.from_url("http://127.0.0.1:9300", timeout=120.0)
+spec = await A2AAgentSpec.discover("http://127.0.0.1:9300", timeout=120.0)
 
 
 @asynccontextmanager

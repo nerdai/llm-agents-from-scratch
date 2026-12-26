@@ -26,6 +26,9 @@ class A2AAgentSpec:
     value ``UseA2AAgentTool`` presents to the LLM for dispatch. The spec
     holds a fully resolved card, not a lazy reference to one: pass a card
     you already have to the constructor, or fetch one with ``discover``.
+    Treat the card as immutable once the spec is built: the coordinator
+    registers the spec under its ``name`` once, so a card changed later
+    would no longer match that registration.
 
     The spec is pure data: it never constructs or holds a live SDK
     ``Client``. Connecting to the peer is ``UseA2AAgentTool``'s job, done
@@ -36,14 +39,14 @@ class A2AAgentSpec:
     non-pydantic SDK type, so ``BaseModel`` bought only
     ``arbitrary_types_allowed=True`` overhead here.
 
-    ``url`` is where tasks are sent, which can differ from the base URL
-    ``discover`` fetched the card from. A card may also declare gRPC or
-    HTTP+JSON interfaces; they are skipped, because ``UseA2AAgentTool``
-    dispatches over JSON-RPC only. If a card declares several JSON-RPC
-    interfaces, the SDK may select a different one at dispatch based on
-    its protocol-version negotiation rules. For simplicity, ``url`` is the
-    first JSON-RPC interface's URL. Dispatch always uses the card, not
-    ``url``.
+    ``url`` is the URL of the card's first JSON-RPC interface, which can
+    differ from the base URL ``discover`` fetched the card from. A card
+    may also declare gRPC or HTTP+JSON interfaces; they are skipped,
+    because ``UseA2AAgentTool`` dispatches over JSON-RPC only. If a card
+    declares several JSON-RPC interfaces, the SDK may select a different
+    one at dispatch based on its protocol-version negotiation rules.
+    Taking the first is a simplification; dispatch always uses the card,
+    not ``url``.
 
     Attributes:
         name: Registry key for this A2A agent, read from
@@ -142,10 +145,10 @@ class A2AAgentSpec:
         ``A2ACardResolver``. An unreachable peer raises the underlying
         ``httpx`` error to the caller.
 
-        Two URLs are involved. ``base_url`` is where the card is
+        Two URLs are involved. ``base_url`` is where the agent card is
         discovered, at the well-known URI below it. The returned spec's
-        ``url`` is the card's JSON-RPC interface URL, where tasks are
-        sent. They are often the same but may differ.
+        ``url`` is the URL of the first JSON-RPC interface advertised by
+        that card. They are often the same but may differ.
 
         Args:
             base_url: Base URL to resolve the peer's well-known

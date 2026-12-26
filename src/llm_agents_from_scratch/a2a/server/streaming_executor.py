@@ -21,6 +21,11 @@ from a2a.utils.errors import TaskNotFoundError
 from llm_agents_from_scratch.agent.llm_agent import LLMAgent
 from llm_agents_from_scratch.data_structures import Task, TaskResult, TaskStep
 
+CONTINUE_NOT_SUPPORTED = (
+    "This agent does not support continuing an existing task. "
+    "Send the message without a task_id to start a new task."
+)
+
 
 class StreamingLLMAgentA2AExecutor(AgentExecutor):
     """Wraps inbound A2A tasks for an ``LLMAgent``, streaming updates.
@@ -87,6 +92,12 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
         finished successfully, leaving that producer task running —
         parked awaiting a request that will never come.
 
+        Continuing an existing task is not supported: every run starts a
+        fresh rollout, so there is nothing to resume. When
+        ``context.current_task`` is set (the message names a task the
+        server already holds), no rollout starts and the task is
+        reported ``TASK_STATE_FAILED`` with a message saying so.
+
         Args:
             context (RequestContext): The request context containing
                 the task instruction.
@@ -94,14 +105,22 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
                 status/artifact events to.
         """
         if context.current_task:
-            a2a_task = context.current_task
-        else:
-            if context.message is None:
-                raise ValueError(
-                    "RequestContext is missing the user's Message.",
-                )
-            a2a_task = a2a_helpers.new_task_from_user_message(context.message)
-            await event_queue.enqueue_event(a2a_task)
+            task = context.current_task
+            updater = TaskUpdater(event_queue, task.id, task.context_id)
+            await updater.update_status(
+                TaskState.TASK_STATE_FAILED,
+                message=updater.new_agent_message(
+                    [a2a_helpers.new_text_part(CONTINUE_NOT_SUPPORTED)],
+                ),
+            )
+            return
+
+        if context.message is None:
+            raise ValueError(
+                "RequestContext is missing the user's Message.",
+            )
+        a2a_task = a2a_helpers.new_task_from_user_message(context.message)
+        await event_queue.enqueue_event(a2a_task)
 
         updater = TaskUpdater(event_queue, a2a_task.id, a2a_task.context_id)
         await updater.submit()

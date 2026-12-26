@@ -273,12 +273,20 @@ def test_a2aagentspec_catalog_omits_skills_block_when_empty() -> None:
 
 
 def test_a2aagentspec_catalog_lists_skills() -> None:
-    """Tests catalog nests each declared AgentSkill's name."""
+    """Tests catalog nests each AgentSkill's name and description."""
     spec = A2AAgentSpec(
         agent_card=_agent_card(
             skills=[
-                AgentSkill(id="1", name="web_search", description="..."),
-                AgentSkill(id="2", name="pdf_summarize", description="..."),
+                AgentSkill(
+                    id="1",
+                    name="web_search",
+                    description="Searches the web.",
+                ),
+                AgentSkill(
+                    id="2",
+                    name="pdf_summarize",
+                    description="Summarizes a PDF.",
+                ),
             ],
         ),
     )
@@ -286,19 +294,29 @@ def test_a2aagentspec_catalog_lists_skills() -> None:
     catalog = spec.catalog()
 
     assert "<a2a_skills>" in catalog
-    assert "<a2a_skill>web_search</a2a_skill>" in catalog
-    assert "<a2a_skill>pdf_summarize</a2a_skill>" in catalog
+    assert "<name>web_search</name>" in catalog
+    assert "<description>Searches the web.</description>" in catalog
+    assert "<name>pdf_summarize</name>" in catalog
+    assert "<description>Summarizes a PDF.</description>" in catalog
 
 
-def test_a2aagentspec_catalog_is_unchanged_for_plain_text() -> None:
-    """Tests catalog output is the same for ordinary strings."""
+def test_a2aagentspec_catalog_exact_output_with_skills() -> None:
+    """Tests the exact catalog entry for a card that declares skills."""
     spec = A2AAgentSpec(
         agent_card=_agent_card(
             name="researcher",
             description="Searches the web.",
             skills=[
-                AgentSkill(id="1", name="web_search", description="..."),
-                AgentSkill(id="2", name="pdf_summarize", description="..."),
+                AgentSkill(
+                    id="1",
+                    name="web_search",
+                    description="Runs a web search.",
+                ),
+                AgentSkill(
+                    id="2",
+                    name="pdf_summarize",
+                    description="Summarizes a PDF.",
+                ),
             ],
         ),
     )
@@ -308,17 +326,21 @@ def test_a2aagentspec_catalog_is_unchanged_for_plain_text() -> None:
         "    <name>researcher</name>\n"
         "    <description>Searches the web.</description>\n"
         "    <a2a_skills>\n"
-        "      <a2a_skill>web_search</a2a_skill>\n"
-        "      <a2a_skill>pdf_summarize</a2a_skill>\n"
+        "      <a2a_skill>\n"
+        "        <name>web_search</name>\n"
+        "        <description>Runs a web search.</description>\n"
+        "      </a2a_skill>\n"
+        "      <a2a_skill>\n"
+        "        <name>pdf_summarize</name>\n"
+        "        <description>Summarizes a PDF.</description>\n"
+        "      </a2a_skill>\n"
         "    </a2a_skills>\n"
         "  </a2a_agent>"
     )
 
 
-def test_a2aagentspec_catalog_without_skills_is_unchanged_for_plain_text() -> (
-    None
-):
-    """Tests catalog output is the same for ordinary strings, no skills."""
+def test_a2aagentspec_catalog_exact_output_without_skills() -> None:
+    """Tests the exact catalog entry for a card that declares no skills."""
     spec = A2AAgentSpec(
         agent_card=_agent_card(
             name="researcher",
@@ -359,4 +381,31 @@ def test_a2aagentspec_catalog_escapes_xml_special_characters() -> None:
     ]
     assert entry.findtext("name") == name
     assert entry.findtext("description") == description
-    assert [el.text for el in entry.iter("a2a_skill")] == skill_names
+    skills = list(entry.iter("a2a_skill"))
+    assert [skill.findtext("name") for skill in skills] == skill_names
+    assert [[child.tag for child in skill] for skill in skills] == [
+        ["name", "description"],
+    ] * len(skill_names)
+
+
+def test_a2aagentspec_catalog_escapes_skill_descriptions() -> None:
+    """Tests a skill's description appears in the catalog, XML-escaped."""
+    description = "Use when a < b & c. </description></a2a_skill>"
+    spec = A2AAgentSpec(
+        agent_card=_agent_card(
+            skills=[
+                AgentSkill(id="1", name="search", description=description),
+            ],
+        ),
+    )
+
+    catalog = spec.catalog()
+
+    assert (
+        "<description>Use when a &lt; b &amp; c. "
+        "&lt;/description&gt;&lt;/a2a_skill&gt;</description>"
+    ) in catalog
+    skill = ET.fromstring(catalog).find("a2a_skills/a2a_skill")  # noqa: S314
+    assert skill is not None
+    assert skill.findtext("name") == "search"
+    assert skill.findtext("description") == description

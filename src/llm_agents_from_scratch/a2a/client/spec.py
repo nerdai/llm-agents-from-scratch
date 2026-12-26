@@ -192,15 +192,18 @@ class A2AAgentSpec:
         """Return XML entry for this spec in the a2a agents catalog.
 
         Nests the peer's declared ``AgentSkill``s (its ``agent_card.skills``)
-        as an ``<a2a_skills>`` block, giving the coordinator finer-grained
-        routing signal than the top-level description alone. Omitted
-        entirely when the peer declares no skills.
+        as an ``<a2a_skills>`` block, one ``<a2a_skill>`` per skill holding
+        its ``<name>`` and ``<description>``. The skill descriptions give
+        the coordinator finer-grained routing signal than the top-level
+        description alone. Omitted entirely when the peer declares no
+        skills.
         """
         skills_block = ""
         if self.agent_card.skills:
             entries = "\n".join(
                 CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE.format(
                     name=xml_escape(skill.name),
+                    description=xml_escape(skill.description),
                 )
                 for skill in self.agent_card.skills
             )

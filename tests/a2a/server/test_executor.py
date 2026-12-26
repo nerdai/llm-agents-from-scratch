@@ -11,10 +11,10 @@ from a2a.types import Task as A2ATask
 from a2a.utils.errors import TaskNotFoundError
 
 from llm_agents_from_scratch import LLMAgent
-from llm_agents_from_scratch.a2a.server.executor import (
+from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
-    LLMAgentA2AExecutor,
 )
+from llm_agents_from_scratch.a2a.server.executor import LLMAgentA2AExecutor
 from llm_agents_from_scratch.base.llm import BaseLLM
 from llm_agents_from_scratch.data_structures import Task, TaskResult, TaskStep
 

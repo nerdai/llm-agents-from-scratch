@@ -38,8 +38,10 @@ from a2a.types.a2a_pb2 import (
     TaskStatus,
 )
 
-from llm_agents_from_scratch.a2a.server.executor import (
+from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
+)
+from llm_agents_from_scratch.a2a.server.executor import (
     LLMAgentA2AExecutor,
     build_agent_card,
 )

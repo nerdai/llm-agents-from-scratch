@@ -18,13 +18,11 @@ from a2a.types import (
 from a2a.utils.constants import PROTOCOL_VERSION_1_0, TransportProtocol
 from a2a.utils.errors import TaskNotFoundError
 
+from llm_agents_from_scratch.a2a.server.constants import (
+    CONTINUE_NOT_SUPPORTED,
+)
 from llm_agents_from_scratch.agent.llm_agent import LLMAgent
 from llm_agents_from_scratch.data_structures import Task, TaskResult, TaskStep
-
-CONTINUE_NOT_SUPPORTED = (
-    "This agent does not support continuing an existing task. "
-    "Send the message without a task_id to start a new task."
-)
 
 
 class StreamingLLMAgentA2AExecutor(AgentExecutor):

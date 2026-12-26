@@ -12,8 +12,10 @@ from a2a.types import Task as A2ATask
 from a2a.utils.errors import TaskNotFoundError
 
 from llm_agents_from_scratch import LLMAgent
-from llm_agents_from_scratch.a2a.server.streaming_executor import (
+from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
+)
+from llm_agents_from_scratch.a2a.server.streaming_executor import (
     StreamingLLMAgentA2AExecutor,
 )
 from llm_agents_from_scratch.base.llm import BaseLLM

@@ -101,10 +101,10 @@ async def test_execute_enqueues_new_task_when_no_current_task(
 
 
 @pytest.mark.asyncio
-async def test_execute_fails_when_current_task_set(
+async def test_execute_rejects_when_current_task_set(
     mock_llm: BaseLLM,
 ) -> None:
-    """Tests a message for an existing task is failed without a rollout."""
+    """Tests a message for an existing task is rejected, with no rollout."""
     agent = LLMAgent(llm=mock_llm)
     executor = LLMAgentA2AExecutor(agent=agent)
     in_flight = MagicMock()
@@ -126,7 +126,7 @@ async def test_execute_fails_when_current_task_set(
     assert executor._task_handlers == {"t1": in_flight}
     assert [type(e).__name__ for e in events] == ["TaskStatusUpdateEvent"]
     status = events[0].status
-    assert status.state == TaskState.TASK_STATE_FAILED
+    assert status.state == TaskState.TASK_STATE_REJECTED
     assert status.message.parts[0].text == CONTINUE_NOT_SUPPORTED
 
 

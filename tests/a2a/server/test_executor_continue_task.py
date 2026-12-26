@@ -232,10 +232,10 @@ async def test_second_message_while_first_run_is_in_flight(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("executor_cls", EXECUTORS)
-async def test_message_for_stored_non_terminal_task_is_failed(
+async def test_message_for_stored_non_terminal_task_is_rejected(
     executor_cls: type[AgentExecutor],
 ) -> None:
-    """Tests a message naming a stored working task fails with a reason."""
+    """Tests a message naming a stored working task is rejected."""
     llm = _GatedLLM()
     llm.gate.set()
     executor = _counting(executor_cls, llm)
@@ -266,9 +266,9 @@ async def test_message_for_stored_non_terminal_task_is_failed(
     assert llm.rollouts == 0
     assert not executor._task_handlers
     assert isinstance(result, Task)
-    assert result.status.state == TaskState.TASK_STATE_FAILED
+    assert result.status.state == TaskState.TASK_STATE_REJECTED
     assert result.status.message.parts[0].text == CONTINUE_NOT_SUPPORTED
     assert not result.artifacts
     persisted = await store.get("existing", ctx)
     assert persisted is not None
-    assert persisted.status.state == TaskState.TASK_STATE_FAILED
+    assert persisted.status.state == TaskState.TASK_STATE_REJECTED

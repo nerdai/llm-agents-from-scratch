@@ -96,7 +96,7 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
         fresh rollout, so there is nothing to resume. When
         ``context.current_task`` is set (the message names a task the
         server already holds), no rollout starts and the task is
-        reported ``TASK_STATE_FAILED`` with a message saying so.
+        reported ``TASK_STATE_REJECTED`` with a message saying so.
 
         Args:
             context (RequestContext): The request context containing
@@ -105,10 +105,9 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
                 status/artifact events to.
         """
         if context.current_task:
-            task = context.current_task
-            updater = TaskUpdater(event_queue, task.id, task.context_id)
-            await updater.update_status(
-                TaskState.TASK_STATE_FAILED,
+            a2a_task = context.current_task
+            updater = TaskUpdater(event_queue, a2a_task.id, a2a_task.context_id)
+            await updater.reject(
                 message=updater.new_agent_message(
                     [a2a_helpers.new_text_part(CONTINUE_NOT_SUPPORTED)],
                 ),

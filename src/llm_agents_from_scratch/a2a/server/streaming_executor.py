@@ -94,7 +94,8 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
         finished successfully, leaving that producer task running —
         parked awaiting a request that will never come.
 
-        A run that raises is reported ``TASK_STATE_FAILED`` with a
+        A run that raises, including while the agent is setting the run
+        up, is reported ``TASK_STATE_FAILED`` with a
         generic message naming only the exception type (``TASK_FAILED``).
         The exception text can hold internal paths, URLs or provider
         error details, so it is never sent to the remote caller; the full
@@ -134,11 +135,11 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
         await updater.start_work()
 
         instruction = context.get_user_input()
-        task_handler = await self.agent.run_supervised(
-            Task(instruction=instruction),
-        )
-        self._task_handlers[a2a_task.id] = task_handler
         try:
+            task_handler = await self.agent.run_supervised(
+                Task(instruction=instruction),
+            )
+            self._task_handlers[a2a_task.id] = task_handler
             step_result = None
             while not task_handler.done():
                 next_step = await task_handler.get_next_step(step_result)

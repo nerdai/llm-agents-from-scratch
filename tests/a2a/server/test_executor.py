@@ -183,6 +183,36 @@ async def test_execute_maps_exception_to_failed(
 
 
 @pytest.mark.asyncio
+async def test_execute_maps_setup_exception_to_failed(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests a failure while starting the run is also reported generically."""
+    executor = LLMAgentA2AExecutor(agent=LLMAgent(llm=mock_llm))
+    queue = EventQueueLegacy()
+    context = _context()
+    secret = "boom at /srv/internal/path"
+
+    with patch.object(LLMAgent, "run") as mock_run:
+        mock_run.side_effect = RuntimeError(secret)
+        await executor.execute(context, queue)
+
+    events = await _drain(queue)
+
+    failed = [
+        e.status
+        for e in events
+        if hasattr(e, "status")
+        and e.status.state == TaskState.TASK_STATE_FAILED
+    ]
+    assert len(failed) == 1
+    assert failed[0].message.parts[0].text == TASK_FAILED.format(
+        error_type="RuntimeError",
+    )
+    assert all(secret not in str(e) for e in events)
+    assert context.task_id not in executor._task_handlers
+
+
+@pytest.mark.asyncio
 async def test_cancel_raises_task_not_found_for_unknown_id(
     mock_llm: BaseLLM,
 ) -> None:

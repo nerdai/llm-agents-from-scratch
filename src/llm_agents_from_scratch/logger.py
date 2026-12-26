@@ -53,7 +53,13 @@ class ColoredFormatter(logging.Formatter):
         if subagent_name := current_subagent_name.get():
             prefix = f"{Fore.CYAN}[{subagent_name}]{Style.RESET_ALL} "
 
-        return f"{prefix}{colored_levelname} ({logger_name}) :      {log_msg}"
+        formatted = (
+            f"{prefix}{colored_levelname} ({logger_name}) :      {log_msg}"
+        )
+        if record.exc_info:
+            # logger.exception() and exc_info=True: keep the traceback
+            formatted += "\n" + self.formatException(record.exc_info)
+        return formatted
 
 
 def get_logger(name: str | None = None) -> logging.Logger:

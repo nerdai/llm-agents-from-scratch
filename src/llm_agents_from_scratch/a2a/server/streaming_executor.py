@@ -158,8 +158,7 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
                     case TaskResult():
                         await task_handler.complete(next_step)
         except Exception as e:
-            await updater.update_status(
-                TaskState.TASK_STATE_FAILED,
+            await updater.failed(
                 message=updater.new_agent_message(
                     [a2a_helpers.new_text_part(str(e))],
                 ),

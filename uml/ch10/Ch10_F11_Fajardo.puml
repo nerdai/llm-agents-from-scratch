@@ -22,7 +22,7 @@ activate tool
 
 tool -> tool : _a2a_agents_registry[name]
 hnote left #lightblue: 2
-note left of tool: reads url, headers,\nagent_card, timeout
+note left of tool: reads agent_card, headers,\ntimeout (the SDK picks the\nURL from the card)
 
 tool -> tool : opens httpx.AsyncClient\nand A2A client
 hnote left #lightblue: 3

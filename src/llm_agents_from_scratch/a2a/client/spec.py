@@ -3,6 +3,7 @@
 import httpx
 from a2a.client import A2ACardResolver
 from a2a.types import AgentCard
+from a2a.utils.constants import TransportProtocol
 from typing_extensions import Self
 
 from llm_agents_from_scratch.errors import A2AAgentCardMissingInterfaceError
@@ -17,43 +18,43 @@ from .constants import (
 class A2AAgentSpec:
     """Specification for a registered A2A peer agent.
 
-    Each ``A2AAgentSpec`` entry registers a remote A2A-compliant peer under
-    ``name``, derived directly from ``agent_card.name`` — there is no
-    separate local alias, since the card is remote/peer-controlled data
-    like the rest of the spec's inputs. ``name`` serves as the registry key
-    on the coordinator and as the enum value ``UseA2AAgentTool`` presents
-    to the LLM for dispatch. Discovery (fetching the peer's ``AgentCard``)
-    is eager, at spec construction — the spec holds a fully resolved card,
-    not a lazy reference to one.
+    Each ``A2AAgentSpec`` entry registers a remote A2A-compliant peer. Its
+    ``name`` and ``url`` are read-only properties derived from
+    ``agent_card`` — there is no separate local alias, since the card is
+    remote/peer-controlled data like the rest of the spec's inputs.
+    ``name`` serves as the registry key on the coordinator and as the enum
+    value ``UseA2AAgentTool`` presents to the LLM for dispatch. The spec
+    holds a fully resolved card, not a lazy reference to one: pass a card
+    you already have to the constructor, or fetch one with ``discover``.
+    Treat the card as immutable once the spec is built: the coordinator
+    registers the spec under its ``name`` once, so a card changed later
+    would no longer match that registration.
 
     The spec is pure data: it never constructs or holds a live SDK
     ``Client``. Connecting to the peer is ``UseA2AAgentTool``'s job, done
-    fresh on each dispatch from this spec's ``url``/``headers``/
-    ``agent_card``.
+    fresh on each dispatch from this spec's ``agent_card``, ``headers``
+    and ``timeout``.
 
     A plain class, not a pydantic ``BaseModel``: ``agent_card`` is a
     non-pydantic SDK type, so ``BaseModel`` bought only
     ``arbitrary_types_allowed=True`` overhead here.
 
-    ``url`` is likewise derived from the card rather than passed
-    independently: it should match
-    ``agent_card.supported_interfaces[0].url``, not the URL ``from_url``
-    fetched the card from — the two can legitimately differ (that's the
-    reason ``supported_interfaces`` exists as a separate list rather than
-    a single top-level field). A card declaring more than one interface is
-    a real possibility the protocol allows for, but this spec doesn't
-    attempt to disambiguate between them — it always takes the first. Our
-    own server (``LLMAgentA2AExecutor``) only ever publishes one, so
-    this is a deliberate simplification, not an oversight.
+    ``url`` is the URL of the card's first JSON-RPC interface, which can
+    differ from the base URL ``discover`` fetched the card from. A card
+    may also declare gRPC or HTTP+JSON interfaces; they are skipped,
+    because ``UseA2AAgentTool`` dispatches over JSON-RPC only. If a card
+    declares several JSON-RPC interfaces, the SDK may select a different
+    one at dispatch based on its protocol-version negotiation rules.
+    Taking the first is a simplification; dispatch always uses the card,
+    not ``url``.
 
     Attributes:
-        name: Registry key for this A2A agent, taken from
+        name: Registry key for this A2A agent, read from
             ``agent_card.name``. Appears as an enum value in
-            ``UseA2AAgentTool``'s dispatch schema.
-        url: Base URL of the remote A2A peer. Should match
-            ``agent_card.supported_interfaces[0].url``.
-        agent_card: The peer's resolved ``AgentCard``, fetched eagerly at
-            construction time.
+            ``UseA2AAgentTool``'s dispatch schema. Read-only.
+        url: URL of the first JSON-RPC interface ``agent_card`` declares.
+            Read-only.
+        agent_card: The peer's resolved ``AgentCard``.
         headers: Optional HTTP headers (e.g. auth) sent on requests to
             this peer, both for card resolution and for dispatch, mirroring
             ``MCPToolProvider.streamable_http_headers``. May carry
@@ -74,8 +75,6 @@ class A2AAgentSpec:
 
     def __init__(
         self,
-        name: str,
-        url: str,
         agent_card: AgentCard,
         headers: dict[str, str] | None = None,
         timeout: float | None = 60.0,
@@ -83,24 +82,46 @@ class A2AAgentSpec:
         """Initialize an A2AAgentSpec.
 
         Args:
-            name: Registry key for this A2A agent, taken from
-                ``agent_card.name``.
-            url: Base URL of the remote A2A peer.
             agent_card: The peer's resolved ``AgentCard``.
             headers: Optional HTTP headers sent on requests to this
                 peer. Defaults to ``None``.
             timeout: Seconds ``UseA2AAgentTool`` allows a dispatch to
                 this peer before timing out. ``None`` disables the
                 timeout entirely. Defaults to ``60.0``.
+
+        Raises:
+            A2AAgentCardMissingInterfaceError: If ``agent_card`` declares
+                no JSON-RPC interface.
         """
-        self.name = name
-        self.url = url
+        if not any(
+            interface.protocol_binding == TransportProtocol.JSONRPC
+            for interface in agent_card.supported_interfaces
+        ):
+            raise A2AAgentCardMissingInterfaceError(
+                f"AgentCard '{agent_card.name}' declares no JSON-RPC "
+                "interface; cannot determine a dispatch URL.",
+            )
         self.agent_card = agent_card
         self.headers = headers
         self.timeout = timeout
 
+    @property
+    def name(self) -> str:
+        """Name of the A2A agent, from its card."""
+        return self.agent_card.name
+
+    @property
+    def url(self) -> str:
+        """URL of the first JSON-RPC interface the card declares."""
+        url: str = next(
+            interface.url
+            for interface in self.agent_card.supported_interfaces
+            if interface.protocol_binding == TransportProtocol.JSONRPC
+        )
+        return url
+
     def __repr__(self) -> str:
-        """Readable repr listing every field."""
+        """Readable repr listing every attribute."""
         return (
             f"{type(self).__name__}("
             f"name={self.name!r}, "
@@ -111,63 +132,27 @@ class A2AAgentSpec:
         )
 
     @classmethod
-    def from_agent_card(
+    async def discover(
         cls,
-        agent_card: AgentCard,
-        headers: dict[str, str] | None = None,
-        timeout: float | None = 60.0,
-    ) -> Self:
-        """Builds a spec from an ``AgentCard`` already in hand.
-
-        Sync — covers cached cards, self-built cards, and test fixtures,
-        with no network access performed here.
-
-        Args:
-            agent_card: The peer's already-resolved ``AgentCard``.
-            headers: Optional HTTP headers sent on requests to this peer.
-            timeout: Seconds ``UseA2AAgentTool`` allows a dispatch to
-                this peer before timing out.
-
-        Returns:
-            A2AAgentSpec: The constructed spec.
-
-        Raises:
-            A2AAgentCardMissingInterfaceError: If ``agent_card`` declares
-                no ``supported_interfaces`` to derive a dispatch URL from.
-        """
-        if not agent_card.supported_interfaces:
-            raise A2AAgentCardMissingInterfaceError(
-                f"AgentCard '{agent_card.name}' declares no "
-                "supported_interfaces; cannot determine a dispatch URL.",
-            )
-        return cls(
-            name=agent_card.name,
-            url=agent_card.supported_interfaces[0].url,
-            agent_card=agent_card,
-            headers=headers,
-            timeout=timeout,
-        )
-
-    @classmethod
-    async def from_url(
-        cls,
-        url: str,
+        base_url: str,
         headers: dict[str, str] | None = None,
         agent_card_path: str | None = None,
         timeout: float | None = 60.0,
     ) -> Self:
-        """Fetches the peer's ``AgentCard`` from ``url``, then builds a spec.
+        """Discovers a peer at ``base_url`` and builds a spec from its card.
 
-        Async — resolves the card over the wire via ``A2ACardResolver``
-        before delegating to ``from_agent_card``. An unreachable peer
-        raises the underlying ``httpx`` error to the caller. ``url`` here
-        is only the card-resolution endpoint — the constructed spec's own
-        ``url`` comes from the fetched card's ``supported_interfaces``
-        instead, which can legitimately differ.
+        Fetches the peer's ``AgentCard`` over the wire via
+        ``A2ACardResolver``. An unreachable peer raises the underlying
+        ``httpx`` error to the caller.
+
+        Two URLs are involved. ``base_url`` is where the agent card is
+        discovered, at the well-known URI below it. The returned spec's
+        ``url`` is the URL of the first JSON-RPC interface advertised by
+        that card. They are often the same but may differ.
 
         Args:
-            url: Base URL to resolve the peer's well-known ``AgentCard``
-                from.
+            base_url: Base URL to resolve the peer's well-known
+                ``AgentCard`` from.
             headers: Optional HTTP headers sent on requests to this peer.
             agent_card_path: Optional override for the well-known agent
                 card path. ``None`` uses the SDK's own default.
@@ -180,7 +165,7 @@ class A2AAgentSpec:
 
         Raises:
             A2AAgentCardMissingInterfaceError: If the fetched card
-                declares no ``supported_interfaces``.
+                declares no JSON-RPC interface.
         """
         async with httpx.AsyncClient(
             headers=headers,
@@ -191,12 +176,12 @@ class A2AAgentSpec:
                 resolver_kwargs["agent_card_path"] = agent_card_path
             resolver = A2ACardResolver(
                 httpx_client=httpx_client,
-                base_url=url,
+                base_url=base_url,
                 **resolver_kwargs,
             )
             agent_card = await resolver.get_agent_card()
 
-        return cls.from_agent_card(
+        return cls(
             agent_card=agent_card,
             headers=headers,
             timeout=timeout,

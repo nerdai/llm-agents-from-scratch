@@ -71,14 +71,14 @@ Configurable via environment variables:
 
 ### Connect from an LLM Agent
 
-Discover the card and register it as a peer via `A2AAgentSpec.from_url()`:
+Discover the card and register it as a peer via `A2AAgentSpec.discover()`:
 
 ```python
 from llm_agents_from_scratch.a2a import A2AAgentSpec
 from llm_agents_from_scratch.agent import LLMAgentBuilder
 from llm_agents_from_scratch.llms.ollama import OllamaLLM
 
-spec = await A2AAgentSpec.from_url("http://localhost:9200")
+spec = await A2AAgentSpec.discover("http://localhost:9200")
 agent = (
     await LLMAgentBuilder()
     .with_llm(OllamaLLM(model="qwen3:14b"))

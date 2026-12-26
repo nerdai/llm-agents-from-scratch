@@ -43,9 +43,9 @@ class A2AAgentSpec:
     ``supported_interfaces`` exists as a separate list rather than a
     single top-level field). A card may also declare gRPC or HTTP+JSON
     interfaces; they are skipped, because ``UseA2AAgentTool`` dispatches
-    over JSON-RPC only. If a card declares several JSON-RPC interfaces
-    for different protocol versions, the SDK client prefers the version
-    1.0 one at dispatch, which may not be the first. Our own server
+    over JSON-RPC only. If a card declares several JSON-RPC interfaces,
+    the SDK may select a different one at dispatch, based on its
+    protocol-version negotiation rules. Our own server
     (``LLMAgentA2AExecutor``) only ever publishes one interface, so
     taking the first is a deliberate simplification, not an oversight.
 

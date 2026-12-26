@@ -5,4 +5,4 @@ CONTINUE_NOT_SUPPORTED = (
     "Send the message without a task_id to start a new task."
 )
 
-TASK_FAILED = "The agent failed to complete the task ({error_type})."
+TASK_FAILED_TEMPLATE = "The agent failed to complete the task ({error_type})."

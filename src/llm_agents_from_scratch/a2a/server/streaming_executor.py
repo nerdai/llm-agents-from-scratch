@@ -20,7 +20,7 @@ from a2a.utils.errors import TaskNotFoundError
 
 from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
-    TASK_FAILED,
+    TASK_FAILED_TEMPLATE,
 )
 from llm_agents_from_scratch.agent.llm_agent import LLMAgent
 from llm_agents_from_scratch.data_structures import Task, TaskResult, TaskStep
@@ -95,10 +95,10 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
         parked awaiting a request that will never come.
 
         A run that raises, including while the agent is setting the run
-        up, is reported ``TASK_STATE_FAILED`` with a
-        generic message naming only the exception type (``TASK_FAILED``).
-        The exception text can hold internal paths, URLs or provider
-        error details, so it is never sent to the remote caller; the full
+        up, is reported ``TASK_STATE_FAILED`` with a generic message
+        naming only the exception type (``TASK_FAILED_TEMPLATE``). The
+        exception text can hold internal paths, URLs or provider error
+        details, so it is never sent to the remote caller; the full
         exception is logged server-side with the A2A task id instead.
 
         Continuing an existing task is not supported: every run starts a
@@ -170,7 +170,7 @@ class StreamingLLMAgentA2AExecutor(AgentExecutor):
                         await task_handler.complete(next_step)
         except Exception as e:
             logger.exception("A2A task %s failed.", a2a_task.id)
-            failure = TASK_FAILED.format(error_type=type(e).__name__)
+            failure = TASK_FAILED_TEMPLATE.format(error_type=type(e).__name__)
             await updater.failed(
                 message=updater.new_agent_message(
                     [a2a_helpers.new_text_part(failure)],

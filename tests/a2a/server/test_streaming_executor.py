@@ -15,7 +15,7 @@ from a2a.utils.errors import TaskNotFoundError
 from llm_agents_from_scratch import LLMAgent
 from llm_agents_from_scratch.a2a.server.constants import (
     CONTINUE_NOT_SUPPORTED,
-    TASK_FAILED,
+    TASK_FAILED_TEMPLATE,
 )
 from llm_agents_from_scratch.a2a.server.streaming_executor import (
     StreamingLLMAgentA2AExecutor,
@@ -189,7 +189,7 @@ async def test_execute_maps_exception_to_failed(
         and e.status.state == TaskState.TASK_STATE_FAILED
     ]
     assert len(failed) == 1
-    assert failed[0].message.parts[0].text == TASK_FAILED.format(
+    assert failed[0].message.parts[0].text == TASK_FAILED_TEMPLATE.format(
         error_type="RuntimeError",
     )
     assert all(secret not in str(e) for e in events)
@@ -221,7 +221,7 @@ async def test_execute_maps_setup_exception_to_failed(
         and e.status.state == TaskState.TASK_STATE_FAILED
     ]
     assert len(failed) == 1
-    assert failed[0].message.parts[0].text == TASK_FAILED.format(
+    assert failed[0].message.parts[0].text == TASK_FAILED_TEMPLATE.format(
         error_type="RuntimeError",
     )
     assert all(secret not in str(e) for e in events)

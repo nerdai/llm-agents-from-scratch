@@ -261,13 +261,14 @@ the capstone measures what that buys over a single agent.
 [Read Capstone](capstones/three/index.md){ .md-button .md-button--primary }
 </div>
 
-<div class="landing-card landing-card--capstone landing-card--soon" markdown>
-<span class="landing-badge">Coming soon</span>
-
+<div class="landing-card landing-card--capstone" markdown>
 ### :material-scale-balance: Evaluating MAS and Single-Agent Systems
 
-A reusable method for judging when a multi-agent system
-earns its extra cost over a single agent.
+Extract a knowledge base from 18 airline annual reports with a single
+agent and with a research harness, then compare them with an answer key,
+a grounding check, an LLM judge and cost.
+
+[Read Capstone](capstones/three/capstone_3_overview.md){ .md-button .md-button--primary }
 </div>
 
 <div class="landing-card landing-card--capstone landing-card--soon" markdown>

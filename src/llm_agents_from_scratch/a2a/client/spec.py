@@ -7,6 +7,7 @@ from a2a.utils.constants import TransportProtocol
 from typing_extensions import Self
 
 from llm_agents_from_scratch.errors import A2AAgentCardMissingInterfaceError
+from llm_agents_from_scratch.utils import xml_escape
 
 from .constants import (
     CATALOG_A2A_SKILLS_TEMPLATE,
@@ -198,12 +199,14 @@ class A2AAgentSpec:
         skills_block = ""
         if self.agent_card.skills:
             entries = "\n".join(
-                CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE.format(name=skill.name)
+                CATALOG_INDIVIDUAL_A2A_SKILL_TEMPLATE.format(
+                    name=xml_escape(skill.name),
+                )
                 for skill in self.agent_card.skills
             )
             skills_block = CATALOG_A2A_SKILLS_TEMPLATE.format(skills=entries)
         return CATALOG_SPEC_TEMPLATE.format(
-            name=self.name,
-            description=self.agent_card.description,
+            name=xml_escape(self.name),
+            description=xml_escape(self.agent_card.description),
             skills=skills_block,
         )

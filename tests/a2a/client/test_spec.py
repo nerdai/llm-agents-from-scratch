@@ -32,10 +32,10 @@ def _agent_card(
     )
 
 
-def test_a2aagentspec_from_agent_card() -> None:
-    """Tests A2AAgentSpec.from_agent_card builds a spec with no I/O."""
+def test_a2aagentspec_init() -> None:
+    """Tests A2AAgentSpec builds from a card in hand, with no I/O."""
     card = _agent_card(name="researcher")
-    spec = A2AAgentSpec.from_agent_card(agent_card=card)
+    spec = A2AAgentSpec(agent_card=card)
 
     assert spec.name == "researcher"
     assert spec.url == DISPATCH_URL
@@ -44,10 +44,10 @@ def test_a2aagentspec_from_agent_card() -> None:
     assert spec.timeout == 60.0  # noqa: PLR2004
 
 
-def test_a2aagentspec_from_agent_card_with_headers() -> None:
-    """Tests A2AAgentSpec.from_agent_card stores explicit headers."""
+def test_a2aagentspec_init_with_headers() -> None:
+    """Tests A2AAgentSpec stores explicit headers."""
     card = _agent_card()
-    spec = A2AAgentSpec.from_agent_card(
+    spec = A2AAgentSpec(
         agent_card=card,
         headers={"Authorization": "Bearer token"},
     )
@@ -55,10 +55,10 @@ def test_a2aagentspec_from_agent_card_with_headers() -> None:
     assert spec.headers == {"Authorization": "Bearer token"}
 
 
-def test_a2aagentspec_from_agent_card_with_timeout() -> None:
-    """Tests A2AAgentSpec.from_agent_card stores an explicit timeout."""
+def test_a2aagentspec_init_with_timeout() -> None:
+    """Tests A2AAgentSpec stores an explicit timeout."""
     card = _agent_card()
-    spec = A2AAgentSpec.from_agent_card(agent_card=card, timeout=120.0)
+    spec = A2AAgentSpec(agent_card=card, timeout=120.0)
 
     assert spec.timeout == 120.0  # noqa: PLR2004
 
@@ -67,7 +67,7 @@ def _interface(url: str, binding: str) -> AgentInterface:
     return AgentInterface(url=url, protocol_binding=binding)
 
 
-def test_a2aagentspec_from_agent_card_uses_first_jsonrpc_interface() -> None:
+def test_a2aagentspec_url_is_first_jsonrpc_interface() -> None:
     """Tests url is taken from the first of multiple JSON-RPC interfaces."""
     card = _agent_card(
         supported_interfaces=[
@@ -75,12 +75,12 @@ def test_a2aagentspec_from_agent_card_uses_first_jsonrpc_interface() -> None:
             _interface("http://second:9999", TransportProtocol.JSONRPC),
         ],
     )
-    spec = A2AAgentSpec.from_agent_card(agent_card=card)
+    spec = A2AAgentSpec(agent_card=card)
 
     assert spec.url == "http://first:9999"
 
 
-async def test_a2aagentspec_from_agent_card_skips_other_bindings() -> None:
+async def test_a2aagentspec_url_skips_other_bindings() -> None:
     """Tests url is the JSON-RPC one the SDK client also dispatches to."""
     card = _agent_card(
         supported_interfaces=[
@@ -88,7 +88,7 @@ async def test_a2aagentspec_from_agent_card_skips_other_bindings() -> None:
             _interface("http://jsonrpc:9999", TransportProtocol.JSONRPC),
         ],
     )
-    spec = A2AAgentSpec.from_agent_card(agent_card=card)
+    spec = A2AAgentSpec(agent_card=card)
 
     assert spec.url == "http://jsonrpc:9999"
 
@@ -106,27 +106,36 @@ async def test_a2aagentspec_from_agent_card_skips_other_bindings() -> None:
     ],
     ids=["none", "grpc-only", "http-json-only"],
 )
-def test_a2aagentspec_from_agent_card_raises_on_no_jsonrpc_interface(
+def test_a2aagentspec_init_raises_on_no_jsonrpc_interface(
     supported_interfaces: list[AgentInterface],
 ) -> None:
-    """Tests a card with no JSON-RPC interface raises a clear error."""
+    """Tests a card with no JSON-RPC interface fails at construction."""
     card = _agent_card(supported_interfaces=supported_interfaces)
 
     with pytest.raises(
         A2AAgentCardMissingInterfaceError,
         match="'peer' declares no JSON-RPC interface",
     ):
-        A2AAgentSpec.from_agent_card(agent_card=card)
+        A2AAgentSpec(agent_card=card)
+
+
+@pytest.mark.parametrize("attribute", ["name", "url"])
+def test_a2aagentspec_derived_attributes_are_read_only(
+    attribute: str,
+) -> None:
+    """Tests name and url cannot drift from the card."""
+    spec = A2AAgentSpec(agent_card=_agent_card())
+
+    with pytest.raises(AttributeError):
+        setattr(spec, attribute, "other")
 
 
 def test_a2aagentspec_has_no_client_field() -> None:
     """Tests A2AAgentSpec never holds a live SDK client (Decision #783)."""
     card = _agent_card()
-    spec = A2AAgentSpec.from_agent_card(agent_card=card)
+    spec = A2AAgentSpec(agent_card=card)
 
     assert set(vars(spec).keys()) == {
-        "name",
-        "url",
         "headers",
         "agent_card",
         "timeout",
@@ -136,7 +145,7 @@ def test_a2aagentspec_has_no_client_field() -> None:
 def test_a2aagentspec_repr() -> None:
     """Tests __repr__ surfaces every field."""
     card = _agent_card(name="researcher")
-    spec = A2AAgentSpec.from_agent_card(agent_card=card, timeout=99.0)
+    spec = A2AAgentSpec(agent_card=card, timeout=99.0)
 
     text = repr(spec)
 
@@ -149,8 +158,8 @@ def test_a2aagentspec_repr() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a2aagentspec_from_url() -> None:
-    """Tests A2AAgentSpec.from_url resolves the card then delegates."""
+async def test_a2aagentspec_discover() -> None:
+    """Tests discover fetches the card and builds a spec from it."""
     card = _agent_card(name="researcher")
 
     with patch(
@@ -158,7 +167,7 @@ async def test_a2aagentspec_from_url() -> None:
         new_callable=AsyncMock,
         return_value=card,
     ) as mock_get_agent_card:
-        spec = await A2AAgentSpec.from_url(url="http://resolve-here:8888")
+        spec = await A2AAgentSpec.discover(base_url="http://resolve-here:8888")
 
     mock_get_agent_card.assert_awaited_once()
     assert spec.name == "researcher"
@@ -169,8 +178,8 @@ async def test_a2aagentspec_from_url() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a2aagentspec_from_url_passes_headers_and_card_path() -> None:
-    """Tests A2AAgentSpec.from_url forwards headers and agent_card_path."""
+async def test_a2aagentspec_discover_passes_headers_and_card_path() -> None:
+    """Tests A2AAgentSpec.discover forwards headers and agent_card_path."""
     card = _agent_card()
     captured: dict[str, object] = {}
 
@@ -188,8 +197,8 @@ async def test_a2aagentspec_from_url_passes_headers_and_card_path() -> None:
             return_value=card,
         ),
     ):
-        await A2AAgentSpec.from_url(
-            url="http://127.0.0.1:9999",
+        await A2AAgentSpec.discover(
+            base_url="http://127.0.0.1:9999",
             headers={"Authorization": "Bearer token"},
             agent_card_path="/custom/card.json",
         )
@@ -199,8 +208,8 @@ async def test_a2aagentspec_from_url_passes_headers_and_card_path() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a2aagentspec_from_url_passes_timeout_to_httpx_client() -> None:
-    """Tests from_url's card-resolution client receives spec.timeout."""
+async def test_a2aagentspec_discover_passes_timeout_to_httpx_client() -> None:
+    """Tests discover's card-resolution client receives spec.timeout."""
     card = _agent_card()
     captured_kwargs: dict[str, object] = {}
     real_init = httpx.AsyncClient.__init__
@@ -217,8 +226,8 @@ async def test_a2aagentspec_from_url_passes_timeout_to_httpx_client() -> None:
             return_value=card,
         ),
     ):
-        spec = await A2AAgentSpec.from_url(
-            url="http://127.0.0.1:9999",
+        spec = await A2AAgentSpec.discover(
+            base_url="http://127.0.0.1:9999",
             timeout=99.0,
         )
 
@@ -227,7 +236,7 @@ async def test_a2aagentspec_from_url_passes_timeout_to_httpx_client() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a2aagentspec_from_url_propagates_connection_error() -> None:
+async def test_a2aagentspec_discover_propagates_connection_error() -> None:
     """Tests an unreachable peer raises to the caller (Decision #783/#8)."""
     with (
         patch(
@@ -237,12 +246,12 @@ async def test_a2aagentspec_from_url_propagates_connection_error() -> None:
         ),
         pytest.raises(httpx.ConnectError, match="unreachable"),
     ):
-        await A2AAgentSpec.from_url(url="http://127.0.0.1:9999")
+        await A2AAgentSpec.discover(base_url="http://127.0.0.1:9999")
 
 
 def test_a2aagentspec_catalog() -> None:
     """Tests A2AAgentSpec.catalog renders agent_card name and description."""
-    spec = A2AAgentSpec.from_agent_card(
+    spec = A2AAgentSpec(
         agent_card=_agent_card(
             name="researcher",
             description="Searches the web.",
@@ -257,14 +266,14 @@ def test_a2aagentspec_catalog() -> None:
 
 def test_a2aagentspec_catalog_omits_skills_block_when_empty() -> None:
     """Tests catalog has no <a2a_skills> block when the card has none."""
-    spec = A2AAgentSpec.from_agent_card(agent_card=_agent_card())
+    spec = A2AAgentSpec(agent_card=_agent_card())
 
     assert "<a2a_skills>" not in spec.catalog()
 
 
 def test_a2aagentspec_catalog_lists_skills() -> None:
     """Tests catalog nests each declared AgentSkill's name."""
-    spec = A2AAgentSpec.from_agent_card(
+    spec = A2AAgentSpec(
         agent_card=_agent_card(
             skills=[
                 AgentSkill(id="1", name="web_search", description="..."),

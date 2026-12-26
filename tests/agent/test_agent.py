@@ -693,7 +693,7 @@ def _a2a_spec(name: str) -> A2AAgentSpec:
             AgentInterface(url="http://peer:9999", protocol_binding="JSONRPC"),
         ],
     )
-    return A2AAgentSpec.from_agent_card(agent_card=card)
+    return A2AAgentSpec(agent_card=card)
 
 
 def test_llm_agent_init_with_a2a_agents(mock_llm: BaseLLM) -> None:

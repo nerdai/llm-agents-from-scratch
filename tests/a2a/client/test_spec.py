@@ -4,7 +4,9 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 import pytest
+from a2a.client import create_client
 from a2a.types import AgentCard, AgentInterface, AgentSkill
+from a2a.utils.constants import TransportProtocol
 
 from llm_agents_from_scratch.a2a import A2AAgentSpec
 from llm_agents_from_scratch.errors import A2AAgentCardMissingInterfaceError
@@ -19,7 +21,9 @@ def _agent_card(
     supported_interfaces: list[AgentInterface] | None = None,
 ) -> AgentCard:
     if supported_interfaces is None:
-        supported_interfaces = [AgentInterface(url=DISPATCH_URL)]
+        supported_interfaces = [
+            _interface(DISPATCH_URL, TransportProtocol.JSONRPC),
+        ]
     return AgentCard(
         name=name,
         description=description,
@@ -59,12 +63,16 @@ def test_a2aagentspec_from_agent_card_with_timeout() -> None:
     assert spec.timeout == 120.0  # noqa: PLR2004
 
 
-def test_a2aagentspec_from_agent_card_uses_first_interface() -> None:
-    """Tests url is taken from the first of multiple supported_interfaces."""
+def _interface(url: str, binding: str) -> AgentInterface:
+    return AgentInterface(url=url, protocol_binding=binding)
+
+
+def test_a2aagentspec_from_agent_card_uses_first_jsonrpc_interface() -> None:
+    """Tests url is taken from the first of multiple JSON-RPC interfaces."""
     card = _agent_card(
         supported_interfaces=[
-            AgentInterface(url="http://first:9999"),
-            AgentInterface(url="http://second:9999"),
+            _interface("http://first:9999", TransportProtocol.JSONRPC),
+            _interface("http://second:9999", TransportProtocol.JSONRPC),
         ],
     )
     spec = A2AAgentSpec.from_agent_card(agent_card=card)
@@ -72,13 +80,41 @@ def test_a2aagentspec_from_agent_card_uses_first_interface() -> None:
     assert spec.url == "http://first:9999"
 
 
-def test_a2aagentspec_from_agent_card_raises_on_no_interfaces() -> None:
-    """Tests a card with no supported_interfaces raises a clear error."""
-    card = _agent_card(supported_interfaces=[])
+async def test_a2aagentspec_from_agent_card_skips_other_bindings() -> None:
+    """Tests url is the JSON-RPC one the SDK client also dispatches to."""
+    card = _agent_card(
+        supported_interfaces=[
+            _interface("http://grpc:9999", TransportProtocol.GRPC),
+            _interface("http://jsonrpc:9999", TransportProtocol.JSONRPC),
+        ],
+    )
+    spec = A2AAgentSpec.from_agent_card(agent_card=card)
+
+    assert spec.url == "http://jsonrpc:9999"
+
+    with patch("a2a.client.client_factory.JsonRpcTransport") as transport:
+        await create_client(agent=card)
+    assert transport.call_args.args[2] == spec.url
+
+
+@pytest.mark.parametrize(
+    "supported_interfaces",
+    [
+        [],
+        [_interface("http://grpc:9999", TransportProtocol.GRPC)],
+        [_interface("http://rest:9999", TransportProtocol.HTTP_JSON)],
+    ],
+    ids=["none", "grpc-only", "http-json-only"],
+)
+def test_a2aagentspec_from_agent_card_raises_on_no_jsonrpc_interface(
+    supported_interfaces: list[AgentInterface],
+) -> None:
+    """Tests a card with no JSON-RPC interface raises a clear error."""
+    card = _agent_card(supported_interfaces=supported_interfaces)
 
     with pytest.raises(
         A2AAgentCardMissingInterfaceError,
-        match="declares no supported_interfaces",
+        match="'peer' declares no JSON-RPC interface",
     ):
         A2AAgentSpec.from_agent_card(agent_card=card)
 

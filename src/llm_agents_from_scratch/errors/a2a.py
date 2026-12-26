@@ -10,6 +10,6 @@ class A2AError(LLMAgentsFromScratchError):
 
 
 class A2AAgentCardMissingInterfaceError(A2AError):
-    """Raised when an AgentCard declares no supported interfaces."""
+    """Raised when an AgentCard declares no JSON-RPC interface."""
 
     pass

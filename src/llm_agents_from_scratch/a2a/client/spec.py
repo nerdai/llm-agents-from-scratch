@@ -3,6 +3,7 @@
 import httpx
 from a2a.client import A2ACardResolver
 from a2a.types import AgentCard
+from a2a.utils.constants import TransportProtocol
 from typing_extensions import Self
 
 from llm_agents_from_scratch.errors import A2AAgentCardMissingInterfaceError
@@ -36,22 +37,24 @@ class A2AAgentSpec:
     ``arbitrary_types_allowed=True`` overhead here.
 
     ``url`` is likewise derived from the card rather than passed
-    independently: it should match
-    ``agent_card.supported_interfaces[0].url``, not the URL ``from_url``
-    fetched the card from — the two can legitimately differ (that's the
-    reason ``supported_interfaces`` exists as a separate list rather than
-    a single top-level field). A card declaring more than one interface is
-    a real possibility the protocol allows for, but this spec doesn't
-    attempt to disambiguate between them — it always takes the first. Our
-    own server (``LLMAgentA2AExecutor``) only ever publishes one, so
-    this is a deliberate simplification, not an oversight.
+    independently: it is the URL of the first JSON-RPC interface in
+    ``agent_card.supported_interfaces``, not the URL ``from_url`` fetched
+    the card from — the two can legitimately differ (that's the reason
+    ``supported_interfaces`` exists as a separate list rather than a
+    single top-level field). A card may also declare gRPC or HTTP+JSON
+    interfaces; they are skipped, because ``UseA2AAgentTool`` dispatches
+    over JSON-RPC only. If a card declares several JSON-RPC interfaces
+    for different protocol versions, the SDK client prefers the version
+    1.0 one at dispatch, which may not be the first. Our own server
+    (``LLMAgentA2AExecutor``) only ever publishes one interface, so
+    taking the first is a deliberate simplification, not an oversight.
 
     Attributes:
         name: Registry key for this A2A agent, taken from
             ``agent_card.name``. Appears as an enum value in
             ``UseA2AAgentTool``'s dispatch schema.
-        url: Base URL of the remote A2A peer. Should match
-            ``agent_card.supported_interfaces[0].url``.
+        url: Base URL of the remote A2A peer. ``from_agent_card`` sets it
+            to the URL of the card's first JSON-RPC interface.
         agent_card: The peer's resolved ``AgentCard``, fetched eagerly at
             construction time.
         headers: Optional HTTP headers (e.g. auth) sent on requests to
@@ -120,7 +123,8 @@ class A2AAgentSpec:
         """Builds a spec from an ``AgentCard`` already in hand.
 
         Sync — covers cached cards, self-built cards, and test fixtures,
-        with no network access performed here.
+        with no network access performed here. The spec's ``url`` is that
+        of the first JSON-RPC interface the card declares.
 
         Args:
             agent_card: The peer's already-resolved ``AgentCard``.
@@ -133,16 +137,21 @@ class A2AAgentSpec:
 
         Raises:
             A2AAgentCardMissingInterfaceError: If ``agent_card`` declares
-                no ``supported_interfaces`` to derive a dispatch URL from.
+                no JSON-RPC interface to derive a dispatch URL from.
         """
-        if not agent_card.supported_interfaces:
+        jsonrpc_urls = [
+            interface.url
+            for interface in agent_card.supported_interfaces
+            if interface.protocol_binding == TransportProtocol.JSONRPC
+        ]
+        if not jsonrpc_urls:
             raise A2AAgentCardMissingInterfaceError(
-                f"AgentCard '{agent_card.name}' declares no "
-                "supported_interfaces; cannot determine a dispatch URL.",
+                f"AgentCard '{agent_card.name}' declares no JSON-RPC "
+                "interface; cannot determine a dispatch URL.",
             )
         return cls(
             name=agent_card.name,
-            url=agent_card.supported_interfaces[0].url,
+            url=jsonrpc_urls[0],
             agent_card=agent_card,
             headers=headers,
             timeout=timeout,
@@ -162,7 +171,7 @@ class A2AAgentSpec:
         before delegating to ``from_agent_card``. An unreachable peer
         raises the underlying ``httpx`` error to the caller. ``url`` here
         is only the card-resolution endpoint — the constructed spec's own
-        ``url`` comes from the fetched card's ``supported_interfaces``
+        ``url`` comes from the fetched card's first JSON-RPC interface
         instead, which can legitimately differ.
 
         Args:
@@ -180,7 +189,7 @@ class A2AAgentSpec:
 
         Raises:
             A2AAgentCardMissingInterfaceError: If the fetched card
-                declares no ``supported_interfaces``.
+                declares no JSON-RPC interface.
         """
         async with httpx.AsyncClient(
             headers=headers,

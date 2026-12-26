@@ -1609,7 +1609,9 @@ def _a2a_spec(name: str = "researcher") -> A2AAgentSpec:
     card = AgentCard(
         name=name,
         description="A peer agent.",
-        supported_interfaces=[AgentInterface(url="http://peer:9999")],
+        supported_interfaces=[
+            AgentInterface(url="http://peer:9999", protocol_binding="JSONRPC"),
+        ],
     )
     return A2AAgentSpec.from_agent_card(agent_card=card)
 

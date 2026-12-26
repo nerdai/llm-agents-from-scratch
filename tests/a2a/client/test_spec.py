@@ -300,8 +300,8 @@ def test_a2aagentspec_catalog_lists_skills() -> None:
     assert "<description>Summarizes a PDF.</description>" in catalog
 
 
-def test_a2aagentspec_catalog_is_unchanged_for_plain_text() -> None:
-    """Tests catalog output is the same for ordinary strings."""
+def test_a2aagentspec_catalog_exact_output_with_skills() -> None:
+    """Tests the exact catalog entry for a card that declares skills."""
     spec = A2AAgentSpec(
         agent_card=_agent_card(
             name="researcher",
@@ -339,10 +339,8 @@ def test_a2aagentspec_catalog_is_unchanged_for_plain_text() -> None:
     )
 
 
-def test_a2aagentspec_catalog_without_skills_is_unchanged_for_plain_text() -> (
-    None
-):
-    """Tests catalog output is the same for ordinary strings, no skills."""
+def test_a2aagentspec_catalog_exact_output_without_skills() -> None:
+    """Tests the exact catalog entry for a card that declares no skills."""
     spec = A2AAgentSpec(
         agent_card=_agent_card(
             name="researcher",

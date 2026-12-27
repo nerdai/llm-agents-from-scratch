@@ -2,7 +2,7 @@
 
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 from typing_extensions import Self
 
 from .tool import ToolCall, ToolCallResult
@@ -26,7 +26,6 @@ class ChatMessage(BaseModel):
         tool_calls: Tool calls associated with the message.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
     role: ChatRole
     content: str
     tool_calls: list[ToolCall] | None = None

@@ -16,6 +16,13 @@ class JSONMemoryStore(BaseMemoryStore):
     The full file is read into memory on construction and on ``read_recent``.
     The file is read and written as UTF-8, whatever the caller's locale.
 
+    Note:
+        The store does not detect a file's encoding. A file written
+        before the store used UTF-8, on a machine whose locale encoding
+        is not UTF-8 (for example cp1252 on Windows), must be re-saved
+        as UTF-8 before it is loaded. Otherwise non-ASCII characters
+        fail to decode or are read incorrectly.
+
     Attributes:
         path (Path): Full path to the backing JSONL file (``dir / filename``).
     """

@@ -1799,6 +1799,51 @@ async def test_cancel_also_cancels_background_task(mock_llm: BaseLLM) -> None:
 
 
 @pytest.mark.asyncio
+async def test_repeated_cancel_does_not_interrupt_cleanup(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests a second cancel() leaves the background task's cleanup alone."""
+    started = asyncio.Event()
+    cleanup_started = asyncio.Event()
+    finish_cleanup = asyncio.Event()
+    cleanup = {"completed": False, "interrupted": False}
+
+    async def _get_next_step(*args: Any, **kwargs: Any) -> Any:
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleanup_started.set()
+            try:
+                await finish_cleanup.wait()
+                cleanup["completed"] = True
+            except asyncio.CancelledError:
+                cleanup["interrupted"] = True
+                raise
+
+    agent = LLMAgent(llm=mock_llm)
+    with patch.object(LLMAgent.TaskHandler, "get_next_step", _get_next_step):
+        handler = agent.run(Task(instruction="mock instruction"))
+        await asyncio.wait_for(started.wait(), timeout=1)
+
+        assert handler.cancel() is True
+        await asyncio.wait_for(cleanup_started.wait(), timeout=1)
+        assert handler.cancelled()
+        assert not handler.background_task.done()
+
+        # the handler is done, so this must not reach the background task
+        assert handler.cancel() is False
+        await asyncio.sleep(0)
+        assert not handler.background_task.done()
+
+        finish_cleanup.set()
+        await asyncio.wait([handler.background_task], timeout=1)
+
+    assert cleanup == {"completed": True, "interrupted": False}
+    assert handler.background_task.cancelled()
+
+
+@pytest.mark.asyncio
 async def test_wait_for_timeout_stops_processing_loop(
     mock_llm: BaseLLM,
 ) -> None:

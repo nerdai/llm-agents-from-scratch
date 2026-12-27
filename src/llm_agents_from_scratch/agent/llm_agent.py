@@ -316,6 +316,10 @@ class LLMAgent:
             cannot be interrupted: it finishes, its result is discarded
             and no further step runs.
 
+            Cancelling a handler that is already done does nothing. The
+            background task is left alone, so a repeated ``cancel()``
+            cannot interrupt cleanup still running in it.
+
             Args:
                 msg (Any | None): Optional cancellation message.
 
@@ -323,6 +327,8 @@ class LLMAgent:
                 bool: ``False`` if the handler was already done, ``True``
                     otherwise.
             """
+            if self.done():
+                return False
             background_task = self._background_task
             if background_task is not None and not background_task.done():
                 background_task.cancel(msg)

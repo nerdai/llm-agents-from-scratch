@@ -38,8 +38,9 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
   "a2a-sdk>=1.1.2",
-  "asyncio>=3.4.3",
   "colorama>=0.4.6",
+  "httpx>=0.28.1",
+  "httpx2>=2.10.0",
   "jsonschema>=4.24.0",
   "mcp[cli]>=2.0.0",
   "ollama>=0.5.1",
@@ -52,6 +53,7 @@ dependencies = [
 
 [project.optional-dependencies]
 notebook-utils = [
+  "ipython>=8.37.0",
   "jinja2>=3.1.5",
   "pandas>=2.3.3"
 ]

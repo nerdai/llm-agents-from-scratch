@@ -1300,3 +1300,96 @@ async def test_shared_console_human_input_tool_serializes_prompts() -> None:
 
     assert peak == 1, f"two prompts overlapped (peak={peak}); lock not held"
     assert {r.content for r in results} == {"reply-first", "reply-second"}
+
+
+def test_python_interpreter_tool_relative_path_resolves_against_cwd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Tests a relative path is looked up in cwd, not the caller's cwd."""
+    skill_dir = tmp_path / "skill"
+    (skill_dir / "scripts").mkdir(parents=True)
+    (skill_dir / "scripts" / "x.py").write_text("print('ran from cwd')")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+
+    tool = PythonInterpreterTool()
+    result = tool(
+        tool_call=ToolCall(
+            tool_name="from_scratch__python_interpreter",
+            arguments={"path": "scripts/x.py", "cwd": str(skill_dir)},
+        ),
+    )
+
+    assert result.error is False
+    assert result.content.strip() == "ran from cwd"
+
+
+def test_python_interpreter_tool_relative_path_and_relative_cwd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Tests a relative path works when cwd is itself relative."""
+    (tmp_path / "skill" / "scripts").mkdir(parents=True)
+    (tmp_path / "skill" / "scripts" / "x.py").write_text("print('ok')")
+    monkeypatch.chdir(tmp_path)
+
+    tool = PythonInterpreterTool()
+    result = tool(
+        tool_call=ToolCall(
+            tool_name="from_scratch__python_interpreter",
+            arguments={"path": "scripts/x.py", "cwd": "skill"},
+        ),
+    )
+
+    assert result.error is False
+    assert result.content.strip() == "ok"
+
+
+def test_python_interpreter_tool_relative_path_missing_in_cwd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Tests a script in the caller's cwd is not found when cwd lacks it."""
+    caller_dir = tmp_path / "caller"
+    caller_dir.mkdir()
+    (caller_dir / "x.py").write_text("print('wrong script')")
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    monkeypatch.chdir(caller_dir)
+
+    tool = PythonInterpreterTool()
+    result = tool(
+        tool_call=ToolCall(
+            tool_name="from_scratch__python_interpreter",
+            arguments={"path": "x.py", "cwd": str(work_dir)},
+        ),
+    )
+
+    assert result.error is True
+    assert json.loads(result.content) == {
+        "error_type": "FileNotFoundError",
+        "message": "Script not found: 'x.py'.",
+    }
+
+
+def test_python_interpreter_tool_absolute_path_ignores_cwd(
+    tmp_path: Path,
+) -> None:
+    """Tests an absolute path is used as given when cwd is set."""
+    script = tmp_path / "x.py"
+    script.write_text("print('absolute')")
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+
+    tool = PythonInterpreterTool()
+    result = tool(
+        tool_call=ToolCall(
+            tool_name="from_scratch__python_interpreter",
+            arguments={"path": str(script), "cwd": str(work_dir)},
+        ),
+    )
+
+    assert result.error is False
+    assert result.content.strip() == "absolute"

@@ -302,6 +302,32 @@ class LLMAgent:
                 )
             self._background_task = asyncio_task
 
+        def cancel(self, msg: Any | None = None) -> bool:
+            """Cancel the handler and the background task doing its work.
+
+            A ``TaskHandler`` is a future settled by its background task,
+            the one running the processing loop. Cancelling the future
+            alone would leave that loop running, so the background task
+            is cancelled too. This also covers ``asyncio.wait_for()``
+            timing out and the cancellation of a task that awaits the
+            handler, since both call ``cancel()``.
+
+            A synchronous tool that is already running in a worker thread
+            cannot be interrupted: it finishes, its result is discarded
+            and no further step runs.
+
+            Args:
+                msg (Any | None): Optional cancellation message.
+
+            Returns:
+                bool: ``False`` if the handler was already done, ``True``
+                    otherwise.
+            """
+            background_task = self._background_task
+            if background_task is not None and not background_task.done():
+                background_task.cancel(msg)
+            return super().cancel(msg)
+
         @property
         def _skills_catalog(self) -> str:
             """Return formatted skills catalog, or empty string.

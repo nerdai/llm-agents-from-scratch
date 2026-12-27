@@ -19,6 +19,7 @@ from llm_agents_from_scratch.data_structures.agent import (
     Task,
     TaskResult,
     TaskStep,
+    TaskStepResult,
 )
 from llm_agents_from_scratch.errors import (
     ApprovalNotReceivedError,
@@ -168,6 +169,64 @@ async def test_run_max_steps_reached_error(
     await asyncio.sleep(0.1)  # Let it run
 
     assert isinstance(handler.exception(), MaxStepsReachedError)
+
+
+@pytest.mark.asyncio
+@patch.object(LLMAgent.TaskHandler, "run_step")
+@patch.object(LLMAgent.TaskHandler, "get_next_step")
+async def test_run_one_step_task_completes_with_max_steps_one(
+    mock_get_next_step: AsyncMock,
+    mock_run_step: AsyncMock,
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests max_steps=N lets a task that needs N steps finish."""
+    task = Task(instruction="mock instruction")
+    step = TaskStep(instruction="mock 1", task_id=task.id_)
+    task_result = TaskResult(task_id=task.id_, content="mock result")
+    mock_get_next_step.side_effect = [step, task_result]
+
+    async def _run_step(_: TaskStep) -> TaskStepResult:
+        handler.step_counter += 1
+        return TaskStepResult(task_step_id=step.id_, content="done")
+
+    mock_run_step.side_effect = _run_step
+    agent = LLMAgent(llm=mock_llm)
+
+    handler = agent.run(task, max_steps=1)
+    result = await asyncio.wait_for(handler, timeout=1)
+
+    assert result == task_result
+    assert handler.step_counter == 1
+    mock_run_step.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@patch.object(LLMAgent.TaskHandler, "run_step")
+@patch.object(LLMAgent.TaskHandler, "get_next_step")
+async def test_run_second_step_raises_with_max_steps_one(
+    mock_get_next_step: AsyncMock,
+    mock_run_step: AsyncMock,
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests a task asking for step N+1 raises without running it."""
+    task = Task(instruction="mock instruction")
+    first = TaskStep(instruction="mock 1", task_id=task.id_)
+    second = TaskStep(instruction="mock 2", task_id=task.id_)
+    mock_get_next_step.side_effect = [first, second]
+
+    async def _run_step(_: TaskStep) -> TaskStepResult:
+        handler.step_counter += 1
+        return TaskStepResult(task_step_id=first.id_, content="done")
+
+    mock_run_step.side_effect = _run_step
+    agent = LLMAgent(llm=mock_llm)
+
+    handler = agent.run(task, max_steps=1)
+    with pytest.raises(MaxStepsReachedError, match="Max steps reached."):
+        await asyncio.wait_for(handler, timeout=1)
+
+    assert handler.step_counter == 1
+    mock_run_step.assert_awaited_once_with(first)
 
 
 def test_run_with_skill_no_prompt(mock_llm: BaseLLM) -> None:

@@ -21,6 +21,41 @@ from llm_agents_from_scratch.tools.mcp.tool import MCPTool
 CLOSE_TIMEOUT_SECONDS = 5
 
 
+def test_init_copies_caller_lists() -> None:
+    """Tests `with_*` methods never mutate the lists passed to init."""
+    tools: list[Any] = [MagicMock()]
+    mcp_providers: list[Any] = [MagicMock()]
+    memories: list[Any] = [MagicMock(spec=Memory)]
+    subagents: list[Any] = [MagicMock(spec=SubAgentSpec)]
+    a2a_agents: list[Any] = [MagicMock(spec=A2AAgentSpec)]
+
+    builder = (
+        LLMAgentBuilder(
+            tools=tools,
+            mcp_providers=mcp_providers,
+            memories=memories,
+            subagents=subagents,
+            a2a_agents=a2a_agents,
+        )
+        .with_tool(MagicMock())
+        .with_mcp_provider(MagicMock())
+        .with_memory(MagicMock(spec=Memory))
+        .with_subagent(MagicMock(spec=SubAgentSpec))
+        .with_a2a_agent(MagicMock(spec=A2AAgentSpec))
+    )
+
+    for caller_list, builder_list in [
+        (tools, builder.tools),
+        (mcp_providers, builder.mcp_providers),
+        (memories, builder.memories),
+        (subagents, builder.subagents),
+        (a2a_agents, builder.a2a_agents),
+    ]:
+        assert len(caller_list) == 1
+        assert builder_list[0] is caller_list[0]
+        assert len(builder_list) == 1 + 1
+
+
 def test_init() -> None:
     """Tests init of builder with different patterns."""
     mock_llm = MagicMock()

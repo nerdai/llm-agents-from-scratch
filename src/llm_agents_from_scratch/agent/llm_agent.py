@@ -788,8 +788,11 @@ class LLMAgent:
             Calls ``recall`` on each memory in ``self.llm_agent.memories``
             and stores the formatted string in ``self._recalled_memories``
             for prompt injection during ``run_step``. No-op when no memories
-            are configured. A memory whose ``recall`` fails is skipped and
-            the failure is logged as a warning, so the task still runs.
+            are configured. A memory that recalls nothing (an empty string)
+            adds no block, so an agent with no stored episodes gets no
+            memories section in its system prompt. A memory whose ``recall``
+            fails is skipped and the failure is logged as a warning, so the
+            task still runs.
             """
             loaded = []
             for memory in self.llm_agent.memories:
@@ -801,7 +804,8 @@ class LLMAgent:
                         f"{type(e).__name__}: {e}",
                     )
                     continue
-                loaded.append(block)
+                if block:
+                    loaded.append(block)
             self._recalled_memories = self._format_memories_for_system_prompt(
                 loaded,
             )
@@ -981,8 +985,10 @@ class LLMAgent:
 
         Args:
             task (Task): the Task to perform.
-            max_steps (int | None): Maximum number of steps to run for task.
-                Defaults to None.
+            max_steps (int | None): Maximum number of ``TaskStep``s to
+                execute for the task. A task that finishes within the
+                budget completes normally; asking for one more step raises
+                ``MaxStepsReachedError``. Defaults to None (no limit).
             skills_scopes (list[SkillScope] | None): Scopes to scan for
                 skills, in processing order (last wins on name collision).
                 Defaults to ``[USER, PROJECT]``. Added in Chapter 6.
@@ -1031,13 +1037,12 @@ class LLMAgent:
 
             while not task_handler.done():
                 try:
-                    if task_handler.step_counter == max_steps:
-                        raise MaxStepsReachedError("Max steps reached.")
-
                     next_step = await task_handler.get_next_step(step_result)
 
                     match next_step:
                         case TaskStep():
+                            if task_handler.step_counter == max_steps:
+                                raise MaxStepsReachedError("Max steps reached.")
                             step_result = await task_handler.run_step(
                                 next_step,
                             )

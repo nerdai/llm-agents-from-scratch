@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import json
 import threading
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -36,6 +37,7 @@ from llm_agents_from_scratch.errors import (
     TaskHandlerError,
 )
 from llm_agents_from_scratch.memory.memory import Memory
+from llm_agents_from_scratch.memory_stores.json import JSONMemoryStore
 from llm_agents_from_scratch.skills.skill import Skill
 from llm_agents_from_scratch.subagents import SubAgentSpec, UseSubAgentTool
 from llm_agents_from_scratch.tools.simple_function import (
@@ -1029,6 +1031,56 @@ async def test_load_memories_no_memories_leaves_empty_string(
     await handler.load_memories()
 
     assert handler._recalled_memories == ""
+
+
+@pytest.mark.asyncio
+async def test_load_memories_skips_empty_blocks(mock_llm: BaseLLM) -> None:
+    """Tests a memory that recalls nothing adds no entry to the block."""
+    empty_memory = AsyncMock(spec=Memory)
+    empty_memory.recall.return_value = ""
+    full_memory = AsyncMock(spec=Memory)
+    full_memory.recall.return_value = "episode B context"
+
+    agent = LLMAgent(llm=mock_llm, memories=[empty_memory, full_memory])
+    handler = LLMAgent.TaskHandler(
+        llm_agent=agent,
+        task=Task(instruction="mock instruction"),
+    )
+
+    await handler.load_memories()
+
+    assert handler._recalled_memories == default_templates["memories"].format(
+        memories="episode B context",
+    )
+
+
+@pytest.mark.asyncio
+async def test_empty_store_injects_no_memories_block(tmp_path: Path) -> None:
+    """Tests an empty memory store leaves the system message untouched."""
+    mock_llm = AsyncMock()
+    mock_llm.chat.return_value = (
+        ChatMessage(role=ChatRole.USER, content="Some instruction."),
+        ChatMessage(role=ChatRole.ASSISTANT, content="Done."),
+    )
+    memory = Memory(store=JSONMemoryStore(dir=tmp_path))
+    llm_agent = LLMAgent(llm=mock_llm, memories=[memory])
+    handler = LLMAgent.TaskHandler(
+        llm_agent=llm_agent,
+        task=Task(instruction="mock instruction"),
+    )
+
+    await handler.load_memories()
+    await handler.run_step(
+        TaskStep(task_id=handler.task.id_, instruction="Some instruction."),
+    )
+
+    assert handler._recalled_memories == ""
+    system_message = mock_llm.chat.await_args.kwargs["chat_history"][0]
+    assert system_message.role == ChatRole.SYSTEM
+    assert "<memories>" not in system_message.content
+    assert system_message.content == default_templates[
+        "run_step_system_message_without_rollout"
+    ].format(llm_agent_system_message=llm_agent.templates["system_message"])
 
 
 @pytest.mark.asyncio

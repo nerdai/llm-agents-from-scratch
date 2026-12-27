@@ -151,6 +151,18 @@ class PythonInterpreterTool(BaseTool):
         env["PYTHONIOENCODING"] = "utf-8"
         return env
 
+    @staticmethod
+    def _script_exists(path: str, cwd: Path | None) -> bool:
+        """Whether ``path`` names a script, as seen from ``cwd``.
+
+        A relative ``path`` is resolved against ``cwd`` when one is
+        given, matching where the script's process looks for it.
+        """
+        script = Path(path)
+        if cwd is not None and not script.is_absolute():
+            script = cwd / script
+        return script.exists()
+
     @property
     def name(self) -> str:
         """Name of the Python interpreter tool."""
@@ -175,7 +187,10 @@ class PythonInterpreterTool(BaseTool):
             "properties": {
                 "path": {
                     "type": "string",
-                    "description": "Path to an existing Python script.",
+                    "description": (
+                        "Path to an existing Python script. A relative "
+                        "path is resolved against 'cwd' when 'cwd' is given."
+                    ),
                 },
                 "code": {
                     "type": "string",
@@ -232,7 +247,14 @@ class PythonInterpreterTool(BaseTool):
                 error=True,
             )
 
-        if not code and not Path(raw_path).exists():  # type: ignore[arg-type]
+        cwd = Path(raw_cwd) if raw_cwd else None
+
+        # the script runs with `cwd` as its working directory, so a
+        # relative `path` is looked up there, not in the caller's
+        if not code and not self._script_exists(
+            raw_path,  # type: ignore[arg-type]
+            cwd,
+        ):
             return ToolCallResult(
                 tool_call_id=tool_call.id_,
                 content=json.dumps(
@@ -244,7 +266,6 @@ class PythonInterpreterTool(BaseTool):
                 error=True,
             )
 
-        cwd = Path(raw_cwd) if raw_cwd else None
         tmp_path: Path | None = None
 
         try:

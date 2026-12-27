@@ -14,6 +14,14 @@ class JSONMemoryStore(BaseMemoryStore):
     Each episode is stored as one JSON object per line (JSONL format).
     New episodes are appended to the file — no full rewrite on each write.
     The full file is read into memory on construction and on ``read_recent``.
+    The file is read and written as UTF-8, whatever the caller's locale.
+
+    Note:
+        The store does not detect a file's encoding. A file written
+        before the store used UTF-8, on a machine whose locale encoding
+        is not UTF-8 (for example cp1252 on Windows), must be re-saved
+        as UTF-8 before it is loaded. Otherwise non-ASCII characters
+        fail to decode or are read incorrectly.
 
     Attributes:
         path (Path): Full path to the backing JSONL file (``dir / filename``).
@@ -51,7 +59,7 @@ class JSONMemoryStore(BaseMemoryStore):
     def _load(self) -> list[Episode]:
         if not self.path.exists():
             return []
-        with open(self.path) as f:
+        with open(self.path, encoding="utf-8") as f:
             return [
                 Episode.model_validate_json(line) for line in f if line.strip()
             ]
@@ -60,13 +68,14 @@ class JSONMemoryStore(BaseMemoryStore):
         """Persist an episode to the store.
 
         Appends one JSON line to the backing file. Does not rewrite existing
-        content.
+        content. The file's directory is created if it does not exist.
 
         Args:
             episode (Episode): The completed episode to store.
         """
         self._episodes.append(episode)
-        with open(self.path, "a") as f:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path, "a", encoding="utf-8") as f:
             f.write(episode.model_dump_json() + "\n")
 
     async def _read_recent(self, n: int) -> list[Episode]:
@@ -124,7 +133,8 @@ class JSONMemoryStore(BaseMemoryStore):
         return "\n".join(lines)
 
     def _rewrite_jsonl(self) -> None:
-        with open(self.path, "w") as f:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path, "w", encoding="utf-8") as f:
             for ep in self._episodes:
                 f.write(ep.model_dump_json() + "\n")
 

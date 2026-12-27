@@ -1,7 +1,9 @@
 """Unit tests for JSONMemoryStore."""
 
+import builtins
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -259,3 +261,85 @@ async def test_update_warns_when_id_not_found(tmp_path: Path) -> None:
 
     with pytest.raises(EpisodeNotFoundError):
         await store.update(ep)
+
+
+@pytest.fixture()
+def cp1252_locale(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the store's `open()` default to cp1252, as on Windows.
+
+    `open()` without `encoding` uses the locale's encoding. Tests cannot
+    change the locale portably, so the store module gets an `open()`
+    whose default encoding is cp1252 instead.
+    """
+
+    def _open(*args: Any, **kwargs: Any) -> Any:
+        if "b" not in (args[1] if len(args) > 1 else kwargs.get("mode", "r")):
+            kwargs.setdefault("encoding", "cp1252")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setattr(
+        "llm_agents_from_scratch.memory_stores.json.open",
+        _open,
+        raising=False,
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("cp1252_locale")
+async def test_write_and_reload_non_ascii_under_non_utf8_locale(
+    tmp_path: Path,
+) -> None:
+    """Tests emoji survive a write and reload when the locale is cp1252."""
+    store = JSONMemoryStore(dir=tmp_path)
+    episode = make_episode(instruction="💬 héllo", content="done ✅")
+    episode.rollout = "💬 assistant: done"
+
+    await store.write(episode)
+
+    raw = (tmp_path / "episodes.jsonl").read_bytes().decode("utf-8")
+    assert "💬 assistant: done" in raw
+    reloaded = JSONMemoryStore(dir=tmp_path)
+    assert reloaded._episodes == [episode]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("cp1252_locale")
+async def test_delete_rewrites_non_ascii_under_non_utf8_locale(
+    tmp_path: Path,
+) -> None:
+    """Tests the full rewrite on delete is UTF-8 when the locale is cp1252."""
+    store = JSONMemoryStore(dir=tmp_path)
+    kept = make_episode(instruction="💬 keep")
+    removed = make_episode(instruction="💬 remove")
+    await store.write(kept)
+    await store.write(removed)
+
+    await store.delete(removed.id_)
+
+    assert JSONMemoryStore(dir=tmp_path)._episodes == [kept]
+
+
+@pytest.mark.asyncio
+async def test_write_creates_missing_parent_directory(tmp_path: Path) -> None:
+    """Tests write creates the store's directory when it does not exist."""
+    missing_dir = tmp_path / "not" / "there"
+    store = JSONMemoryStore(dir=missing_dir)
+    episode = make_episode()
+
+    await store.write(episode)
+
+    assert (missing_dir / "episodes.jsonl").is_file()
+    assert JSONMemoryStore(dir=missing_dir)._episodes == [episode]
+
+
+@pytest.mark.asyncio
+async def test_delete_creates_missing_parent_directory(tmp_path: Path) -> None:
+    """Tests the rewrite on delete recreates a directory that went missing."""
+    missing_dir = tmp_path / "not" / "there"
+    store = JSONMemoryStore(dir=missing_dir)
+    episode = make_episode()
+    store._episodes.append(episode)
+
+    await store.delete(episode.id_)
+
+    assert (missing_dir / "episodes.jsonl").read_text(encoding="utf-8") == ""

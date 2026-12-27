@@ -1807,3 +1807,193 @@ async def test_run_step_dispatches_to_a2a_agent() -> None:
         step_result = await handler.run_step(step)
 
     assert step_result.content == "Delegated and done."
+
+
+# ---------------------------------------------------------------------------
+# Cancellation
+# ---------------------------------------------------------------------------
+
+
+class _BlockedCall:
+    """An awaitable call that never returns and records its cancellation."""
+
+    def __init__(self) -> None:
+        self.started = asyncio.Event()
+        self.cancelled = asyncio.Event()
+
+    async def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        self.started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            self.cancelled.set()
+            raise
+
+
+@pytest.mark.asyncio
+async def test_cancel_also_cancels_background_task(mock_llm: BaseLLM) -> None:
+    """Tests cancel() settles the handler and stops its processing loop."""
+    blocked = _BlockedCall()
+    agent = LLMAgent(llm=mock_llm)
+
+    with patch.object(LLMAgent.TaskHandler, "get_next_step", blocked):
+        handler = agent.run(Task(instruction="mock instruction"))
+        await asyncio.wait_for(blocked.started.wait(), timeout=1)
+
+        assert handler.cancel() is True
+        await asyncio.wait_for(blocked.cancelled.wait(), timeout=1)
+        await asyncio.wait([handler.background_task], timeout=1)
+
+    assert handler.cancelled()
+    assert handler.background_task.cancelled()
+    # a second cancel() is a no-op, like any settled future
+    assert handler.cancel() is False
+
+
+@pytest.mark.asyncio
+async def test_repeated_cancel_does_not_interrupt_cleanup(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests a second cancel() leaves the background task's cleanup alone."""
+    started = asyncio.Event()
+    cleanup_started = asyncio.Event()
+    finish_cleanup = asyncio.Event()
+    cleanup = {"completed": False, "interrupted": False}
+
+    async def _get_next_step(*args: Any, **kwargs: Any) -> Any:
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleanup_started.set()
+            try:
+                await finish_cleanup.wait()
+                cleanup["completed"] = True
+            except asyncio.CancelledError:
+                cleanup["interrupted"] = True
+                raise
+
+    agent = LLMAgent(llm=mock_llm)
+    with patch.object(LLMAgent.TaskHandler, "get_next_step", _get_next_step):
+        handler = agent.run(Task(instruction="mock instruction"))
+        await asyncio.wait_for(started.wait(), timeout=1)
+
+        assert handler.cancel() is True
+        await asyncio.wait_for(cleanup_started.wait(), timeout=1)
+        assert handler.cancelled()
+        assert not handler.background_task.done()
+
+        # the handler is done, so this must not reach the background task
+        assert handler.cancel() is False
+        await asyncio.sleep(0)
+        assert not handler.background_task.done()
+
+        finish_cleanup.set()
+        await asyncio.wait([handler.background_task], timeout=1)
+
+    assert cleanup == {"completed": True, "interrupted": False}
+    assert handler.background_task.cancelled()
+
+
+@pytest.mark.asyncio
+async def test_wait_for_timeout_stops_processing_loop(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests a wait_for() timeout stops the loop, not just the wait."""
+    blocked = _BlockedCall()
+    agent = LLMAgent(llm=mock_llm)
+
+    with patch.object(LLMAgent.TaskHandler, "get_next_step", blocked):
+        handler = agent.run(Task(instruction="mock instruction"))
+        with pytest.raises(asyncio.TimeoutError):
+            await asyncio.wait_for(handler, timeout=0.05)
+        await asyncio.wait_for(blocked.cancelled.wait(), timeout=1)
+        await asyncio.wait([handler.background_task], timeout=1)
+
+    assert handler.cancelled()
+    assert handler.background_task.cancelled()
+
+
+@pytest.mark.asyncio
+async def test_cancelling_awaiting_task_stops_processing_loop(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests cancelling a task that awaits the handler stops the loop."""
+    blocked = _BlockedCall()
+    agent = LLMAgent(llm=mock_llm)
+
+    async def _await_handler() -> TaskResult:
+        return await handler
+
+    with patch.object(LLMAgent.TaskHandler, "get_next_step", blocked):
+        handler = agent.run(Task(instruction="mock instruction"))
+        waiter = asyncio.create_task(_await_handler())
+        await asyncio.wait_for(blocked.started.wait(), timeout=1)
+
+        waiter.cancel()
+        await asyncio.wait_for(blocked.cancelled.wait(), timeout=1)
+        await asyncio.wait([waiter, handler.background_task], timeout=1)
+
+    assert waiter.cancelled()
+    assert handler.cancelled()
+    assert handler.background_task.cancelled()
+
+
+@pytest.mark.asyncio
+async def test_cancelling_coordinator_cancels_in_flight_subagent() -> None:
+    """Tests cancelling a coordinator stops the subagent it dispatched."""
+    subagent_chat = _BlockedCall()
+    subagent_llm = AsyncMock()
+    subagent_llm.chat = subagent_chat
+
+    coordinator_llm = AsyncMock()
+    coordinator_llm.chat.return_value = (
+        ChatMessage(role=ChatRole.USER, content="Dispatch the worker."),
+        ChatMessage(
+            role=ChatRole.ASSISTANT,
+            content="",
+            tool_calls=[
+                ToolCall(
+                    tool_name="from_scratch__use_subagent",
+                    arguments={"name": "worker", "task": "do the work"},
+                ),
+            ],
+        ),
+    )
+    coordinator = LLMAgent(
+        llm=coordinator_llm,
+        subagents=[
+            SubAgentSpec(
+                name="worker",
+                description="Does the work.",
+                builder=LLMAgentBuilder(llm=subagent_llm),
+            ),
+        ],
+    )
+
+    handler = coordinator.run(
+        Task(instruction="mock instruction"),
+        skills_scopes=[],
+    )
+    await asyncio.wait_for(subagent_chat.started.wait(), timeout=1)
+
+    handler.cancel()
+    await asyncio.wait_for(subagent_chat.cancelled.wait(), timeout=1)
+    await asyncio.wait([handler.background_task], timeout=1)
+
+    assert handler.cancelled()
+    assert handler.background_task.cancelled()
+    # the dispatch never returned, so the coordinator ran nothing after it
+    coordinator_llm.continue_chat_with_tool_results.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_supervised_handler_cancel_has_no_background_task(
+    mock_llm: BaseLLM,
+) -> None:
+    """Tests cancel() works on a SupervisedTaskHandler, which has no loop."""
+    agent = LLMAgent(llm=mock_llm)
+    handler = await agent.run_supervised(Task(instruction="mock instruction"))
+
+    assert handler.cancel() is True
+    assert handler.cancelled()

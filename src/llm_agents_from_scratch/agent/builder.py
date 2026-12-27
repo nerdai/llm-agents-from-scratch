@@ -104,14 +104,15 @@ class LLMAgentBuilder:
         """
         self.llm = llm
         self.templates = templates
-        self.mcp_providers = mcp_providers or []
-        self.tools = tools or []
+        # copy each list so that `with_*` methods never mutate the caller's
+        self.mcp_providers = list(mcp_providers or [])
+        self.tools = list(tools or [])
         # added in ch07
-        self.memories: list[Memory] = memories or []
+        self.memories: list[Memory] = list(memories or [])
         # added in ch09
-        self.subagents: list[SubAgentSpec] = subagents or []
+        self.subagents: list[SubAgentSpec] = list(subagents or [])
         # added in ch10
-        self.a2a_agents: list[A2AAgentSpec] = a2a_agents or []
+        self.a2a_agents: list[A2AAgentSpec] = list(a2a_agents or [])
 
     def with_llm(self, llm: LLM) -> Self:
         """Set llm of builder."""

@@ -6,7 +6,7 @@ provider. Generated from `notebook_status.yaml` by
 `_scripts/run_notebook.py`. Edit the ledger and re-render, not
 this page.
 
-**Last tested:** 2026-12-23 (oldest result: 2026-12-21)
+**Last tested:** 2026-12-28 (oldest result: 2026-12-21)
 
 | Symbol | Meaning |
 |---|---|

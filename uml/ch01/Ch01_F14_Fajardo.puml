@@ -1,25 +1,31 @@
+' UML basics — class diagram
 @startuml Ch01_F14_Fajardo
-' Figure 1.14 (was: uml_basics_sequence.puml, @startuml uml_basics_sequence)
+' Figure 1.14 (was: uml_basics_class.puml, @startuml uml_basics_class)
 !include ../common/book-clean.puml
-title Tool Call Sequence
+package "llm_agents_from_scratch.data_structures" <<Folder>> {
 
-actor "LLM agent" as agent
-participant "tool: BaseTool" as tool
+  class ToolCallResult {
+    +tool_call_id: str
+    +content: Any | None
+    +error: bool
+  }
+  note left of ToolCallResult::tool_call_id
+    attributes of the class are listed in the top section
+  end note
+}
 
-agent -> agent : creates tool call: ToolCall
+package "llm_agents_from_scratch.base" <<Folder>> {
 
-agent -> tool : wants to perform tool call
+  class BaseTool {
+    +name: str
+    --
+    +__call__(tool_call: ToolCall): ToolCallResult
+  }
+  note left of BaseTool::__call__
+    methods of the class are listed in the bottom section
+  end note
+}
 
-activate tool
+llm_agents_from_scratch.data_structures -[hidden]down- llm_agents_from_scratch.base
 
-tool -> tool : processes tool call
-
-create participant "tool_call_result: ToolCallResult" as result
-tool -> result : creates
-deactivate tool
-
-result -> result : init
-result -> tool
-
-tool --> agent : returns tool_call_result
 @enduml

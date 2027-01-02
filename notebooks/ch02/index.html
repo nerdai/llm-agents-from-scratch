@@ -5384,19 +5384,19 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.data_structures.tool</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolCall</span>
 
-<span class="n">croissant_tool_call</span> <span class="o">=</span> <span class="n">ToolCall</span><span class="p">(</span>
-    <span class="n">tool_name</span><span class="o">=</span><span class="s2">"web-search-tool"</span><span class="p">,</span>
+<span class="n">tool_call</span> <span class="o">=</span> <span class="n">ToolCall</span><span class="p">(</span>
+    <span class="n">tool_name</span><span class="o">=</span><span class="s2">"hailstone"</span><span class="p">,</span>
     <span class="n">arguments</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"query"</span><span class="p">:</span> <span class="s2">"Croissant bakeries in New York City and their prices."</span><span class="p">,</span>
+        <span class="s2">"x"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
     <span class="p">},</span>
 <span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-2">from llm_agents_from_scratch.data_structures.tool import ToolCall
 
-croissant_tool_call = ToolCall(
-    tool_name="web-search-tool",
+tool_call = ToolCall(
+    tool_name="hailstone",
     arguments={
-        "query": "Croissant bakeries in New York City and their prices.",
+        "x": 5,
     },
 )</div>
 </div>
@@ -5423,9 +5423,9 @@ croissant_tool_call = ToolCall(
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">croissant_tool_call</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">tool_call</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-3">croissant_tool_call</div>
+<div class="clipboard-copy-txt" id="cell-3">tool_call</div>
 </div>
 </div>
 </div>
@@ -5437,7 +5437,7 @@ croissant_tool_call = ToolCall(
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>ToolCall(id_='77148f15-74d5-4b38-9e9f-d39620bb7031', tool_name='web-search-tool', arguments={'query': 'Croissant bakeries in New York City and their prices.'})</pre>
+<pre>ToolCall(id_='261b7542-a714-4cc2-a83e-a4d0f38e6ee5', tool_name='hailstone', arguments={'x': 5})</pre>
 </div>
 </div>
 </div>
@@ -5476,27 +5476,15 @@ croissant_tool_call = ToolCall(
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.data_structures.tool</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolCallResult</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">ToolCallResult</span><span class="p">(</span>
-    <span class="n">tool_call_id</span><span class="o">=</span><span class="n">croissant_tool_call</span><span class="o">.</span><span class="n">id_</span><span class="p">,</span>
-    <span class="n">content</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"search_results"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"hits"</span><span class="p">:</span> <span class="p">[</span>
-                <span class="p">{</span><span class="s2">"data"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">},</span>
-            <span class="p">],</span>
-        <span class="p">},</span>
-    <span class="p">},</span>
+    <span class="n">tool_call_id</span><span class="o">=</span><span class="n">tool_call</span><span class="o">.</span><span class="n">id_</span><span class="p">,</span>
+    <span class="n">content</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-4">from llm_agents_from_scratch.data_structures.tool import ToolCallResult
 
 result = ToolCallResult(
-    tool_call_id=croissant_tool_call.id_,
-    content={
-        "search_results": {
-            "hits": [
-                {"data": "..."},
-            ],
-        },
-    },
+    tool_call_id=tool_call.id_,
+    content=16,
 )</div>
 </div>
 </div>
@@ -5536,7 +5524,7 @@ result = ToolCallResult(
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>ToolCallResult(tool_call_id='77148f15-74d5-4b38-9e9f-d39620bb7031', content={'search_results': {'hits': [{'data': '...'}]}}, error=False)</pre>
+<pre>ToolCallResult(tool_call_id='261b7542-a714-4cc2-a83e-a4d0f38e6ee5', content=16, error=False)</pre>
 </div>
 </div>
 </div>
@@ -5588,7 +5576,7 @@ result = ToolCallResult(
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">"A tool that performs a Hailstone step on a given input number."</span>
+        <span class="k">return</span> <span class="s2">"Performs a single step of the Hailstone sequence."</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters_json_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
@@ -5640,7 +5628,7 @@ class Hailstone(BaseTool):  # A
 
     @property
     def description(self) -&gt; str:
-        return "A tool that performs a Hailstone step on a given input number."
+        return "Performs a single step of the Hailstone sequence."
 
     @property
     def parameters_json_schema(self) -&gt; dict[str, Any]:
@@ -5714,7 +5702,7 @@ class Hailstone(BaseTool):  # A
 
 <span class="n">tool_call</span> <span class="o">=</span> <span class="n">ToolCall</span><span class="p">(</span>
     <span class="n">tool_name</span><span class="o">=</span><span class="s2">"hailstone"</span><span class="p">,</span>
-    <span class="n">arguments</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span>
+    <span class="n">arguments</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
 <span class="p">)</span>
 
 <span class="n">tool_call_result</span> <span class="o">=</span> <span class="n">hailstone_tool</span><span class="p">(</span><span class="n">tool_call</span><span class="p">)</span>
@@ -5724,7 +5712,7 @@ class Hailstone(BaseTool):  # A
 
 tool_call = ToolCall(
     tool_name="hailstone",
-    arguments={"x": 3},
+    arguments={"x": 5},
 )
 
 tool_call_result = hailstone_tool(tool_call)
@@ -5740,7 +5728,7 @@ print(tool_call_result)</div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>tool_call_id='935bde41-5805-4bbe-9828-93b06625ab36' content=10 error=False
+<pre>tool_call_id='d0972044-011e-4d78-a0a9-50f35346d00f' content=16 error=False
 </pre>
 </div>
 </div>
@@ -5893,8 +5881,8 @@ Performs a single step of the Hailstone sequence.
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">llm_agents_from_scratch.data_structures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolCall</span>
 
 <span class="n">tool_call</span> <span class="o">=</span> <span class="n">ToolCall</span><span class="p">(</span>
-    <span class="n">tool_name</span><span class="o">=</span><span class="s2">"hailstone_fn"</span><span class="p">,</span>
-    <span class="n">arguments</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span>
+    <span class="n">tool_name</span><span class="o">=</span><span class="s2">"hailstone_step_func"</span><span class="p">,</span>
+    <span class="n">arguments</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
 <span class="p">)</span>
 
 <span class="n">res</span> <span class="o">=</span> <span class="n">hailstone_tool</span><span class="p">(</span><span class="n">tool_call</span><span class="p">)</span>
@@ -5902,8 +5890,8 @@ Performs a single step of the Hailstone sequence.
 <div class="clipboard-copy-txt" id="cell-10">from llm_agents_from_scratch.data_structures import ToolCall
 
 tool_call = ToolCall(
-    tool_name="hailstone_fn",
-    arguments={"x": 3},
+    tool_name="hailstone_step_func",
+    arguments={"x": 5},
 )
 
 res = hailstone_tool(tool_call)</div>
@@ -5945,7 +5933,7 @@ res = hailstone_tool(tool_call)</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>ToolCallResult(tool_call_id='b37fa814-8aa4-49a3-9037-b3c73d9817a5', content='10', error=False)</pre>
+<pre>ToolCallResult(tool_call_id='fc1a1c80-9343-4bb0-be44-548b4a66bc6e', content='16', error=False)</pre>
 </div>
 </div>
 </div>
@@ -6069,7 +6057,7 @@ tool = PydanticFunctionTool(my_func)</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;llm_agents_from_scratch.tools.pydantic_function.PydanticFunctionTool at 0x71ba2da6c590&gt;</pre>
+<pre>&lt;llm_agents_from_scratch.tools.pydantic_function.PydanticFunctionTool at 0x740429546120&gt;</pre>
 </div>
 </div>
 </div>
